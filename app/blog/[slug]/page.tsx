@@ -209,7 +209,7 @@ const Pre = async (props: PropsWithChildren) => {
 
   if (!match) {
     return (
-      <pre className="bg-muted rounded p-4 overflow-x-auto my-4 text-sm">
+      <pre className="not-prose bg-muted rounded p-4 overflow-x-auto my-4 text-sm">
         <code>{code.children}</code>
       </pre>
     )
