@@ -27,7 +27,7 @@ export default async function AboutPage() {
         </div>
         <div className="prose dark:prose-invert max-w-full">
           <p className="text-muted-foreground text-lg">
-            I'm a Methodologist at{" "}
+            I&apos;m a Methodologist at{" "}
             <Link href="https://www.cbs.nl">Statistics Netherlands</Link>
             . Statistics Netherlands is the national statistical office of the Netherlands,
             responsible for collecting, processing, and publishing statistical information
@@ -49,11 +49,11 @@ export default async function AboutPage() {
           </p>
           <p className="text-muted-foreground text-lg">
             On this website you can find information about some of the projects
-            I'm involved in. Besides writing about these projects, I also blog
+            I&apos;m involved in. Besides writing about these projects, I also blog
             about various topics, including tutorials and opinion pieces.
           </p>
           <p className="text-muted-foreground text-lg">
-            This website's look was inspired by{" "}
+            This website&apos;s look was inspired by{" "}
             <Link href="https://www.youtube.com/@JollyCoding">
               Jolly Coding
             </Link>{" "}

@@ -32,7 +32,7 @@ export const Apps = ({ limit }: { limit?: number }) => {
                   className="flex items-center hover:opacity-70"
                 >
                   <svg
-                    role="img"
+                    aria-hidden="true"
                     viewBox="0 0 24 24"
                     className="h-4 w-4 fill-current"
                   >

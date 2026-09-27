@@ -1,4 +1,3 @@
-import { LAYOUT_CLASSES } from "@/lib/constants"
 import Link from "next/link"
 
 const CognitiveDissonancePage = () => {
@@ -58,7 +57,7 @@ const CognitiveDissonancePage = () => {
         The theory of cognitive dissonance can explain many different phenomena
         that we should understand so that we may intervene and improve the lives
         of others. For example, cognitive dissonance theory has been used to
-        explain religious beliefs, unhealthy behaviors, and people's attitude
+        explain religious beliefs, unhealthy behaviors, and people&apos;s attitude
         towards animals.
       </p>
       <p>

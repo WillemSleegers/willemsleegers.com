@@ -1,4 +1,4 @@
-import { defineConfig, defineCollection, defineLoader, s, type Loader } from "velite"
+import { defineConfig, defineCollection, s, type Loader } from "velite"
 import path from "path"
 import fs from "fs"
 import matter from "gray-matter"

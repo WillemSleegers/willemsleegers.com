@@ -18,7 +18,7 @@ export default async function CVPage() {
 
       <h3>Currently</h3>
       <p>
-        I'm a Methodologist at Statistics Netherlands. Statistics Netherlands is the national statistical office of the Netherlands,
+        I&apos;m a Methodologist at Statistics Netherlands. Statistics Netherlands is the national statistical office of the Netherlands,
         responsible for collecting, processing, and publishing statistical information
         about Dutch society. As a methodologist, I design and evaluate surveys, through desk research, qualitative research, and empirical research.
       </p>
@@ -162,7 +162,7 @@ export default async function CVPage() {
         )}
       </p>
       <p>
-        I'm a consulting editor for the Psychology of Human-Animal Intergroup
+        I&apos;m a consulting editor for the Psychology of Human-Animal Intergroup
         Relations (PHAIR) journal.
       </p>
 

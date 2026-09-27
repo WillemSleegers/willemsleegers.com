@@ -8,7 +8,7 @@ This site uses Next.js with Quarto for blog posts containing R code.
 
 ### Development
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Starts Velite (content processor) and Next.js dev server (typically at http://localhost:3000)

@@ -23,7 +23,6 @@ export default async function TagPage(props: TagPageProps) {
   const params = await props.params;
   const { tag } = params
 
-  const title = tag.split("-").join(" ")
   const allPosts = getPostsByTagSlug(posts, tag)
   const displayPosts = allPosts.filter((post) =>
     process.env.NODE_ENV === "development" || !post.draft

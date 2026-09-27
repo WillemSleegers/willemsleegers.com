@@ -1,13 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm outdated *)",
-      "Bash(npm list *)",
+      "Bash(pnpm outdated *)",
+      "Bash(pnpm list *)",
       "Bash(git diff *)",
       "Bash(git add *)",
       "Bash(git status)",
       "Bash(git log *)",
-      "Bash(npm audit *)"
+      "Bash(pnpm audit *)"
     ]
   }
 }
