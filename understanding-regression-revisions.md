@@ -35,19 +35,19 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
 
 ## 2. Part 2 (published)
 
-- [ ] **2.1 Remove "natural phenomena".**
-- [ ] **2.2 Light touch on claims about reality.** Keep the additive-effects mechanism argument; it's a legitimate reason to expect a normal. Only rein in wording that implies the model is exactly right:
+- [x] **2.1 Remove "natural phenomena".**
+- [x] **2.2 Light touch on claims about reality.** Keep the additive-effects mechanism argument; it's a legitimate reason to expect a normal. Only rein in wording that implies the model is exactly right:
   - "often genuinely the right distribution" → e.g. "often describes the data well"
   - "an accurate description of the data" (summary) → approximate
   - Add, where it fits: the mechanism argument applies within groups; pooled adult heights mix women and men (ties to 2.4)
-- [ ] **2.3 Stop overstating parsimony.**
+- [x] **2.3 Stop overstating parsimony.**
   - The body says the normal "doesn't add any of that". Acknowledge that it still commits to symmetry and a single peak.
   - Explain why that's still the minimal commitment given only a mean and SD. Point to the max-entropy footnote as the precise version.
-- [ ] **2.4 Bimodal example.** Add a note after the three-distribution figure or in "Applying this to our heights":
+- [x] **2.4 Bimodal example.** Add a note after the three-distribution figure or in "Applying this to our heights":
   - The bimodal curve resembles what you'd get from mixing women's and men's heights.
   - The data includes both.
   - Adding sex as a predictor later handles exactly this. Include rough group means from the data via inline R.
-- [ ] **2.5 Small fixes.**
+- [x] **2.5 Small fixes.**
   - "hardcapped"
   - "look at the data" twice in adjacent sentences
   - Opening of "When the normal distribution doesn't apply" ("where this question comes up": name the question)
