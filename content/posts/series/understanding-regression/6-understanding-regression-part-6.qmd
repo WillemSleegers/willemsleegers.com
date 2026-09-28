@@ -1,7 +1,7 @@
 ---
 title: "Understanding Regression (Part 6): The t-Value"
-description: "Parts 4 and 5 completed the estimation goal. Here we turn to the second goal from Part 1 — hypothesis testing. We introduce the t-value as a measure of how compatible an estimate is with a specific reference value, and explain why it follows the t-distribution."
-date: 2025-01-21
+description: "Parts 4 and 5 completed the estimation goal. Here we turn to the second goal from Part 1 — hypothesis testing. We introduce the t-value as a measure of how compatible an estimate is with a specific null value, and explain why it follows the t-distribution."
+date: 2026-04-28
 categories:
   - statistics
   - tutorial
@@ -18,7 +18,7 @@ library(tidyverse)
 
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 16))
+theme_set(theme_minimal(base_size = 14))
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -27,9 +27,9 @@ update_geom_defaults(
 
 ## Recap
 
-Parts 4 and 5 worked through the first two columns of the `lm()` output: the estimate of μ and its standard error. Those posts addressed the estimation goal from Part 1, including quantifying uncertainty. The SE tells us how much our estimate would vary from sample to sample. Part 5 established that σ is uncertain too.
+Part 4 worked through the first two columns of the `lm()` output: the estimate of μ and its standard error, which tells us how much our estimate would vary from sample to sample. Part 5 turned to σ — reported as the residual standard error at the bottom of the output — and established that it carries its own uncertainty too. We've now captured both parameters of the normal distribution and quantified the uncertainty around each: the estimation goal from Part 1 is complete.
 
-Now we move to the second goal: hypothesis testing. 
+Now we move to the second goal: hypothesis testing.
 
 ```{r}
 #| label: data
@@ -47,41 +47,41 @@ t_vs_155 <- (sample_mean - 155) / se
 
 ## Hypothesis testing
 
-Having an estimate and its uncertainty, we can now ask a different kind of question: is our estimate consistent with some specific value?
+We have an estimate of μ and a measure of its uncertainty. Our best guess is that μ equals  `r round(sample_mean, 2)` cm, but we also know that the estimate for μ varies from sample to sample. A different sample could have given a different number. The uncertainty means other values of μ also remain plausible.
 
-This is what hypothesis testing does. We specify a value we want to compare our estimate against — the **reference value** — and ask how compatible our estimate is with it. The claim that the parameter equals the reference value is called the **null hypothesis**.
+One question we'll often want to ask is whether μ could be 0. In our specific case our estimate is nowhere near 0, so the answer seems obvious, but estimates can vary widely, and when we add predictors later in the series, estimates will often be much closer to 0. We need a principled way to evaluate whether a certain parameter value, like 0, is plausible given an estimate and its uncertainty.
 
-You can choose any reference value that makes sense for your question. A common choice is 0. In many situations, 0 serves as a natural baseline: it represents the absence of an effect, or nothing going on. Testing whether an estimate is consistent with zero is a way of asking whether there is anything worth explaining. `lm()` uses 0 as the reference value for every coefficient it reports.
+One way we might try to answer this is to take our sampling distribution and read off how probable 0 is within it. But this gets the question backwards. Our sampling distribution describes the estimates we'd see if μ equaled our estimate. It tells us about variation in estimates *given* a particular value of μ. To use it to evaluate whether μ might be 0, we'd be assuming μ equals our estimate, which is the very claim we're trying to evaluate.
 
-## The t-value
+The fix is to build the sampling distribution around the value we actually want to test. If we want to ask whether μ could be 0, we construct the sampling distribution we'd see if μ were 0, and check where our estimate falls in it. If our estimate is the kind of thing that distribution would plausibly produce, μ = 0 remains consistent with what we observed. If instead it's not, if it's very improbable, then we have grounds to reject it.
 
-The most direct way to assess compatibility is to look at how far our estimate sits from the reference value. A small gap suggests the data are consistent with the null hypothesis; a large one suggests they're not. 
+Most often we set μ = 0 as our test value. If our observed estimate is the kind of thing we'd never see when μ = 0, we reject μ = 0 as a plausible value. We haven't proven μ is anything else, just ruled out one specific value. But that's often what we want to know: whether there's anything at all — whether μ differs from 0 — rather than the exact value of μ.
 
-Our estimate of μ is `r round(sample_mean, 2)` cm. Suppose we test against a reference of 155 cm, a plausible average adult height. The raw distance is `r round(sample_mean, 2)` − 155 = `r round(sample_mean - 155, 2)` cm. But that number alone doesn't tell us whether the gap is large or small. It depends on how much our estimate typically varies from sample to sample. A gap of `r round(abs(sample_mean - 155), 2)` cm is unremarkable if estimates bounce around by several centimeters; it would be substantial if estimates are usually stable to within a few tenths.
+This is the logic behind hypothesis testing as it's typically taught and as `lm()` reports it. More formally, this is called **null hypothesis significance testing**, or NHST. The proposed value is called the **null value**, and the claim that the parameter equals it is the **null hypothesis**. The word "null" reflects the most common version of this claim: that nothing is going on, that the parameter is 0, that there is no effect. Testing whether our estimate is consistent with zero is asking whether there is anything worth explaining at all.
 
-The SE tells us exactly how much our estimate typically varies: `r round(se, 2)` cm. Dividing the distance by the SE puts the gap in context:
+You may have noticed that the focus is on μ and not on σ. The same logic could be applied to σ — you could pick a value, build the sampling distribution of σ under that value, and check where your estimate falls. But `lm()` is built around modeling how an outcome depends on predictors, and the tests it reports are about the coefficients. σ describes how spread out the outcomes are around the model's predictions, not how the predictors relate to the outcome. If you have a specific question about σ, you'd test it separately.
 
-$$t = \frac{\text{Estimate} - \text{reference}}{\text{SE}} = \frac{`r round(sample_mean, 2)` - 155}{`r round(se, 2)`} \approx `r round(t_vs_155, 2)`$$
+The null value doesn't have to be 0 — you can test any specific value worth evaluating — but 0 is by far the most common choice, and it's what `lm()` uses for every coefficient it reports. So that's the case we'll work through in the rest of this post.
 
-Our estimate sits about `r round(abs(t_vs_155), 1)` standard error below 155 cm.
+## The null distribution
 
-As mentioned before, `lm()` defaults to a reference value of 0:
+If we assume μ = 0, the sampling distribution of our estimate is fully specified: centered at 0, with a spread equal to the SE (`r round(se, 2)` cm). This is the **null distribution** — what our estimate should look like if μ really were 0. Hypothesis testing asks whether our observed estimate of `r round(sample_mean, 2)` cm fits in it.
 
-$$t = \frac{`r round(sample_mean, 2)` - 0}{`r round(se, 2)`} \approx `r round(t_vs_0, 0)`$$
+To answer that, we need to know the distribution's shape.
 
-Writing the subtraction of 0 explicitly might seem redundant as it doesn't change the arithmetic (`r round(sample_mean, 2)` - 0 is just `r round(sample_mean, 2)`), but it's good to repeat the subtraction in order to remind yourself that the reference value is always there. Our estimate is about `r round(t_vs_0, 0)` standard errors away from 0 (which is quite substantial, as we'll see later).
+## The t-distribution
 
-## t-values have a distribution, too
+The sampling distribution of the mean is normal — that's what we built up in Part 4. So you might expect the null distribution to be normal too. It almost is, but not quite.
 
-Like μ and σ before it, the t-value is a statistic computed from a sample, so it has a sampling distribution. In Parts 4 and 5 we explored those distributions by simulating many samples and watching how each statistic varied. The same approach works here — and understanding what distribution t-values follow is what will allow us to compute a p-value in Part 7.
+The spread of the null distribution is the SE, and the SE depends on σ. We don't know σ; we estimated it from our data (Part 5). That estimate varies from sample to sample, which means the SE itself varies from sample to sample. If a sample produces an unusually small SD, the SE is too small and our estimate looks unusually far from the null. If the SD comes out large, the SE is too large and our estimate looks unusually close.
 
-You might expect the sampling distribution of the t-value to be normal, just as the mean's was. But it isn't. The SE uses an estimated σ, and that estimate varies from sample to sample (as we saw in Part 5). If a sample happens to produce an unusually small SD, the SE is too small and the t-value ends up further from zero than the gap warrants. If the SD comes out large, the SE is too large and the t-value is pulled toward zero. To make this concrete: say a sample mean sits 5 cm from the reference, with n = 5. If that sample happened to produce a small SD of 4 cm, the SE is only `r round(4 / sqrt(5), 1)` cm and t = `r round(5 / (4 / sqrt(5)), 1)` — larger than the data warrant. If instead the SD came out large at 12 cm, the SE inflates to `r round(12 / sqrt(5), 1)` cm and t shrinks to `r round(5 / (12 / sqrt(5)), 1)`. This extra variability in the SE produces a distribution with heavier tails than the normal.
+To make this concrete: say a sample mean comes out at 5 cm with n = 5. If that sample produced a small SD of 4 cm, the SE is only `r round(4 / sqrt(5), 1)` cm and the estimate sits `r round(5 / (4 / sqrt(5)), 1)` SEs from the null — further than the data warrant. If the SD came out large at 12 cm, the SE inflates to `r round(12 / sqrt(5), 1)` cm and the same estimate sits only `r round(5 / (12 / sqrt(5)), 1)` SEs out.
 
-We can see this directly by comparing t-values computed with a fixed σ versus an estimated one:
+This extra variability in the SE gives the null distribution heavier tails than the normal. We can see it directly by simulating estimates under μ = 0, dividing each by its own estimated SE, and comparing to what we'd get with σ fixed:
 
 ```{r}
 #| label: fig-known-vs-estimated
-#| fig-cap: "T-values computed with a fixed σ follow the standard normal; with estimated σ, the tails are heavier. Small samples (n = 5) make the difference visible."
+#| fig-cap: "With a fixed σ, standardized estimates follow the standard normal. With estimated σ, the tails are heavier. Small samples (n = 5) make the difference visible."
 set.seed(42)
 
 n_simulations <- 1000
@@ -129,25 +129,41 @@ ggplot(compare_t, aes(x = t)) +
   ) +
   facet_wrap(~sigma, ncol = 1) +
   coord_cartesian(xlim = c(-8, 8)) +
-  labs(x = "t value", y = "Density") +
+  labs(x = "Standardized estimate", y = "Density") +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
-With a fixed σ, the simulated t-values match the standard normal (dashed curve, top panel). With estimated σ, the tails are noticeably heavier (bottom panel). The dashed curve there is the **t-distribution**, and it fits the simulated values well.
+With a fixed σ, the standardized estimates match the standard normal (top panel). With estimated σ, the tails are noticeably heavier (bottom panel). The dashed curve in the bottom panel is the **t-distribution**, and it fits the simulated values well.
 
-The t-distribution was derived for exactly this purpose: to describe the distribution of t-values when σ is estimated rather than known.^[It was first published in 1908 by William Gosset, who wrote under the pseudonym "Student" — which is why it's often called Student's t-distribution.]
+The t-distribution was derived for exactly this purpose: to describe what happens when we standardize an estimate using an estimated SE rather than a known one.^[It was first published in 1908 by William Gosset, who wrote under the pseudonym "Student" — which is why it's often called Student's t-distribution.]
 
-Like any distribution, the t-distribution has parameters. In its general form it has three: a location parameter (μ), a scale parameter (σ), and degrees of freedom (ν). Computing the t-value has already fixed two of them: subtracting the reference value centers the distribution at zero (μ = 0), and dividing by the SE puts it on a scale of one (σ = 1). This leaves a single free parameter: degrees of freedom.
+## The t-value
+
+The t-distribution is a family of distributions, indexed by a single parameter — degrees of freedom (df). Each one is centered at 0 with a scale of 1. To compare our estimate against it, we put our estimate on the same scale: subtract the null value (centering at 0), divide by the SE (scaling to 1):
+
+$$t = \frac{\text{Estimate} - \text{null value}}{\text{SE}} = \frac{`r round(sample_mean, 2)` - 0}{`r round(se, 2)`} \approx `r round(t_vs_0, 0)`$$
+
+That standardized value is the **t-value**. It tells us where our estimate falls in the t-distribution, in units of the SE.
+
+Writing the subtraction of 0 explicitly might seem redundant — `r round(sample_mean, 2)` − 0 is just `r round(sample_mean, 2)` — but it's worth keeping as a reminder that there's always a null hypothesis behind the formula, even when the null value is 0.
+
+This standardization step had a practical purpose before computers: probabilities for the t-distribution were compiled into printed tables that anyone could look up, regardless of their specific SE or null value. Computers handle the arithmetic now, but the t-value remains the form everything gets reported in — including in `lm()`'s output.
+
+For example, if we wanted to test μ = 155 cm, the same formula handles it:
+
+$$t = \frac{`r round(sample_mean, 2)` - 155}{`r round(se, 2)`} \approx `r round(t_vs_155, 2)`$$
+
+`lm()` defaults to a null value of 0 for every coefficient it reports, so that's the case we'll mostly work with.
 
 ## Degrees of freedom
 
-You've likely seen the term **degrees of freedom** before — it appears at the bottom of every `lm()` summary as "residual degrees of freedom." If you're like me, this is one of those terms where you might have an inkling of what it means, but that's as close as it gets. So let's try and get a better understanding of it now.
+The t-distribution still has one parameter we haven't pinned down: degrees of freedom. You've likely seen the term before — it appears at the bottom of every `lm()` summary as "residual degrees of freedom." If you're like me, this is one of those terms where you might have an inkling of what it means, but that's as close as it gets. So let's try to get a better understanding of it.
 
-In this context, degrees of freedom is just a name for the n − 1 that comes out of estimating σ. To estimate σ, we compute deviations of each observation from μ — which we don't know. So we use the sample mean instead. That substitution introduces a bias: the sample mean always sits at the center of the observed data, so deviations from it are systematically smaller than deviations from μ would be. Dividing by n − 1 rather than n corrects for that bias — I go into this in detail in [a separate post on why we divide by n − 1 to calculate the variance of a sample](../../individual/4-why-divide-by-n-1/4-why-divide-by-n-1.qmd). The n − 1 that comes out of that correction is the degrees of freedom.^[There is a more general explanation of the name: 'degrees of freedom' describes how many values in a set are free to vary. Because we compute deviations from the sample mean, those deviations must sum to exactly zero — if you know n − 1 of them, the last one is fully determined. So only n − 1 deviations are free to take any value; the final one is fixed. That's where the name comes from, and it's a general concept that appears throughout statistics wherever estimation introduces a dependency like this. I personally find that this explanation rarely serves as a useful one, which is why I've relegated it to a footnote.]
+In this context, degrees of freedom is just a name for the n − 1 that comes out of estimating σ. To estimate σ, we compute deviations of each observation from μ — which we don't know. So we use the sample mean instead. That substitution introduces a bias: the sample mean always sits at the center of the observed data, so deviations from it are systematically smaller than deviations from μ would be. Dividing by n − 1 rather than n corrects for that bias — I go into this in detail in [a separate post on why we divide by n − 1 to calculate the variance of a sample](../../individual/4-why-divide-by-n-1/4-why-divide-by-n-1.qmd). The n − 1 that comes out of that correction is the degrees of freedom.^[There is a more general explanation of the name: 'degrees of freedom' describes how many values in a set are free to vary. Because we compute deviations from the sample mean, those deviations must sum to exactly zero — if you know n − 1 of them, the last one is fully determined. So only n − 1 deviations are free to take any value; the final one is fixed. That's where the name comes from, and it's a general concept that appears throughout statistics wherever estimation introduces a dependency like this. I personally think this description of degrees of freedom is rarely useful, which is why I've relegated it to a footnote.]
 
-For our data, df = n − 1 = `r n - 1`. The t-distribution was derived specifically for the t-value as we've defined it — (estimate − reference) / SE — where the SE uses the bias-corrected sample SD. So df = n − 1 in the t-distribution isn't a separate fact: it comes directly from the same n − 1 in the sample SD.
+For our data, df = n − 1 = `r n - 1`. The t-distribution was derived specifically for the t-value as we've defined it — (estimate − null value) / SE — where the SE uses the bias-corrected sample SD.
 
-What df controls is how precisely σ was estimated. With few observations, the sample SD is imprecise (as we saw in Part 5), making the SE variable and the t-distribution's tails heavier. With more observations, σ is estimated more reliably, the SE stabilizes, and the t-distribution converges toward the standard normal:
+The t-distribution becomes more like the normal as df grows. With a small sample, the sample SD is imprecise (Part 5), making the SE variable and the tails heavy. With more observations, σ is estimated more reliably, the SE stabilizes, and the t-distribution converges toward the standard normal:
 
 ```{r}
 #| label: fig-t-convergence
@@ -194,16 +210,18 @@ model <- lm(height ~ 1, data = data)
 summary(model)
 ```
 
-The t value column shows `r round(coef(summary(model))["(Intercept)", "t value"], 1)`. That's the estimate minus the reference value of 0, divided by the SE:
+The t value column shows `r round(coef(summary(model))["(Intercept)", "t value"], 1)`. That's the estimate minus the null value of 0, divided by the SE:
 
 $$t = \frac{`r round(sample_mean, 2)` - 0}{`r round(se, 2)`} \approx `r round(t_vs_0, 0)`$$
 
-Every t-value in the output is a distance from zero, measured in units of the SE. The residual degrees of freedom in the last line of the output — `r n - 1` — is the df = n − 1 we just discussed: the same n − 1 from the sample SD.
+Every t-value in the output locates an estimate within the null distribution, expressed in units of the SE. The residual degrees of freedom in the last line of the output — `r n - 1` — is the df = n − 1 we just discussed: the same n − 1 from the sample SD.
 
 ## Summary
 
-Hypothesis testing asks whether an estimate is consistent with a specific reference value. The claim that the parameter equals that value is the null hypothesis. The t-value measures that consistency: it's the distance between the estimate and the reference, divided by the SE, so the distance is expressed in units of natural sampling variability.
+Hypothesis testing asks whether our estimate could plausibly come from a world where the null hypothesis is true. The null hypothesis specifies a value for the parameter, which fixes a null distribution: centered at the null value, with spread SE.
 
-The t-distribution, rather than the normal, is used because σ is estimated. Estimating σ introduces variability into the SE, producing heavier tails. Degrees of freedom (df = n − 1) reflect how precisely σ was estimated; with more data, the t-distribution converges to the normal.
+Because we estimate σ from our data, the SE itself varies from sample to sample, giving the null distribution heavier tails than the normal. That distribution is the **t-distribution** — a family indexed by degrees of freedom (df = n − 1).
 
-In Part 7, we'll use the t-distribution to answer one final question: given a t-value this large, how often would we expect one this extreme if the reference value were the parameter?
+To compare our estimate to the t-distribution, we put it on the same scale: subtract the null value, divide by the SE. The result is the **t-value**. It tells us where our estimate falls in the null distribution, in units of the SE.
+
+In Part 7, we'll use the t-distribution to answer one final question: if the null value were the parameter, how unusual would a t-value this large be?

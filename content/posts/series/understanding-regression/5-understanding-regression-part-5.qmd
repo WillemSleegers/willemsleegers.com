@@ -19,7 +19,7 @@ library(tidyverse)
 # Theme settings
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 16))
+theme_set(theme_minimal(base_size = 14))
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -39,7 +39,7 @@ In Part 4, we explored the uncertainty of our estimate of μ. We simulated its s
 
 ## The uncertainty of σ
 
-Like μ, σ is estimated from our sample, and a different sample would give a different estimate. This uncertainty matters because SE(μ) = σ / √n — σ is an input to the formula, so if our estimate of σ is off, our measure of uncertainty about μ is off too.
+Like μ, σ is estimated from our sample, and a different sample would give a different estimate. This uncertainty matters because the σ is an input to calculating the standard error of μ, so if our estimate of σ is off, our measure of uncertainty about μ is off too.
 
 We can explore σ's uncertainty the same way we explored μ's by simulating its sampling distribution.
 
@@ -112,7 +112,7 @@ At n = 5, the sample SD is all over the place. Some samples produce SDs below 4,
 
 ## A different shape
 
-The SD's sampling distribution has a different shape from the mean's. The mean's sampling distribution was a normal distribution centered on μ — symmetric, unbounded in both directions. The SD can't follow the same pattern because it's bounded below by zero. That means the distribution is right-skewed, at least at smaller sample sizes. You can see this in the graph above. At n = 5, there's a right skew, but at n = 352 it looks normal.
+The SD's sampling distribution has a different shape from the mean's. The mean's sampling distribution was a normal distribution centered on μ — symmetric, unbounded in both directions. The SD can't follow the same pattern because it's bounded below by zero. You can't have a negative σ because it's not possible to have negative variation. That means the distribution is right-skewed, at least at smaller sample sizes. You can see this in the graph above. At n = 5, there's a right skew, but at n = 352 it looks normal.
 
 This distribution has a name. The sampling distribution of the sample *variance* (σ²) follows a **chi-squared distribution**, scaled by σ². You may have come across this distribution before — it's the same one that shows up in chi-squared tests. Since the SD is the square root of the variance, its sampling distribution is a close relative — the **chi distribution**, which is just the square root of a chi-squared.^[More precisely, (n − 1)s² / σ² follows a chi-squared distribution with n − 1 degrees of freedom. The sample SD follows a scaled chi distribution, which is the square root of the chi-squared.] With larger samples, the distribution becomes more symmetric and converges toward normality, just as we saw with the mean in Part 4.^[The Central Limit Theorem again.]
 
@@ -159,7 +159,7 @@ ggplot(se_sigma_by_n, aes(x = n)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
-The dots are the standard errors measured from our simulations (the SD of the sample SDs at each sample size). The dashed line can be captured by a formula, but it's quite a complicated one and I don't think you need to understand it.[^se-formula] What matters is that it matches our simulations and that we can use it to calculate the standard error of σ exactly.
+The dots are the standard errors measured from our simulations (the SD of the sample SDs at each sample size). The dashed line can be captured by a formula, but it's quite a complicated one and I don't think you need to understand it.[^se-formula] What matters is that it matches our simulations and that we can use it to calculate the standard error of σ exactly, if we would like to do that (but we won't).
 
 [^se-formula]: If you're curious, the formula is:
 
@@ -183,7 +183,7 @@ While we see the standard error for the intercept, we don't see a standard error
 
 So why is it not included in the output of `lm()`?
 
-The reason is that `lm()` handles σ's uncertainty implicitly. Rather than reporting it explicitly, `lm()` uses the t-distribution instead of the normal when computing p-values and confidence intervals for μ. The t-distribution is a distribution with heavier tails that absorb exactly the extra uncertainty that comes from estimating σ rather than knowing it. You never see σ's uncertainty in the output, but it's baked into the distribution used for inference. We'll cover this in greater depth in the next post.
+The reason is that `lm()` handles σ's uncertainty in a different way. The uncertainty of σ becomes important when calculating the values needed for hypothesis testing, such as the t-value and p-value. The t-value follows a t-distribution when computing p-values. The t-distribution is a distribution with heavier tails that absorb exactly the extra uncertainty that comes from estimating σ rather than knowing it. You never see σ's uncertainty in the output, but it's baked into the distribution used for inference. We'll cover this in greater depth in the next post.
 
 ## The estimation goal
 

@@ -34,9 +34,9 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 **Critical Terminology Guidelines**:
 
-- Use "**distribution**" not "process" (process implies causal mechanism; distribution is statistical/pragmatic)
+- **Mechanisms can motivate a distribution** (e.g., many small additive effects → normal), but the distribution is still a model we propose and judge by how well it describes the data, not a claim that it is exactly right. Prefer "distribution" over "process" when referring to the model itself
 - Use "**parsimonious choice**" or "**reasonable choice**" not "assumption" (we're making pragmatic modeling decisions based on what we know)
-- Emphasize distributions as **pragmatic tools** for modeling, not claims about reality
+- Emphasize distributions as **models** we propose: they can be motivated by what we know about the data, but they are approximations, not literal descriptions of reality
 - Focus on "**fewest additional claims**" rather than "fewest assumptions"
 - Avoid implying there is a "**true distribution**" or "**true parameters**" out there — use "**the model's parameters**" or "**the parameters of the model we've proposed**" instead. μ and σ are fixed within our model, not fixed features of the world.
 - Avoid "**true mean**", "**true value**", "**true σ**" in any context — in simulations, use "the value we used to generate the data" or "μ in our simulation"; in inference, use "if μ were 0" rather than "if the true mean were 0".
@@ -52,6 +52,8 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 - **Neutral about different goals**: Estimation and prediction are both valid, don't favor one
 
 ## Proposed Series Structure
+
+Pending revisions to published and drafted posts: see `understanding-regression-revisions.md`. Old Part 5 (σ) was merged into old Part 6 (t-value); everything after shifts down by one.
 
 ### Part 1: Getting Started (COMPLETED)
 
@@ -93,7 +95,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 2: Why the Normal Distribution? (DRAFT)
+### Part 2: Why the Normal Distribution? (PUBLISHED)
 
 **Goal**: Introduce the normal distribution as a pragmatic, parsimonious choice for modeling heights
 
@@ -132,7 +134,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 3: Estimating Parameters (DRAFT)
+### Part 3: Estimating Parameters (PUBLISHED)
 
 **Goal**: Show that lm() estimates the normal distribution's parameters μ and σ
 
@@ -148,6 +150,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
   - Compare: intercept = sample mean, residual SE = sample SD (they're identical)
   - Explains the name "residual standard error": residuals are heights minus mean; squaring, summing, dividing by n−1, and taking square root = the sample SD computation
   - lm() uses different names ("intercept", "residual standard error") that will make more sense when predictors are added
+- **Why the sample mean? (PLANNED)**: Maximum likelihood without formulas. For each candidate μ, how probable is our data? Likelihood curve peaks at the sample mean. Footnote: ML gives the n-divisor SD; lm() uses n − 1 (see Part 5, degrees of freedom)
 - **Visualizing the estimated distribution**: Histogram with normal distribution overlay using estimated parameters
 - **Summary**: Proposed normal distribution, estimated μ ≈ 154.6 cm and σ ≈ 7.7 cm; bridge to Part 4 (uncertainty — estimates vary across samples)
 
@@ -158,7 +161,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 4: Uncertainty and the Standard Error (DRAFT)
+### Part 4: Uncertainty and the Standard Error (PUBLISHED)
 
 **Goal**: Understanding parameter uncertainty through the sampling distribution
 
@@ -189,106 +192,52 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 5: What About σ? (DRAFT)
+### Part 5: σ, the t-Distribution, and the t-Value (DRAFT — merge of old Parts 5 and 6)
 
-**Goal**: Show that σ is also uncertain, setting up the t-distribution in Part 6
+**Goal**: Introduce hypothesis testing and explain why the t-value follows a t-distribution
 
-**Content** (ACTUAL):
+**Content** (planned; see `understanding-regression-revisions.md` §5):
 
-- **Recap**: In Part 4 we quantified μ's uncertainty; σ also has uncertainty since it feeds directly into calculating the SE for μ
-- **σ varies from sample to sample**: Simulation — draw 1000 samples, calculate SD of each
-  - Histogram of sample SDs, clustered around σ
-  - Parallel to Part 4's simulation for the mean
-- **Different sample sizes**: Sampling distributions of σ at n = 10, 50, 352
-  - At n = 10, σ's estimate is all over the place
-  - At n = 352, fairly precise
-- **A different shape**: σ's sampling distribution is skewed (right tail), unlike μ's symmetric normal
-  - SD can't go below zero but can be quite large; extreme observations pull it up, nothing pushes it below zero
-  - Distribution follows chi-squared-related distribution; footnote names it formally
-  - Skew fades with larger n (same CLT principle)
-- **How uncertain is σ?**: Quantifying SE(σ)
-  - Plot simulated SE(σ) values (SD of sample SDs) against exact formula across many sample sizes
-  - Exact formula uses gamma function ratios: SE(σ) = σ√(1 − [2/(n−1)] · [Γ(n/2)/Γ((n−1)/2)]²)
-  - Matches simulations; reports SE(σ) ≈ 0.29 cm for our data
-- **Back to lm()**: Residual standard error has no "Std. Error" next to it
-  - lm() handles σ's uncertainty implicitly via the t-distribution (heavier tails absorb the extra uncertainty from estimating σ)
-- **Summary**: Both μ and σ have sampling distributions; σ's is skewed and chi-squared-related; lm() absorbs σ's uncertainty through the t-distribution; bridge to Part 6 (hypothesis testing)
+- **Recap**: Estimate of μ and its SE from Part 4
+- **Hypothesis testing logic**: Elimination framing (see NOTES.md). Null value, null hypothesis, null model. 0 is the common default (say it once). Why σ isn't tested → footnote
+- **The backwards argument**: The sampling distribution centered at our estimate assumes the estimate; build it around the null value instead. Acknowledge the number comes out the same here (symmetric, same SE); the difference is in what the probability means
+- **σ is estimated too** (condensed from old Part 5): one figure of sample SDs at n = 5 / 50 / 352; skew explained via squared deviations (one large value adds a lot, small values can only subtract a little). No SE(σ) formula (moved to Supplementary)
+- **The t-distribution**: The mean itself is exactly normal under the null, spread σ/√n. We don't know that spread, so we locate the estimate in units of an *estimated* SE. That ratio follows t; the heavy tails come from the estimated denominator. Simulation: fixed vs estimated σ at n = 5
+- **The t-value**: (estimate − null value) / SE; printed-tables rationale; 155 cm example
+- **Degrees of freedom**: n − 1 from estimating σ with the sample mean (n − 1 makes the variance unbiased); link to the n − 1 post; general definition in footnote
+- **Convergence**: t → normal as df grows
+- **Back to lm()**: t value column, residual df
+- **Summary**
+
+**Status**: Draft; merge pending
+**File**: will be `5-understanding-regression-part-5.qmd` (currently old Part 6)
+**Length target**: ≤ ~2,600 words
+
+---
+
+### Part 6: The p-Value and Confidence Intervals (STUB)
+
+**Goal**: Explain the p-value using the t-distribution, and the confidence interval as the set of values the test doesn't eliminate
+
+**Content** (planned; see `understanding-regression-revisions.md` §6):
+
+- **Recap**: One or two sentences; don't redo the null hypothesis (Part 5 covers it)
+- **The p-value**: 155 cm example. Simulate t-values under μ = 155, compare to the t-distribution, shade the tails. The p-value is the tail area
+  - "At least as extreme" rather than "exactly this value"
+  - Both tails count → `Pr(>|t|)`
+- **Back to lm()**: `Pr(>|t|)`, significance stars, the trivial test against 0; tests become interesting with predictors
+- **What the p-value is not** (short section): not the probability the null is true; not an effect size; not practical importance
+- **Confidence intervals**: Elimination framing. Test every candidate μ; the ones with p ≥ .05 form the 95% CI. Figure: p-value as a function of candidate μ with the CI marked. Show `confint(model)`. Closes the estimation goal and sets up prediction intervals in Part 7
+- **No long-run error-rate justification** for p or the CI (NOTES.md)
+- **Summary**
 
 **Dataset**: !Kung San heights + simulations
-**Status**: Draft (completed)
-**File**: `content/posts/series/understanding-regression/5-understanding-regression-part-5.qmd`
+**Status**: Stub in working tree; the old draft is in git HEAD
+**File**: will be `6-understanding-regression-part-6.qmd` (currently old Part 7)
 
 ---
 
-### Part 6: The t-Value (DRAFT)
-
-**Goal**: Explain what the t-value in the lm() output means and why the t-distribution exists
-
-**Content** (ACTUAL):
-
-- **Recap**: Parts 4 and 5 completed the estimation goal (estimate + SE for μ, uncertainty in σ). Part 6 turns to the second goal: hypothesis testing.
-- **Hypothesis testing**: Is our estimate consistent with some specific value?
-  - The claim that the parameter equals the reference value = the null hypothesis
-  - Any reference value can be used; lm() defaults to 0
-- **The t-value**: Distance from estimate to reference, in SE units
-  - Motivating example: test against 155 cm → t = (154.6 − 155) / 0.41 ≈ −0.98 (interpretable)
-  - lm() default test against 0 → t ≈ 377 (trivial for heights but shows the formula)
-  - Writing "Estimate − 0" explicitly reinforces that the reference is always there
-- **t-values have a distribution, too**: Simulation
-  - t-value is a statistic, so it has a sampling distribution
-  - Comparison plot at n = 5: fixed σ produces t-values matching standard normal; estimated σ produces heavier tails
-  - Reason: variable SE (from variable sample SD) pushes t-values out when SD is small, pulls them in when large
-  - The **t-distribution** describes exactly this; historical note in footnote (Gosset/"Student", 1908)
-  - In general form: location, scale, and degrees of freedom; computing t already fixes location = 0 and scale = 1, leaving df as the only free parameter
-- **Degrees of freedom**: Dedicated section
-  - df = n − 1 comes from the bias correction when estimating σ (sample mean is used in place of μ)
-  - Dividing by n − 1 corrects the bias; links to a separate post on why we divide by n − 1
-  - More general meaning in footnote (n − 1 deviations free to vary since deviations must sum to zero)
-  - df controls how precisely σ was estimated → with few observations, heavier tails; with more, converges to normal
-- **Convergence**: t-distribution converges to standard normal as n grows
-  - Convergence plot at n = 10, 30, 352, and standard normal
-- **Back to lm()**: t value column = (estimate − 0) / SE; residual df = n − 1 shown in output
-- **Summary**: t-value = distance from reference in SE units; t-distribution used (not normal) because σ is estimated; df = n − 1; bridge to Part 7 (p-value)
-
-**Dataset**: !Kung San heights + simulations (comparison simulation uses n = 5)
-**Status**: Draft (completed)
-**File**: `content/posts/series/understanding-regression/6-understanding-regression-part-6.qmd`
-**Length**: ~210 lines
-
----
-
-### Part 7: The p-Value
-
-**Goal**: Explain what the p-value means using the t-distribution from Part 6
-
-**Content**:
-
-- **Recap**: We have a t-value and know it follows a t-distribution. The last column in the lm() output is Pr(>|t|). What is this?
-- **The question hypothesis testing asks**: If the true parameter were zero, how surprising would our observed t-value be?
-  - This is a specific, narrow question. Not "is the mean zero?" but "if the mean WERE zero, would we see data like ours?" 
-- **Simulation**: Build the null distribution
-  - Draw many samples from N(0, σ), compute t for each
-  - This gives the distribution of t-values we'd expect if the null were true
-  - Plot this distribution and mark where our observed t falls
-  - The p-value: the proportion of simulated t-values as extreme as (or more extreme than) ours
-- **For heights, this is trivially small**: Of course the mean height isn't zero. The t-value is enormous (hundreds of SEs away from zero). The p-value is essentially zero.
-  - Acknowledge this test is uninteresting for the intercept-only model
-  - Preview: when we add predictors, the null hypothesis (slope = 0) becomes a meaningful question ("does this predictor matter?")
-- **What the p-value does and doesn't tell you**:
-  - It IS: the probability of seeing data this extreme if the null were true
-  - It is NOT: the probability that the null is true
-  - It is NOT: a measure of effect size (a tiny effect can have a tiny p-value with enough data)
-  - It is NOT: a measure of practical importance
-- **Back to lm()**: The Pr(>|t|) column, the significance stars
-- **Summary**: The p-value answers a specific question about compatibility with the null. For the intercept, this test is trivial, but the same machinery becomes central when testing whether predictors have effects.
-- **Key insight**: The p-value uses the t-distribution to ask how surprising our estimate would be if the true value were zero. It's a measure of compatibility with the null hypothesis, not a measure of importance or truth.
-
-**Dataset**: !Kung San heights + simulations
-**Length estimate**: ~250 lines
-
----
-
-### Part 8: Using the Model for Prediction
+### Part 7: Using the Model for Prediction
 
 **Goal**: Demonstrate different ways to use the estimated distribution for prediction
 
@@ -323,7 +272,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 9: Adding a Predictor
+### Part 8: Adding a Predictor
 
 **Goal**: Extend from intercept-only to simple regression (one predictor)
 
@@ -347,7 +296,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 10: Understanding the Slope
+### Part 9: Understanding the Slope
 
 **Goal**: Deep dive into what the slope represents and how it's estimated
 
@@ -370,7 +319,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 11: Multiple Predictors
+### Part 10: Multiple Predictors
 
 **Goal**: Extend to multiple regression (Y ~ X1 + X2)
 
@@ -393,7 +342,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 12: Model Selection and Comparison
+### Part 11: Model Selection and Comparison
 
 **Goal**: How to choose which predictors to include
 
@@ -416,7 +365,7 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ---
 
-### Part 13: Diagnostics and Model Checking
+### Part 12: Diagnostics and Model Checking
 
 **Goal**: How to assess whether your distributional choice and model structure are appropriate
 
@@ -491,6 +440,8 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 ---
 
 ### Supplementary: The Forgotten Parameter — Uncertainty in σ
+
+**Note**: The SE(σ) simulation and exact gamma-function formula cut from old Part 5 belong here.
 
 **Goal**: Explore why σ's uncertainty is typically ignored, why it matters, and how different frameworks handle it
 
