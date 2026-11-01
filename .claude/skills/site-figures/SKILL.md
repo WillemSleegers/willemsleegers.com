@@ -1,0 +1,62 @@
+---
+name: site-figures
+description: How R/ggplot figures are produced and displayed on willemsleegers.com (svglite, inlined theme-aware SVGs, sizing, ggplot theme). Use when creating, styling, or debugging plots in a post's .qmd, or when a figure looks wrong on the site.
+---
+
+# Site figures
+
+Figures are made with ggplot in the post's `.qmd`, saved by svglite, and inlined
+into the page so they follow the site's font, size and light/dark theme.
+
+## Pipeline
+
+- `_quarto.yml` sets `dev: svglite` with a transparent background,
+  `fix_text_size: false`, and `system_fonts: sans: Inter 18pt`.
+- `lib/markdown/inline-svg.ts` inlines svglite SVGs (detected by `class='svglite'`).
+  It strips R's font (text inherits the page's Inter), maps hex colours to theme
+  variables via `COLOR_MAP`, and sets the SVG's pixel size equal to its viewBox.
+- The `Img` component in `app/blog/[slug]/page.tsx` renders the inlined SVG in a
+  horizontally scrollable wrapper. Non-svglite images (older Cairo SVGs, PNGs)
+  fall back to `<img>`.
+
+## Things that aren't obvious
+
+- **Inter must be installed locally.** R measures text with it to lay out
+  labels; without it, R falls back to Helvetica/Arial metrics and labels crowd
+  each other once the browser draws them in the wider Inter. Visitors don't
+  need it installed (the site serves Inter as a web font). Check with
+  `systemfonts::match_fonts("Inter 18pt")`.
+- **1 SVG unit = 1 CSS px.** The default figure is `fig-width: 8.333` in
+  (= 600px). A font size in ggplot (pt) is therefore the same size in px on the
+  page. Body text is 16px and captions are 14px, so use `base_size = 16` and
+  14 for tick labels. Wider figures scroll horizontally on narrow screens
+  rather than shrinking.
+- **New colours need mapping.** Only the colours in `COLOR_MAP` adapt to dark
+  mode (white, black, grey30 `#4D4D4D`, grey92 `#EBEBEB`, primary `#16A34A`).
+  Any other colour stays fixed: add it to the map with a suitable theme
+  variable.
+- **ggplot2 4.0 theme gotcha.** Tick-label margins live on `axis.text.x.bottom`
+  and `axis.text.y.left`; setting them on `axis.text.x` / `axis.text.y` has no
+  effect.
+- After re-rendering a post, run `pnpm exec velite build` (or let the user's dev
+  server do it) to copy figures into `public/figures/[slug]/`. Velite never
+  deletes old figures, so remove stale ones there by hand.
+
+## House theme
+
+Used in Part 1's setup chunk; copy it into new posts:
+
+```r
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 0)),
+      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
+```

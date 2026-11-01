@@ -1,6 +1,6 @@
 ---
 title: "Understanding Regression (Part 1): Getting Started"
-description: "This is the first post in a series on understanding regression. In this first post we focus on what the main question is that we should be asking when using regression."
+description: "Regression is easier to understand once you see it as proposing a distribution for your data and estimating its parameters. This first post introduces that perspective."
 date: 2026-04-24
 categories:
   - statistics
@@ -18,7 +18,18 @@ library(tidyverse)
 # Theme settings
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 14))
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 0)),
+      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -27,7 +38,7 @@ update_geom_defaults(
 
 ## Introduction
 
-I'm a behavioral scientist with several scientific publications to my name. These are mostly publications in the field of the social sciences, where statistical tests are commonly used to answer research questions. Regression is one of the most common tools in that field, and I've relied on it throughout my own research. Yet, despite all that experience, I don't feel like I *really* understand regression. I know *how* to use it in that I can run models and report the results, but there are times when I'm just running code because I've been told that's how you do it. When things get complicated, and sometimes not even that complicated, I find myself relying almost entirely on conventions rather than on my own understanding.
+I'm a behavioral scientist with several scientific publications to my name. These are mostly publications in the field of the social sciences, where statistical tests are commonly used to answer research questions. Regression is one of the most common tools in that field, and I've relied on it throughout my own research. Yet, despite all that experience, I don't feel like I *really* understand regression. I know *how* to use it in that I can run the statistical tests and report the results, but there are times when I'm just running code because I've been told that's how you do it. When things get complicated, and sometimes not even that complicated, I find myself relying almost entirely on conventions rather than on my own understanding.
 
 You might feel the same way. Regression is often taught as a black box: you run the code or click the buttons and copy the output. The focus in many courses is on performing statistics rather than on building a conceptual understanding. I've also noticed that statistical teaching often takes a mechanical approach. You're given formulas to memorize or asked to calculate statistics by hand. I can see the appeal of this approach, since working through the steps yourself can build intuition, but formulas rarely help me understand something, and calculating things by hand only takes you so far.
 

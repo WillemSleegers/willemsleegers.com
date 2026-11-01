@@ -18,6 +18,7 @@ import { TableOfContents } from "@/components/post/table-of-contents"
 import { SHIKI_CONFIG, IMAGE_DEFAULTS } from "@/lib/constants"
 import { formatDate } from "@/lib/utils"
 import { extractQuartoToc } from "@/lib/markdown/transforms"
+import { loadInlineSvg } from "@/lib/markdown/inline-svg"
 
 import { posts } from "#site/content"
 
@@ -82,7 +83,7 @@ export default async function Page(props0: {
     )
 
   return (
-    <main className="px-6 py-6 lg:py-10">
+    <main className="px-6 pt-6 pb-[20vh] lg:pt-10">
       <div className="mx-auto max-w-prose xl:max-w-none flex flex-col xl:flex-row xl:gap-8 xl:justify-center">
         {post.toc !== false && toc.length > 0 && (
           <div className="mb-6 xl:mb-0 xl:w-64 xl:flex-shrink-0 xl:order-2">
@@ -145,8 +146,19 @@ export default async function Page(props0: {
   )
 }
 
-const Img = (props: { src?: string | Blob; alt?: string }) => {
+const Img = async (props: { src?: string | Blob; alt?: string }) => {
   if (!props.src || typeof props.src !== "string") return null
+
+  // svglite plots are inlined so their colours and font follow the site theme
+  const svg = await loadInlineSvg(props.src, props.alt)
+  if (svg) {
+    return (
+      <span
+        className="block overflow-x-auto [&_svg]:mx-auto [&_svg]:max-w-none [&_svg]:h-auto [&_text]:fill-foreground"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    )
+  }
 
   return (
     <Image

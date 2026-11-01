@@ -3,7 +3,20 @@ format:
     variant: +yaml_metadata_block
 
 fig-format: svg
+# 1 inch = 72 SVG units, shown as 72px on the site: 8.333 in = 600px wide
+fig-width: 8.333
+fig-height: 5.5
 code-fold: show
+
+knitr:
+  opts_chunk:
+    dev: svglite
+    dev.args:
+      bg: transparent
+      fix_text_size: false
+      # Measure text with the site's font so labels are spaced correctly
+      system_fonts:
+        sans: Inter 18pt
 
 
 execute:

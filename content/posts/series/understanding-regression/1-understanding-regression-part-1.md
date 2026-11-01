@@ -1,9 +1,9 @@
 ---
 title: 'Understanding Regression (Part 1): Getting Started'
 description: >-
-  This is the first post in a series on understanding regression. In this first
-  post we focus on what the main question is that we should be asking when using
-  regression.
+  Regression is easier to understand once you see it as proposing a distribution
+  for your data and estimating its parameters. This first post introduces that
+  perspective.
 date: 2026-04-24T00:00:00.000Z
 categories:
   - statistics
@@ -29,7 +29,18 @@ library(tidyverse)
 # Theme settings
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 14))
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 0)),
+      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -46,11 +57,11 @@ where statistical tests are commonly used to answer research questions.
 Regression is one of the most common tools in that field, and I’ve
 relied on it throughout my own research. Yet, despite all that
 experience, I don’t feel like I *really* understand regression. I know
-*how* to use it in that I can run models and report the results, but
-there are times when I’m just running code because I’ve been told that’s
-how you do it. When things get complicated, and sometimes not even that
-complicated, I find myself relying almost entirely on conventions rather
-than on my own understanding.
+*how* to use it in that I can run the statistical tests and report the
+results, but there are times when I’m just running code because I’ve
+been told that’s how you do it. When things get complicated, and
+sometimes not even that complicated, I find myself relying almost
+entirely on conventions rather than on my own understanding.
 
 You might feel the same way. Regression is often taught as a black box:
 you run the code or click the buttons and copy the output. The focus in
@@ -112,12 +123,9 @@ ggplot(data, aes(x = height)) +
 
 ![](1-understanding-regression-part-1_files/figure-commonmark/histogram-1.svg)
 
-Let’s run a regression right away. The output gives us several numbers,
-and understanding each of them will be the focus of the posts that
-follow
-
-The simplest model we can run is one in which we regress heights onto…
-nothing; this is called an **intercept-only model**.
+Let’s run a regression right away. The simplest model we can run is one
+in which we regress heights onto… nothing; this is called an
+**intercept-only model**.
 
 <details open class="code-fold">
 <summary>Code</summary>
@@ -128,7 +136,8 @@ model <- lm(height ~ 1, data = data)
 
 </details>
 
-We use `summary()` to get the numbers we need.
+We use `summary()` to see the output. It gives us several numbers, and
+understanding each of them will be the focus of the posts that follow.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -138,7 +147,6 @@ summary(model)
 ```
 
 </details>
-
 
     Call:
     lm(formula = height ~ 1, data = data)
@@ -187,12 +195,14 @@ of those goals and I think it comes down to the following question:
 **What distribution might have generated this data?**
 
 Instead of starting with a procedure — run a model, get an estimate —
-you start by imagining how the data came to be. Some process generated
-these numbers. That process had some underlying shape: values that were
-more likely, values that were less likely. A distribution is a way of
-describing that shape formally. You may already be familiar with some:
-the normal distribution, the Poisson distribution, or perhaps the
-binomial distribution.
+you start by asking what distribution could have produced numbers like
+these. A distribution describes a shape: which values are more likely
+and which are less likely. Sometimes what we know about how the data
+came about points to a particular distribution, as we’ll see with
+heights in the next post. Either way, the distribution is a model we
+propose, and we judge it by how well it describes the data. You may
+already be familiar with some: the normal distribution, the Poisson
+distribution, or perhaps the binomial distribution.
 
 For our height data, we can propose that heights follow a normal
 distribution. This is a bell-shaped curve defined by two parameters: μ
@@ -269,9 +279,9 @@ up our understanding gradually.
 
 ## Summary
 
-This post introduces the core perspective to hopefully have regression
-make sense: **regression is about choosing and fitting distributions to
-data.**
+This post introduces the perspective that I think makes regression
+easier to understand: **regression is about choosing and fitting
+distributions to data.**
 
 When you run a regression model, you’re proposing that your data follows
 a specific distribution and you’re estimating that distribution’s
