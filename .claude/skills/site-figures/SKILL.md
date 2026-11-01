@@ -42,6 +42,15 @@ into the page so they follow the site's font, size and light/dark theme.
   server do it) to copy figures into `public/figures/[slug]/`. Velite never
   deletes old figures, so remove stale ones there by hand.
 
+## Post conventions
+
+- **Setup chunk is hidden.** Put the theme in a chunk with `#| include: false`
+  that loads `library(ggplot2)` (enough for the theme code). Load
+  `library(tidyverse)` in the first visible chunk, so readers see it where the
+  code starts without a block of styling code under the header.
+- **Same data, same plot settings.** Within a series, plots of the same variable
+  use the same bin width (heights: `binwidth = 5`) and always have axis labels.
+
 ## House theme
 
 Used in Part 1's setup chunk; copy it into new posts:

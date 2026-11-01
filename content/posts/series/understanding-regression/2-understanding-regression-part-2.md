@@ -5,6 +5,7 @@ description: >-
   distributions to data. In this post, we explain why the normal distribution is
   often a good choice.
 date: 2026-04-25T00:00:00.000Z
+updated: 2026-11-01T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -35,19 +36,18 @@ But this raises a question: why pick the normal distribution?
 ## The ubiquity of the normal distribution
 
 Many things we measure follow an approximately normal distribution, such
-as heights (of adults), blood pressure, or test scores. This is because
-outcomes that are influenced by many small, independent factors tend to
-look bell-shaped when those factors add up. Heights, for example, are
-shaped by many genes and environmental influences, each contributing a
-small amount.
+as heights (of adults), test scores, or measurement error. One reason is
+that outcomes influenced by many small, independent factors tend to look
+bell-shaped when those factors add up. Heights, for example, are shaped
+by many genes and environmental influences, each contributing a small
+amount.
 
-We can use a simple simulation to demonstrate that a normal distribution
-emerges when many small effects add up. Imagine a variable that is the
-sum of 20 small, independent effects. Each effect is a random number,
-drawn uniformly between -1 and 1. On their own, these individual effects
-look nothing like a normal distribution. They come from a uniform (flat)
-distribution. But when we add up 20 of them and repeat this 1000 times,
-the result looks like a normal distribution:
+We can use a simple simulation to see this. Imagine a variable that is
+the sum of a number of small, independent effects. Each effect is a
+random number drawn uniformly between -1 and 1, so on its own, every
+value in that range is equally likely. The figure below shows what
+happens when we add up 1, 2, 5, or 20 of these effects, repeating each
+sum 1000 times.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -58,20 +58,41 @@ library(tidyverse)
 set.seed(61941)
 
 n_simulations <- 1000
+n_effects <- c(1, 2, 5, 20)
 
-sums <- replicate(n_simulations, sum(runif(20, min = -1, max = 1)))
+sums <- map_dfr(n_effects, function(k) {
+  tibble(
+    n_effects = k,
+    sum = replicate(n_simulations, sum(runif(k, min = -1, max = 1)))
+  )
+}) |>
+  mutate(
+    panel = factor(
+      n_effects,
+      levels = n_effects,
+      labels = paste(n_effects, ifelse(n_effects == 1, "effect", "effects"))
+    )
+  )
 
-ggplot(tibble(x = sums), aes(x = x)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 0.5) +
-  stat_function(
-    fun = dnorm,
-    args = list(mean = mean(sums), sd = sd(sums)),
-    linewidth = 1,
-    color = "black",
+# A normal distribution with the same mean and SD as each set of sums
+curves <- sums |>
+  group_by(panel) |>
+  reframe(
+    x = seq(min(sum), max(sum), length.out = 200),
+    density = dnorm(x, mean = mean(sum), sd = sd(sum))
+  )
+
+ggplot(sums, aes(x = sum)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 25) +
+  geom_line(
+    data = curves,
+    aes(x = x, y = density),
+    linewidth = 0.75,
     linetype = "dashed"
   ) +
+  facet_wrap(~panel, scales = "free") +
   labs(
-    x = "Sum of 20 small effects",
+    x = "Sum of effects",
     y = "Density"
   ) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
@@ -83,16 +104,26 @@ ggplot(tibble(x = sums), aes(x = x)) +
 
 ![](2-understanding-regression-part-2_files/figure-commonmark/fig-small-effects-1.svg)
 
-Figure 1: Summing many small effects produces a normal distribution
+Figure 1: Sums of 1, 2, 5, and 20 small effects, with a normal
+distribution for comparison
 
 </div>
 
-No single effect is normally distributed, but their sum is. This is a
-general pattern: whenever an outcome is shaped by many small, additive
-influences, the result tends toward a normal distribution. Since many
-things we measure in the real world (heights, blood pressure, test
-scores) are plausibly the sum of many small factors, it’s no surprise
-the normal distribution appears so often.
+With a single effect, the histogram is flat. With two, it becomes a
+triangle, and by 20 it looks like a normal distribution. Why does adding
+effects produce this shape? To get an extreme sum, nearly all the
+effects have to push in the same direction. With two effects, a sum near
+2 requires both to be near 1. A sum near 0, on the other hand, can come
+from 0.5 and -0.5, 0.9 and -0.9, -0.2 and 0.2, and so on. There are many
+more ways for positive and negative effects to partly cancel each other
+out than for them to all line up. The more effects we add, the stronger
+this imbalance becomes, so values pile up in the middle and thin out
+towards the edges.
+
+This is a general pattern: whenever an outcome is shaped by many small,
+additive influences, the result tends toward a normal distribution.
+Since many things we measure are plausibly the sum of many small
+factors, it’s no surprise the normal distribution appears so often.
 
 There’s another attractive property of the normal distribution that
 makes it sensible to use: it’s parsimonious.
@@ -235,7 +266,7 @@ standard deviation 7.7 cm.
 Does it fit perfectly? No. You can see places where the histogram bars
 don’t quite match the curve. But look at what it does capture: the data
 is roughly symmetric, peaked near the center, and tapers off at the
-extremes. That’s exactly what we’d expect from an outcome shaped by many
+extremes. That’s roughly what we’d expect from an outcome shaped by many
 small additive effects.
 
 This is also how you’d spot a problem. If the data were clearly skewed
@@ -247,9 +278,9 @@ In fact, our data contains a hint of the bimodal distribution from
 earlier. The sample includes both women and men, and their average
 heights differ: 149.5 cm for women and 160.4 cm for men. The
 many-small-effects argument applies best within each group, while sex is
-one large effect on top of those small ones. So the heights are really a
-mix of two roughly normal distributions. The two groups overlap enough
-that the mix doesn’t show two clear peaks, which is why a single normal
+one large effect on top of those small ones. So the heights are a mix of
+two roughly normal distributions. The two groups overlap enough that the
+mix doesn’t show two clear peaks, which is why a single normal
 distribution still looks reasonable here. Later in the series we’ll add
 sex as a predictor, which lets the model describe exactly this.
 
@@ -262,10 +293,12 @@ you’ve looked at a single value.
 Heights are a good example of where prior knowledge comes in. The normal
 distribution has tails that extend infinitely in both directions, but
 heights can’t be negative, so technically the normal distribution gets
-that wrong. But for adult heights, the data is so far from zero that a
-normal distribution assigns essentially zero probability to negative
-values. The boundary exists in reality, but it’s so far from where the
-data lives that it doesn’t affect the fit.
+that wrong. But for adult heights, the data is so far from zero that
+this doesn’t matter. Zero cm lies about 20 standard deviations below the
+mean. For comparison, the probability of a value even 5 standard
+deviations below the mean is already less than one in a million. The
+boundary exists in reality, but it’s so far from where the data lives
+that it doesn’t affect the fit.
 
 That changes when the boundary is close to where the data actually
 falls. Reaction times are a clear example: they can’t be negative, and
@@ -303,13 +336,16 @@ In Part 1, the core question was: what distribution might have generated
 this data? This post made the case for why the normal distribution is
 often a good answer. For many things we measure, the normal distribution
 describes the data well. It tends to arise whenever many small effects
-add up, which is the case for many outcomes in the real world. It’s also
-parsimonious: defined by just two parameters (μ and σ), it captures a
-center and some spread without adding claims about asymmetry, multiple
-groups, or hard boundaries.
+add up, which plausibly describes how many of those outcomes come about.
+It’s also parsimonious: defined by just two parameters (μ and σ), it
+captures a center and some spread without adding claims about asymmetry,
+multiple groups, or hard boundaries. It’s not always the right choice,
+though. When an outcome has a boundary close to the data, takes only
+whole numbers, or is clearly skewed, another distribution will describe
+it better.
 
 But how do we estimate μ and σ from our sample? That’s what we’ll tackle
-in Part 3.
+in [Part 3](../../../../blog/3-understanding-regression-part-3).
 
 [^1]: There’s a formal way to express this. In information theory, the
     **maximum entropy distribution** for a given set of constraints is
