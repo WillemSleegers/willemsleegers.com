@@ -13,12 +13,23 @@ draft: true
 
 ```{r}
 #| label: setup
-#| message: false
-library(tidyverse)
+#| include: false
+library(ggplot2)
 
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 14))
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 0)),
+      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -31,6 +42,8 @@ Part 6 introduced the t-value: where our estimate falls within the null distribu
 
 ```{r}
 #| label: data
+library(tidyverse)
+
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
 

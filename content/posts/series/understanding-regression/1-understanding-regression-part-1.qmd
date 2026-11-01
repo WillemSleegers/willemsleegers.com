@@ -2,6 +2,7 @@
 title: "Understanding Regression (Part 1): Getting Started"
 description: "Regression is easier to understand once you see it as proposing a distribution for your data and estimating its parameters. This first post introduces that perspective."
 date: 2026-04-24
+updated: 2026-11-01
 categories:
   - statistics
   - tutorial
@@ -12,8 +13,8 @@ toc: true
 
 ```{r}
 #| label: setup
-#| message: false
-library(tidyverse)
+#| include: false
+library(ggplot2)
 
 # Theme settings
 primary <- "#16a34a"
@@ -52,21 +53,24 @@ Here's what the first few rows of the data look like:
 
 ```{r}
 #| label: data
+library(tidyverse)
+
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
 
 head(data)
 ```
 
-And here's a histogram of all the heights:
+And here's a histogram of the heights of all `r nrow(data)` adults:
 
 ```{r}
 #| label: histogram
 ggplot(data, aes(x = height)) +
-  geom_histogram()
+  geom_histogram(binwidth = 5) +
+  labs(x = "Height (cm)", y = "Count")
 ```
 
-Let's run a regression right away. The simplest model we can run is one in which we regress heights onto... nothing; this is called an **intercept-only model**.
+Let's run a regression right away. The simplest model we can run is one in which we regress heights onto... nothing; this is called an **intercept-only model**. The `1` in the formula stands for the intercept, which in a model without predictors is simply the mean.
 
 ```{r}
 #| label: model
@@ -81,7 +85,9 @@ We use `summary()` to see the output. It gives us several numbers, and understan
 summary(model)
 ```
 
-As you can see in the output, we get an estimate of `r round(coef(model)[[1]], 2)` cm, a standard error of `r round(summary(model)$coefficients[, "Std. Error"], 2)` cm, a t-value of `r round(summary(model)$coefficients[, "t value"], 1)`, and a p-value of `r format(summary(model)$coefficients[, "Pr(>|t|)"], scientific = TRUE, digits = 2)`.
+As you can see in the output, we get an estimate of `r round(coef(model)[[1]], 2)` cm, a standard error of `r round(summary(model)$coefficients[, "Std. Error"], 2)` cm, a t-value of `r round(summary(model)$coefficients[, "t value"], 1)`, and a p-value of `r format(summary(model)$coefficients[, "Pr(>|t|)"], scientific = TRUE, digits = 2)`. Further down, there's also a residual standard error of `r round(sigma(model), 2)` cm.
+
+Some of this may look odd. The t-value and p-value, for example, come from testing whether the average height is compatible with 0 cm, which nobody would seriously propose. We'll see later why `lm()` does this anyway, and how to test values that are worth testing.
 
 But what do these numbers mean? Why do we actually want these numbers?
 
@@ -93,20 +99,20 @@ When we run a regression model, we're typically interested in one or more of the
 2.  **Testing**: Is a parameter compatible with some reference value (like zero)?
 3.  **Prediction**: What would we expect to observe in new data?
 
-In the social science literature I'm familiar with, testing is by far the most common goal. Researchers want to know whether an effect is "significant", which means running a model and checking whether the estimate is compatible with zero. Estimation is also common, with researchers reporting coefficients, standard errors, and confidence intervals. Prediction is less popular in my field (authors rarely report prediction intervals), but I think it deserves more attention than it typically gets.
+In the social science literature I'm familiar with, testing is by far the most common goal. Researchers want to know whether an effect is "significant". Estimation is also common, with researchers reporting coefficients, standard errors, and confidence intervals. Prediction is less popular in my field (authors rarely report prediction intervals), but I think it deserves more attention than it typically gets.
 
 In order to understand regression, I think we need a way of thinking that makes it easier to understand how regression can be used for each of those goals and I think it comes down to the following question:
 
 **What distribution might have generated this data?**
 
-Instead of starting with a procedure — run a model, get an estimate — you start by asking what distribution could have produced numbers like these. A distribution describes a shape: which values are more likely and which are less likely. Sometimes what we know about how the data came about points to a particular distribution, as we'll see with heights in the next post. Either way, the distribution is a model we propose, and we judge it by how well it describes the data. You may already be familiar with some: the normal distribution, the Poisson distribution, or perhaps the binomial distribution.
+Instead of starting with a procedure — run a model, get an estimate — you start by asking what distribution could have produced numbers like these. A distribution describes a shape: which values are more likely and which are less likely. You may already be familiar with some: the normal distribution, the Poisson distribution, or perhaps the binomial distribution. Sometimes what we know about how the data came about points to a particular distribution, as we'll see with heights in the next post. Other times we have less to go on and pick a distribution that seems to describe the data reasonably well. Either way, the distribution is a model we propose, and we judge it by how well it describes the data.
 
 For our height data, we can propose that heights follow a normal distribution. This is a bell-shaped curve defined by two parameters: μ (the mean) and σ (the standard deviation).
 
-These two parameters give us everything we need for estimation, testing, and prediction:
+These two parameters are the starting point for estimation, testing, and prediction:
 
--   **For estimation**: μ tells us the typical height, and we can quantify how uncertain we are about that estimate
--   **For testing**: Once we know the estimate and its uncertainty, we can ask whether it's compatible with a specific value (like zero)
+-   **For estimation**: μ tells us the typical height, and σ, together with the sample size, tells us how uncertain we are about that estimate
+-   **For testing**: Once we know the estimate and its uncertainty, we can ask whether it's compatible with a specific value (like an average height of 155 cm)
 -   **For prediction**: Both μ and σ together describe the full distribution, which we can use to predict what heights we'd expect in new individuals
 
 Here are the heights again, but now with a normal distribution laid on top of the histogram.
@@ -132,7 +138,9 @@ ggplot(data, aes(x = height)) +
   )
 ```
 
-The dashed line is the normal distribution we're proposing heights are drawn from. As we'll see, `lm()` estimates exactly this distribution. Its two parameters, μ and σ, are what give us the estimates, uncertainty, and predictions we're after.
+The dashed line is the normal distribution we're proposing heights are drawn from. `lm()` estimates exactly this distribution: the estimate in the output is μ, and the residual standard error is σ. These are the same values used to draw the dashed line.
+
+The remaining numbers in the output come from these two estimates and the sample size. The standard error expresses how uncertain we are about μ, and the t-value and p-value use that uncertainty to test whether μ is compatible with 0. Prediction doesn't appear in the output, but it relies on the same two parameters. So each of the three goals traces back to the distribution we proposed.
 
 ## What's ahead
 
@@ -153,6 +161,6 @@ Each post in the series will tackle one or more of these steps, building up our 
 
 This post introduces the perspective that I think makes regression easier to understand: **regression is about choosing and fitting distributions to data.**
 
-When you run a regression model, you're proposing that your data follows a specific distribution and you're estimating that distribution's parameters. Those parameters let you estimate typical values, quantify uncertainty, test hypotheses, and predict new observations.
+When you run a regression model, you're proposing that your data follows a specific distribution and you're estimating that distribution's parameters. Those parameters let you estimate typical values and predict new observations, and, combined with the sample size, they let you quantify uncertainty and test hypotheses.
 
-In the next post, we'll dig deeper into the normal distribution and why it's often a sensible default.
+In the [next post](/blog/2-understanding-regression-part-2), we'll dig deeper into the normal distribution and why it's often a sensible default.

@@ -22,7 +22,7 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
 - [x] **0.3 Fix frontmatter.**
   - Date on the old Part 6 (currently 2025-01-21, before Part 1).
   - Parts 4 and 5 share a date: moot, old Part 5 is deleted in the merge. Drafts now dated 04-28 / 04-29 as placeholders; set real dates on publish.
-  - Set `base_size` to 14 in all posts (5–7 use 16).
+  - Use the house theme from Part 1 (`base_size = 16`, see the site-figures skill) in all posts. Applied to Parts 2–7 on 2026-11-01.
 - [x] **0.4 Update Part 7's description.** It still says the post "introduces hypothesis testing and the null hypothesis".
 
 ## 1. Part 1 (published)
@@ -55,16 +55,16 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
 
 ## 3. Part 3 (published)
 
-- [ ] **3.1 Add a maximum likelihood section** ("Why the sample mean?"), placed between "Estimating the parameters" and "What lm() is doing".
+- [x] **3.1 Add a maximum likelihood section** ("Why the sample mean?"), placed between "Estimating the parameters" and "What lm() is doing".
   - Idea: for each candidate μ, how probable is our data under N(μ, σ)? The best-supported μ is the one that makes the data most probable.
   - Visual: a likelihood curve over a grid of μ values (σ fixed at the sample SD), peaking at the sample mean. Optionally, 2–3 candidate normal curves over the histogram.
   - Keep it formula-free. Mention that the peak is exactly the sample mean.
   - σ caveat: ML gives the n-divisor SD; `lm()` uses n − 1. Mention in a footnote and point forward to the degrees-of-freedom section.
   - Tie back to Part 1: this is what it means to "fit a distribution".
-- [ ] **3.2 Replace "By definition… so we estimate them with…".** 3.1 now supplies the why.
-- [ ] **3.3 Recap wording.** "adult heights are the result of many small additive effects" is fine in spirit; only make it read as the reason for the choice ("heights are plausibly shaped by…") rather than a settled fact.
-- [ ] **3.4 Fix grammar.** "what we really care about is the parameters".
-- [ ] **3.5 Update the description.** Mention likelihood.
+- [x] **3.2 Replace "By definition… so we estimate them with…".** 3.1 now supplies the why.
+- [x] **3.3 Recap wording.** "adult heights are the result of many small additive effects" is fine in spirit; only make it read as the reason for the choice ("heights are plausibly shaped by…") rather than a settled fact.
+- [x] **3.4 Fix grammar.** "what we really care about is the parameters".
+- [x] **3.5 Update the description.** Mention likelihood.
 
 ## 4. Part 4 (published)
 

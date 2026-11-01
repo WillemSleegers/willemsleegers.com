@@ -3,7 +3,7 @@ title: 'Understanding Regression (Part 2): Why the Normal Distribution?'
 description: >-
   In Part 1, we proposed that regression is about choosing and fitting
   distributions to data. In this post, we explain why the normal distribution is
-  often the right choice.
+  often a good choice.
 date: 2026-04-25T00:00:00.000Z
 categories:
   - statistics
@@ -23,24 +23,6 @@ toc: true
   apply](#when-the-normal-distribution-doesnt-apply)
 - [Summary](#summary)
 
-<details class="code-fold">
-<summary>Code</summary>
-
-``` r
-library(tidyverse)
-
-# Theme settings
-primary <- "#16a34a"
-
-theme_set(theme_minimal(base_size = 14))
-update_geom_defaults(
-  "histogram",
-  aes(fill = primary, color = "white")
-)
-```
-
-</details>
-
 ## Recap
 
 In Part 1, we introduced the core question to help us understand
@@ -52,7 +34,7 @@ But this raises a question: why pick the normal distribution?
 
 ## The ubiquity of the normal distribution
 
-Many natural phenomena follow an approximately normal distribution, such
+Many things we measure follow an approximately normal distribution, such
 as heights (of adults), blood pressure, or test scores. This is because
 outcomes that are influenced by many small, independent factors tend to
 look bell-shaped when those factors add up. Heights, for example, are
@@ -71,6 +53,8 @@ the result looks like a normal distribution:
 <summary>Code</summary>
 
 ``` r
+library(tidyverse)
+
 set.seed(61941)
 
 n_simulations <- 1000
@@ -179,23 +163,27 @@ distribution makes different claims:
 - The **skewed** distribution claims the data is asymmetric, with a
   longer tail on one side and a hard lower bound
 - The **bimodal** distribution claims there are two distinct clusters
-- The **normal** distribution claims a single most common value and
-  variation around that single value
+- The **normal** distribution claims the data is symmetric around a
+  single most common value
 
 This is the key observation. The skewed and bimodal distributions are
 both *adding* claims on top of the mean and SD. One claims the data is
 asymmetric, the other claims there are multiple groups. These are
 additional structural commitments that one would need evidence for to
-justify. The normal distribution doesn’t add any of that. Among all
-distributions with the same mean and variance, it’s the one that makes
-the fewest additional claims.[^1]
+justify. The normal distribution makes commitments too: it’s symmetric
+and has one peak. But those aren’t extra claims in the same way. A skew
+or a second peak is a specific decision about where to put extra
+probability: in one tail, or around a second value. Symmetry around a
+single peak is what you get when you don’t make any such decision. Among
+all distributions with the same mean and variance, it’s the one that
+makes the fewest additional claims.[^1]
 
-So the normal distribution has two things going for it: it’s often
-genuinely the right distribution for the data, and it makes the fewest
-claims beyond a mean and standard deviation. If we later find evidence
-that a different distribution would make more sense, we can update our
-model. But until then, the normal distribution is a strong starting
-point.
+So the normal distribution has two things going for it: for outcomes
+shaped by many small additive effects there’s good reason to expect it,
+and it makes the fewest claims beyond a mean and standard deviation. If
+we later find evidence that a different distribution would make more
+sense, we can update our model. But until then, the normal distribution
+is a strong starting point.
 
 ## Applying this to our heights
 
@@ -211,6 +199,9 @@ data <- filter(data, age >= 18)
 
 sample_mean <- mean(data$height)
 sample_sd <- sd(data$height)
+
+mean_female <- mean(data$height[data$male == 0])
+mean_male <- mean(data$height[data$male == 1])
 
 ggplot(data, aes(x = height)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 5) +
@@ -252,28 +243,38 @@ or had two peaks, the mismatch would be obvious, and we’d want to
 reconsider our distributional choice or model (later we cover adding
 predictors to the model that can account for this).
 
-But often you don’t even need to look at the data. Prior knowledge about
-the outcome can often guide your distributional choice before you even
-look at the data.
+In fact, our data contains a hint of the bimodal distribution from
+earlier. The sample includes both women and men, and their average
+heights differ: 149.5 cm for women and 160.4 cm for men. The
+many-small-effects argument applies best within each group, while sex is
+one large effect on top of those small ones. So the heights are really a
+mix of two roughly normal distributions. The two groups overlap enough
+that the mix doesn’t show two clear peaks, which is why a single normal
+distribution still looks reasonable here. Later in the series we’ll add
+sex as a predictor, which lets the model describe exactly this.
+
+Often, though, you don’t need the data to spot a problem. Prior
+knowledge about the outcome can guide your distributional choice before
+you’ve looked at a single value.
 
 ## When the normal distribution doesn’t apply
 
-Our height data is actually a good example of where this question comes
-up. The normal distribution has tails that extend infinitely in both
-directions, but heights can’t be negative, so technically the normal
-distribution gets that wrong. But for adult heights, the data is so far
-from zero that a normal distribution assigns essentially zero
-probability to negative values. The boundary exists in reality, but it’s
-so far from where the data lives that it doesn’t affect the fit.
+Heights are a good example of where prior knowledge comes in. The normal
+distribution has tails that extend infinitely in both directions, but
+heights can’t be negative, so technically the normal distribution gets
+that wrong. But for adult heights, the data is so far from zero that a
+normal distribution assigns essentially zero probability to negative
+values. The boundary exists in reality, but it’s so far from where the
+data lives that it doesn’t affect the fit.
 
 That changes when the boundary is close to where the data actually
-falls. Reaction times are a clear example: values are often small and
-hardcapped at 0, producing a skewed distribution. Or in the case of
-proportions, values are bounded between 0 and 1. The normal distribution
-extends infinitely in both directions, so it doesn’t respect these
-constraints. For bounded or strictly positive outcomes, other
-distributions like the log-normal or beta distribution are better
-choices.
+falls. Reaction times are a clear example: they can’t be negative, and
+most values sit near the lower end with a long tail of slow responses,
+producing a skewed distribution. Or in the case of proportions, values
+are bounded between 0 and 1. The normal distribution extends infinitely
+in both directions, so it doesn’t respect these constraints. For bounded
+or strictly positive outcomes, other distributions like the log-normal
+or beta distribution are better choices.
 
 Similarly, if the outcome is a count (number of errors, number of
 children), it can only take whole numbers. A normal distribution is
@@ -281,10 +282,11 @@ continuous and can take any value, including fractions and negatives.
 Count data typically calls for distributions like the Poisson or
 negative binomial.
 
-The same logic applies to Likert scales (e.g., 5-7 values ranging from
-‘Strongly disagree’ to ‘Strongly agree’): these values are bounded and
-discrete. The normal distribution is continuous and unbounded, so it
-doesn’t technically fit. Ordinal models tend to be a better fit.
+The same logic applies to Likert scales (typically 5 or 7 response
+options ranging from ‘Strongly disagree’ to ‘Strongly agree’): these
+values are bounded and discrete. The normal distribution is continuous
+and unbounded, so it doesn’t technically fit. Ordinal models tend to be
+a better fit.
 
 Generally speaking, when you know something about the structure of your
 data (hard boundaries, discrete values, strong skew), you should use
@@ -299,12 +301,12 @@ We’ll return to alternative distributions later in the series.
 
 In Part 1, the core question was: what distribution might have generated
 this data? This post made the case for why the normal distribution is
-often the right answer. For many things we measure, the normal
-distribution is an accurate description of the data. It arises whenever
-many small effects add up, which is the case for many outcomes in the
-real world. It’s also parsimonious: defined by just two parameters (μ
-and σ), it captures a center and some spread without adding claims about
-asymmetry, multiple groups, or hard boundaries.
+often a good answer. For many things we measure, the normal distribution
+describes the data well. It tends to arise whenever many small effects
+add up, which is the case for many outcomes in the real world. It’s also
+parsimonious: defined by just two parameters (μ and σ), it captures a
+center and some spread without adding claims about asymmetry, multiple
+groups, or hard boundaries.
 
 But how do we estimate μ and σ from our sample? That’s what we’ll tackle
 in Part 3.

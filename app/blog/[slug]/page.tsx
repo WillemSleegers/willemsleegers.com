@@ -86,42 +86,48 @@ export default async function Page(props0: {
     <main className="px-6 pt-6 pb-[20vh] lg:pt-10">
       <div className="mx-auto max-w-prose xl:max-w-none flex flex-col xl:flex-row xl:gap-8 xl:justify-center">
         {post.toc !== false && toc.length > 0 && (
-          <div className="mb-6 xl:mb-0 xl:w-64 xl:flex-shrink-0 xl:order-2">
+          <div className="hidden xl:block xl:w-64 xl:flex-shrink-0 xl:order-2">
             <TableOfContents items={toc} />
           </div>
         )}
         <div className="xl:max-w-3xl">
-          <article className="prose dark:prose-invert">
-            <div className="space-y-4">
-            
-            {post.date && (
-              <div className="not-prose text-sm text-muted-foreground">
-                <time dateTime={post.date}>{formatDate(post.date)}</time>
-                {post.updated && (
-                  <>
-                    <span className="mx-2">·</span>
-                    <span>Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time></span>
-                  </>
-                )}
-              </div>
-            )}
-            
-            <h1 className="mb-4 mt-2">{post.title}</h1>
-            
-            {post.description && (
-              <p className="text-muted-foreground">
-                {post.description}
-              </p>
-            )}
+          <article className="prose dark:prose-invert [&>header+*]:mt-0">
+            <header className="not-prose mb-10">
+              {post.date && (
+                <div className="text-sm text-muted-foreground">
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  {post.updated && (
+                    <span>
+                      {" "}(updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>)
+                    </span>
+                  )}
+                </div>
+              )}
 
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-row gap-2">
-                {post.tags.map((tag: string) => (
-                  <Tag tag={tag} key={tag} />
-                ))}
-              </div>
-            )}
-          </div>
+              <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-foreground">
+                {post.title}
+              </h1>
+
+              {post.description && (
+                <p className="mt-4 text-base leading-7 text-muted-foreground">
+                  {post.description}
+                </p>
+              )}
+
+              {post.tags && post.tags.length > 0 && (
+                <div className="mt-4 flex flex-row flex-wrap gap-2">
+                  {post.tags.map((tag: string) => (
+                    <Tag tag={tag} key={tag} />
+                  ))}
+                </div>
+              )}
+
+              {post.toc !== false && toc.length > 0 && (
+                <div className="mt-6 xl:hidden">
+                  <TableOfContents items={toc} collapsible />
+                </div>
+              )}
+            </header>
             
           
         <MarkdownAsync

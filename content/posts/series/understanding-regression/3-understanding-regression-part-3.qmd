@@ -1,6 +1,6 @@
 ---
 title: "Understanding Regression (Part 3): Estimating Parameters"
-description: "We've chosen the normal distribution to describe heights. Now we need to estimate its parameters μ and σ from our sample. This post shows that lm() does exactly this: the intercept estimates μ (the mean) and the residual standard error estimates σ."
+description: "We've chosen the normal distribution to describe heights. Now we need to estimate its parameters μ and σ from our sample. This post shows how maximum likelihood picks the values that make our data most probable, and where those estimates appear in the lm() output: the intercept estimates μ and the residual standard error estimates σ."
 date: 2026-04-26
 categories:
   - statistics
@@ -12,13 +12,24 @@ toc: true
 
 ```{r}
 #| label: setup
-#| message: false
-library(tidyverse)
+#| include: false
+library(ggplot2)
 
 # Theme settings
 primary <- "#16a34a"
 
-theme_set(theme_minimal(base_size = 14))
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 0)),
+      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
 update_geom_defaults(
   "histogram",
   aes(fill = primary, color = "white")
@@ -27,7 +38,7 @@ update_geom_defaults(
 
 ## Recap
 
-In Part 2, we argued that the normal distribution is often a sensible choice for outcomes like heights, because adult heights are the result of many small additive effects which produce a normal distribution. This distribution is also a parsimonious choice; it is defined by just two parameters.
+In Part 2, we argued that the normal distribution is often a sensible choice for outcomes like heights, because adult heights are plausibly shaped by many small additive effects, which tend to produce a normal distribution. This distribution is also a parsimonious choice; it is defined by just two parameters.
 
 Now we need to estimate those two parameters from our data.
 
@@ -38,15 +49,92 @@ The normal distribution is defined by two parameters:
 - **μ (mu)**: where the distribution is centered
 - **σ (sigma)**: how spread out the distribution is
 
-By definition, μ is the mean of the distribution and σ is its standard deviation, so we estimate them with the mean and standard deviation of our sample. These are not the same thing, though. The sample mean and sample standard deviation are estimates of μ and σ, our best guess at the model's parameters based on the data we have. The distinction matters: within the model we've proposed, μ and σ are fixed values we're trying to pin down. Our sample mean and sample standard deviation are estimates that depend on which 352 people happened to be measured. A different sample would give slightly different numbers. The Greek letters are a reminder that what we really care about is the parameters of our model, not the specific numbers from this particular sample.
+Within the model we've proposed, μ and σ are fixed values we're trying to pin down. We don't know them, so we have to estimate them from our data. Those estimates depend on which 352 people happened to be measured, and a different sample would give slightly different numbers. The Greek letters are a reminder that what we care about are the parameters of our model, not the specific numbers from this particular sample.
 
-Let's calculate our estimates using the height data we've been working with:
+So how do we get from data to estimates? The obvious guess is to use the sample mean for μ and the sample standard deviation for σ. That guess turns out to be right, but it's worth seeing why, because the reason tells us what it means to fit a distribution to data.
+
+## Which distribution fits best?
+
+Every candidate value of μ gives a different normal distribution. For each one, we can ask: if heights came from this distribution, how probable would our 352 heights be? Here are three candidates, all with the same σ:
 
 ```{r}
-#| label: sample-stats
+#| label: fig-candidates
+#| fig-cap: "Three candidate normal distributions for heights"
+library(tidyverse)
+
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
 
+candidates <- c(145, 155, 165)
+
+curves <- map_dfr(candidates, function(mu) {
+  tibble(
+    x = seq(120, 190, length.out = 500),
+    density = dnorm(x, mean = mu, sd = sd(data$height)),
+    candidate = paste("μ =", mu)
+  )
+}) |>
+  mutate(candidate = factor(candidate, levels = paste("μ =", candidates)))
+
+ggplot(data, aes(x = height)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 5) +
+  geom_line(
+    data = curves,
+    aes(x = x, y = density, linetype = candidate),
+    linewidth = 0.75
+  ) +
+  labs(
+    x = "Height (cm)",
+    y = "Density",
+    linetype = NULL
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
+
+The distribution centered at 145 cm puts most of its probability below where most of our heights are, so many of our observations would be improbable under it. The same goes for 165 cm, in the other direction. The distribution centered at 155 cm lines up with the data much better, so our data are far more probable under it.
+
+This way of scoring a candidate value is called the **likelihood**: how probable our data are if the parameters had that value. If we calculate the likelihood for every candidate value of μ, we get a curve:
+
+```{r}
+#| label: fig-likelihood
+#| fig-cap: "Likelihood of candidate values of μ, relative to the best one"
+mu_grid <- seq(152, 157, length.out = 500)
+
+log_likelihood <- map_dbl(mu_grid, function(mu) {
+  sum(dnorm(data$height, mean = mu, sd = sd(data$height), log = TRUE))
+})
+
+likelihood <- tibble(
+  mu = mu_grid,
+  relative = exp(log_likelihood - max(log_likelihood))
+)
+
+ggplot(likelihood, aes(x = mu, y = relative)) +
+  geom_line(linewidth = 1, color = primary) +
+  geom_vline(
+    xintercept = mean(data$height),
+    linetype = "dashed",
+    linewidth = 0.75
+  ) +
+  labs(
+    x = "Candidate value of μ (cm)",
+    y = "Relative likelihood"
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
+
+The y-axis shows each candidate's likelihood relative to the best one. The raw values are tiny numbers, because they're the product of 352 individual probabilities, so comparing them to the best candidate is easier to read.
+
+The curve peaks at the dashed line, which is the sample mean. That's not a coincidence: for a normal distribution, the value of μ that makes the data most probable is always the sample mean.^[Why? Under a normal distribution, the probability of each observation drops off with its squared distance from μ. Making the data as probable as possible therefore means making the total squared distance to μ as small as possible, and the value that does that is the mean. This is also where the "least squares" you may have heard of comes from.] Picking the parameter values that make the data most probable is called **maximum likelihood estimation**.
+
+The same logic works for σ. If σ is too small, heights far from the center become very improbable. If σ is too large, the distribution spreads its probability thinly over values we never observed. The value in between that makes the data most probable is the sample standard deviation.^[Almost. Maximum likelihood gives the standard deviation computed by dividing by n. The `sd()` function and `lm()` divide by n − 1 instead, which gives a slightly larger value. With 352 observations the difference is tiny. We'll come back to why n − 1 is used in a later post.]
+
+This is what it means to fit a distribution to data: among all the distributions of the kind we've proposed, find the one under which our data are most probable. For the normal distribution, that happens to be the one with the sample mean and sample standard deviation as its parameters.
+
+Let's calculate them:
+
+```{r}
+#| label: sample-stats
 sample_mean <- mean(data$height)
 sample_sd <- sd(data$height)
 ```

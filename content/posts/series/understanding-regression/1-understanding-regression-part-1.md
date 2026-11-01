@@ -5,6 +5,7 @@ description: >-
   for your data and estimating its parameters. This first post introduces that
   perspective.
 date: 2026-04-24T00:00:00.000Z
+updated: 2026-11-01T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -19,35 +20,6 @@ toc: true
 - [What regression is for](#what-regression-is-for)
 - [What’s ahead](#whats-ahead)
 - [Summary](#summary)
-
-<details class="code-fold">
-<summary>Code</summary>
-
-``` r
-library(tidyverse)
-
-# Theme settings
-primary <- "#16a34a"
-
-theme_set(
-  theme_minimal(base_size = 16) +
-    theme(
-      axis.text = element_text(size = 14),
-      axis.text.x.bottom = element_text(margin = margin(t = 0)),
-      axis.text.y.left = element_text(margin = margin(r = 0)),
-      axis.ticks.length = unit(0, "pt"),
-      axis.title.x = element_text(margin = margin(t = 12)),
-      axis.title.y = element_text(margin = margin(r = 12)),
-      panel.grid = element_blank()
-    )
-)
-update_geom_defaults(
-  "histogram",
-  aes(fill = primary, color = "white")
-)
-```
-
-</details>
 
 ## Introduction
 
@@ -91,6 +63,8 @@ Here’s what the first few rows of the data look like:
 <summary>Code</summary>
 
 ``` r
+library(tidyverse)
+
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
 
@@ -109,14 +83,15 @@ head(data)
     5   145.   41.3    51     0
     6   164.   63.0    35     1
 
-And here’s a histogram of all the heights:
+And here’s a histogram of the heights of all 352 adults:
 
 <details class="code-fold">
 <summary>Code</summary>
 
 ``` r
 ggplot(data, aes(x = height)) +
-  geom_histogram()
+  geom_histogram(binwidth = 5) +
+  labs(x = "Height (cm)", y = "Count")
 ```
 
 </details>
@@ -125,7 +100,8 @@ ggplot(data, aes(x = height)) +
 
 Let’s run a regression right away. The simplest model we can run is one
 in which we regress heights onto… nothing; this is called an
-**intercept-only model**.
+**intercept-only model**. The `1` in the formula stands for the
+intercept, which in a model without predictors is simply the mean.
 
 <details open class="code-fold">
 <summary>Code</summary>
@@ -164,7 +140,13 @@ summary(model)
     Residual standard error: 7.742 on 351 degrees of freedom
 
 As you can see in the output, we get an estimate of 154.6 cm, a standard
-error of 0.41 cm, a t-value of 374.6, and a p-value of 0e+00.
+error of 0.41 cm, a t-value of 374.6, and a p-value of 0e+00. Further
+down, there’s also a residual standard error of 7.74 cm.
+
+Some of this may look odd. The t-value and p-value, for example, come
+from testing whether the average height is compatible with 0 cm, which
+nobody would seriously propose. We’ll see later why `lm()` does this
+anyway, and how to test values that are worth testing.
 
 But what do these numbers mean? Why do we actually want these numbers?
 
@@ -181,12 +163,10 @@ more of the following goals:
 
 In the social science literature I’m familiar with, testing is by far
 the most common goal. Researchers want to know whether an effect is
-“significant”, which means running a model and checking whether the
-estimate is compatible with zero. Estimation is also common, with
-researchers reporting coefficients, standard errors, and confidence
-intervals. Prediction is less popular in my field (authors rarely report
-prediction intervals), but I think it deserves more attention than it
-typically gets.
+“significant”. Estimation is also common, with researchers reporting
+coefficients, standard errors, and confidence intervals. Prediction is
+less popular in my field (authors rarely report prediction intervals),
+but I think it deserves more attention than it typically gets.
 
 In order to understand regression, I think we need a way of thinking
 that makes it easier to understand how regression can be used for each
@@ -197,24 +177,28 @@ of those goals and I think it comes down to the following question:
 Instead of starting with a procedure — run a model, get an estimate —
 you start by asking what distribution could have produced numbers like
 these. A distribution describes a shape: which values are more likely
-and which are less likely. Sometimes what we know about how the data
-came about points to a particular distribution, as we’ll see with
-heights in the next post. Either way, the distribution is a model we
-propose, and we judge it by how well it describes the data. You may
-already be familiar with some: the normal distribution, the Poisson
-distribution, or perhaps the binomial distribution.
+and which are less likely. You may already be familiar with some: the
+normal distribution, the Poisson distribution, or perhaps the binomial
+distribution. Sometimes what we know about how the data came about
+points to a particular distribution, as we’ll see with heights in the
+next post. Other times we have less to go on and pick a distribution
+that seems to describe the data reasonably well. Either way, the
+distribution is a model we propose, and we judge it by how well it
+describes the data.
 
 For our height data, we can propose that heights follow a normal
 distribution. This is a bell-shaped curve defined by two parameters: μ
 (the mean) and σ (the standard deviation).
 
-These two parameters give us everything we need for estimation, testing,
-and prediction:
+These two parameters are the starting point for estimation, testing, and
+prediction:
 
-- **For estimation**: μ tells us the typical height, and we can quantify
-  how uncertain we are about that estimate
+- **For estimation**: μ tells us the typical height, and σ, together
+  with the sample size, tells us how uncertain we are about that
+  estimate
 - **For testing**: Once we know the estimate and its uncertainty, we can
-  ask whether it’s compatible with a specific value (like zero)
+  ask whether it’s compatible with a specific value (like an average
+  height of 155 cm)
 - **For prediction**: Both μ and σ together describe the full
   distribution, which we can use to predict what heights we’d expect in
   new individuals
@@ -250,9 +234,16 @@ ggplot(data, aes(x = height)) +
 overlay](1-understanding-regression-part-1_files/figure-commonmark/distribution-1.svg)
 
 The dashed line is the normal distribution we’re proposing heights are
-drawn from. As we’ll see, `lm()` estimates exactly this distribution.
-Its two parameters, μ and σ, are what give us the estimates,
-uncertainty, and predictions we’re after.
+drawn from. `lm()` estimates exactly this distribution: the estimate in
+the output is μ, and the residual standard error is σ. These are the
+same values used to draw the dashed line.
+
+The remaining numbers in the output come from these two estimates and
+the sample size. The standard error expresses how uncertain we are about
+μ, and the t-value and p-value use that uncertainty to test whether μ is
+compatible with 0. Prediction doesn’t appear in the output, but it
+relies on the same two parameters. So each of the three goals traces
+back to the distribution we proposed.
 
 ## What’s ahead
 
@@ -285,8 +276,10 @@ distributions to data.**
 
 When you run a regression model, you’re proposing that your data follows
 a specific distribution and you’re estimating that distribution’s
-parameters. Those parameters let you estimate typical values, quantify
-uncertainty, test hypotheses, and predict new observations.
+parameters. Those parameters let you estimate typical values and predict
+new observations, and, combined with the sample size, they let you
+quantify uncertainty and test hypotheses.
 
-In the next post, we’ll dig deeper into the normal distribution and why
-it’s often a sensible default.
+In the [next post](../../../../blog/2-understanding-regression-part-2),
+we’ll dig deeper into the normal distribution and why it’s often a
+sensible default.

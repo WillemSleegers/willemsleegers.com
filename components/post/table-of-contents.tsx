@@ -1,15 +1,21 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { TocItem } from "@/lib/markdown/transforms"
 
 interface TableOfContentsProps {
   items: TocItem[]
+  collapsible?: boolean
 }
 
-export function TableOfContents({ items }: TableOfContentsProps) {
+export function TableOfContents({
+  items,
+  collapsible = false,
+}: TableOfContentsProps) {
   const [activeId, setActiveId] = useState<string>("")
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -37,10 +43,8 @@ export function TableOfContents({ items }: TableOfContentsProps) {
     return null
   }
 
-  return (
-    <nav className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-8rem)] xl:overflow-auto p-4 border rounded-lg bg-muted/50">
-      <h3 className="font-semibold text-sm mb-4">On this page</h3>
-      <ul className="space-y-2 text-sm">
+  const list = (
+    <ul className="space-y-2 text-sm">
         {items.map((item) => (
           <li
             key={item.id}
@@ -66,7 +70,47 @@ export function TableOfContents({ items }: TableOfContentsProps) {
             </a>
           </li>
         ))}
-      </ul>
+    </ul>
+  )
+
+  if (collapsible) {
+    return (
+      <nav className="border rounded-lg bg-muted/50">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="toc-list"
+          onClick={() => setOpen((o) => !o)}
+          className="flex w-full items-center justify-between p-4 font-semibold text-sm"
+        >
+          On this page
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 transition-transform duration-300",
+              open && "rotate-180"
+            )}
+          />
+        </button>
+        <div
+          id="toc-list"
+          inert={!open}
+          className={cn(
+            "grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none",
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          )}
+        >
+          <div className="overflow-hidden">
+            <div className="px-4 pb-4">{list}</div>
+          </div>
+        </div>
+      </nav>
+    )
+  }
+
+  return (
+    <nav className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-8rem)] xl:overflow-auto p-4 border rounded-lg bg-muted/50">
+      <div className="font-semibold text-sm mb-4">On this page</div>
+      {list}
     </nav>
   )
 }
