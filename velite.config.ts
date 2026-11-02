@@ -10,7 +10,7 @@ const quartoMarkdownLoader: Loader = {
     const mdPath = file.path
 
     // Extract post slug from filename (e.g., "1-understanding-regression-part-1.md" -> "1-understanding-regression-part-1")
-    const relativePath = path.relative(path.join(process.cwd(), 'content'), mdPath)
+    const relativePath = path.relative(path.join(process.cwd(), '_rendered', 'content'), mdPath)
     const postSlug = path.basename(mdPath, '.md')
 
     try {
@@ -96,7 +96,8 @@ const posts = defineCollection({
 })
 
 export default defineConfig({
-  root: "content",
+  // Quarto renders content/**/*.qmd into _rendered/content/ (see _quarto.yml)
+  root: "_rendered/content",
   collections: { posts },
   loaders: [quartoMarkdownLoader],
 })

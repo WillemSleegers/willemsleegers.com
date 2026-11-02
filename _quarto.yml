@@ -1,3 +1,7 @@
+project:
+  # Write rendered .md files and figures to _rendered/ instead of next to the .qmd
+  output-dir: _rendered
+
 format:
   gfm:
     variant: +yaml_metadata_block

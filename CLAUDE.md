@@ -6,9 +6,11 @@ Personal website and blog.
 
 `.qmd` (Quarto) → `.md` → Velite (copies figures to `/public/figures/[slug]/`, rewrites image paths) → Next.js (static generation).
 
-Quarto runs locally only — Vercel can't render `.qmd` files. Always commit the generated `.md` files so the production build has post content.
+Source `.qmd` files (and their data) live in `content/posts/`. Quarto writes the rendered `.md` and `_files/` figures to the mirrored path under `_rendered/` (`project: output-dir` in `_quarto.yml`), and Velite reads from `_rendered/content/`.
 
-**Revising a published post**: set `updated:` in the frontmatter (shown as "(updated …)" in the header), link to the next part in a series, re-render with Quarto, run `pnpm exec velite build` to copy figures, and commit the `.md` and `public/figures/` changes.
+Quarto runs locally only — Vercel can't render `.qmd` files. Always commit the generated `.md` files in `_rendered/` so the production build has post content.
+
+**Revising a published post**: set `updated:` in the frontmatter (shown as "(updated …)" in the header), link to the next part in a series, re-render with Quarto, run `pnpm exec velite build` to copy figures, and commit the `_rendered/**/*.md` and `public/figures/` changes.
 
 ## Rules for Claude Code
 

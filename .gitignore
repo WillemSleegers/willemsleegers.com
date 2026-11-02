@@ -45,3 +45,4 @@ next-env.d.ts
 content/posts/**/*_files/
 content/posts/**/.gitignore
 content/posts/**/.quarto/
+_rendered/**/*_files/
