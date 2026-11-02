@@ -3,11 +3,11 @@
 Decisions made:
 
 - Estimation gap → add a maximum likelihood section to Part 3
-- Part 5 → merge into Part 6; renumber (old 6 → new 5, old 7 → new 6)
+- Part 5 → merge into Part 6; renumber (old 6 → new 5, old 7 → new 6). **Superseded 2026-11-02:** new Part 5 covers σ and the t-distribution only; all testing (old 6's testing logic, old 7's p-value, CIs) moves to new Part 6. See sections 5 and 6.
 - Long-run frequency rule → scope it to p-value interpretation only
 - Bimodal example in Part 2 → keep it and point out that it previews adding sex as a predictor
 
-Order of work: do the housekeeping first, then the published posts (1–4, small and self-contained), then the merged t-post, then Part 7 (it depends on how the t-post ends up).
+Order of work: do the housekeeping first, then the published posts (1–4, small and self-contained), then new Part 5 (σ and the t-distribution), then new Part 6 (testing).
 
 ---
 
@@ -65,86 +65,88 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
 - [x] **3.3 Recap wording.** "adult heights are the result of many small additive effects" is fine in spirit; only make it read as the reason for the choice ("heights are plausibly shaped by…") rather than a settled fact.
 - [x] **3.4 Fix grammar.** "what we really care about is the parameters".
 - [x] **3.5 Update the description.** Mention likelihood.
+- [x] **Also changed (2026-11-01/02, not planned above):**
+  - Shorter description.
+  - Footnote on density vs probability; inline likelihood ratio (155 vs 145); note that σ is held fixed for the likelihood curve.
+  - "Same curve as Part 2" paragraph under the estimated-distribution figure.
+  - Maps the Residuals block and the residual df line; forward pointers: SE → Part 4, df → Part 5 ("what they're for"), t value and p-value → Part 6.
+  - `updated: 2026-11-02`.
 
 ## 4. Part 4 (published)
 
-- [ ] **4.1 Say what the simulation plugs in.** The simulation draws from N(estimate, sample SD), i.e. it treats our estimates as the model's parameters.
+- [x] **4.1 Say what the simulation plugs in.** The simulation draws from N(estimate, sample SD), i.e. it treats our estimates as the model's parameters.
   - Say this explicitly.
   - Fix "clustered around μ" / "within about 1 cm of μ" (the dashed line is the estimate).
   - This also sets up the "backwards" point in the t-post.
-- [ ] **4.2 Fix "Most sample means fall within about 1 cm".** With SE ≈ 0.41, nearly all do. Use a figure computed inline.
-- [ ] **4.3 Fix the "why normal" paragraph.**
+- [x] **4.2 Fix "Most sample means fall within about 1 cm".** With SE ≈ 0.41, nearly all do. Use a figure computed inline.
+- [x] **4.3 Fix the "why normal" paragraph.**
   - Main reason: sums of normal values are normal (exact).
   - CLT: the reason it's approximately normal for non-normal data.
   - The body and footnote are currently swapped in emphasis.
   - Keep the parallel to Part 2's additive-effects argument, but as an analogy, not the reason the sampling distribution is normal here.
-- [ ] **4.4 Rewrite the diminishing-returns intuition.** The leverage argument predicts 1/n. Replace it with a cancellation argument: deviations are random in sign, so they partly offset when summed. The sum's spread grows like √n rather than n, and dividing by n leaves σ/√n. Keep the variance footnote.
-- [ ] **4.5 Fix the formula sentence.** "…captures the relationship between sigma and sample size": the plot only varies n.
+- [x] **4.4 Rewrite the diminishing-returns intuition.** The leverage argument predicts 1/n. Replace it with a cancellation argument: deviations are random in sign, so they partly offset when summed. The sum's spread grows like √n rather than n, and dividing by n leaves σ/√n. Keep the variance footnote. (Done as: body explains each person's shrinking share of the mean; the cancellation argument is in the footnote. Flagged 2026-11-02: the share argument in the body is close to the leverage argument this item wanted replaced, since on its own it suggests 1/n. Decide whether to move the cancellation into the body.)
+- [x] **4.5 Fix the formula sentence.** "…captures the relationship between sigma and sample size": the plot only varies n.
+- [x] **Also changed (2026-11-01/02, not planned above):**
+  - Shorter description.
+  - Normal overlay on the sampling-distribution figure.
+  - "The center is set by our choice" paragraph: the center is wherever we put μ, the spread doesn't depend on it, but σ does affect it (→ Part 5). Sets up the backwards argument in Part 6.
+  - Paragraph linking SE ∝ σ to the σ = 4/8/16 figure.
+  - Inline 95% range at n = 10.
+  - Removed the "What about σ?" section; the summary now ends on the loose end (we used our estimate of σ) that Part 5 picks up.
+  - Cross-ref: t value and Pr(>|t|) → Part 6.
+  - `updated: 2026-11-02`.
+- [ ] Link Part 4's last line to Part 5 once Part 5 is published.
 
-## 5. Merge Parts 5 + 6 → new Part 5 ("σ, the t-distribution, and the t-value")
+## 5. New Part 5: σ and the t-distribution (restructured 2026-11-02)
 
-Structure (target ≤ ~2,600 words, so cut hard):
+Decision: the t-distribution isn't a testing concept. It describes the distance between an estimate and μ in *estimated* SEs, and all three goals from Part 1 use it (CIs, tests, prediction intervals). So Part 5 covers σ's uncertainty and the t-distribution only; all testing moves to Part 6. This also follows on directly from Part 4's ending (we used our estimate of σ).
 
-1. **Recap.** Estimate + SE from Part 4.
-2. **Hypothesis testing logic** (from old 6).
-   - Trim repetition: "0 is the most common null" is said three times; keep once.
-   - Move the "why not test σ" paragraph to a footnote.
-3. **The backwards argument.** Keep, but address fix 5.3.
-4. **σ is estimated too** (from old 5, condensed).
-   - One simulation figure of sample SDs at n = 5 / 50 / 352.
-   - Short explanation of the skew.
-   - Drop the SE(σ) section and gamma formula entirely (moved to the Supplementary σ post in the plan).
-5. **Why that matters: the t-distribution.** Rewritten per 5.1.
-6. **The t-value.** Keep the printed-tables rationale and the 155 cm example.
-7. **Degrees of freedom.** Fix per 5.4.
-8. **Convergence.**
-9. **Back to lm().**
-10. **Summary.**
+Written into `5-understanding-regression-part-5.qmd` (replaces old Part 5; still a draft). ~1,500 words.
 
-Fixes:
+Structure: recap + Part 4's loose end → σ varies too (sample SDs at n = 5 / 50 / 352) → what this does to the SE (SE ∝ σ; why the distance in SEs is what all three goals need) → distance in estimated SEs (same samples of 5, divided by SE from σ vs from own SD) → the t-distribution → degrees of freedom + convergence (n = 5 / 50 / 352) → back to lm() (residual SE and df; t value and Pr(>|t|) → Part 6) → summary.
 
-- [ ] **5.1 Fix the heavy-tails error (key fix).**
-  - The null distribution of the estimate (cm) is exactly normal, centered at 0 with spread σ/√n. We just don't know that spread.
-  - The t-distribution describes where the estimate falls when measured in units of an *estimated* SE.
-  - The heavy tails come from the ratio, not from the estimate.
-  - Rewrite: "So you might expect the null distribution to be normal too. It almost is…" and "This extra variability in the SE gives the null distribution heavier tails…".
-  - The simulation (dividing by own SE) is already correct; align the text and axis label with it.
-  - The resolution is now written up in NOTES.md.
-- [ ] **5.2 Fix the skew explanation from old Part 5.**
-  - Replace "bounded below by zero, therefore right-skewed".
-  - With squared deviations, one large observation adds a lot and small ones can only subtract a little. The SD can drift far upward but only a bounded distance down.
-- [ ] **5.3 Backwards argument.**
-  - Acknowledge that for this case (symmetric, same SE) the number comes out the same either way.
-  - The direction matters for what the probability *means*: it's computed assuming the null value, not our estimate.
-  - Keep it short.
-- [ ] **5.4 Degrees of freedom.**
-  - "bias-corrected sample SD" → the n − 1 makes the *variance* unbiased (the SD is still slightly biased).
-  - Or just say "the sample SD with n − 1".
-- [ ] **5.5 Replace "world" language.**
-  - "if μ really were 0" → "if μ were 0".
-  - "a world where the null hypothesis is true" → "the null model".
-- [ ] **5.6 Cut em dashes.** Currently ~25 in old Part 6 and ~6 in old Part 5.
-- [ ] **5.7 Link.** Replace the `.qmd` link to the n − 1 post with its site URL.
-- [ ] **5.8 Fix typo.** "because the σ is an input" (if the sentence survives).
-- [ ] **5.9 File moves.**
-  - Delete the old Part 5 files.
-  - Rename old 6 → 5 and 7 → 6 (qmd, md, `_files`, `public/figures/*`).
-  - Update "Part N" cross-references in all posts, including Part 4's "we'll get to that in Part 5".
+- [x] **5.1 Heavy tails.** The sample mean stays normal; its distance from μ in estimated SEs follows t. Tails come from samples that underestimate σ (59% at n = 5).
+- [x] **5.2 Skew.** Zero floor: the SD can be at most σ too small but unboundedly too large, and at n = 5 the spread is wide enough to hit the floor; at n = 352 it isn't. (The squared-deviations argument holds for the variance, not the SD, so it was dropped.)
+- [x] **5.4 Degrees of freedom.** n − 1 as the number of pieces of information about σ (the mean uses up the first observation); name origin in a footnote; n − 1 makes the variance unbiased, the SD stays slightly too small.
+- [x] **5.6 Em dashes.** None.
+- [x] **5.7 Link.** `/blog/4-why-divide-by-n-1`.
+- [x] **5.8 Typo.** Sentence no longer exists.
+- [x] **5.9a Cross-references.** Part 3: df → "what they're for in Part 5"; t value and p-value → Part 6. Part 4: t value and Pr(>|t|) → Part 6.
+- [x] **5.9b Stale figures.** Removed old Part 5's `fig-convergence`, `fig-sampling-sd`, `fig-se-sigma`, `fig-z-vs-t` from `_files` and `public/figures/`.
+- [ ] **5.9c Files.** Old Part 5's file now holds new Part 5 (no rename). Old Part 6's file is the base for new Part 6. Old Part 7's p-value content merges into new Part 6; delete or repurpose the `7-…` files once that's done.
+- [ ] **5.10 Set a real date on publish**, and link Part 4 → Part 5.
+- [ ] **5.11 Check "distance" wording against NOTES.md**, which says not to frame the t-value as a "distance score". Part 5 uses "distance from μ (SEs)" for the pivot; decide whether that's compatible or should become "where the sample mean falls, in SEs".
 
-## 6. Part 7 → new Part 6 (the p-value)
+## 6. New Part 6: testing, the p-value, and confidence intervals
 
-- [ ] **6.1 Rebuild from the old draft in git HEAD**, adapted to the settled framing.
-  - Recap in one or two sentences; don't redo the null hypothesis.
+Built from old Part 6's testing sections (`6-understanding-regression-part-6.qmd`) and old Part 7's p-value draft (git HEAD).
+
+Open question: this may run past ~3,000 words. If so, split CIs into their own part (shifts later parts by one).
+
+- [ ] **6.1 Testing logic** (from old 6, elimination framing per NOTES.md).
+  - Null value, null hypothesis, null model.
+  - "0 is the most common null" said three times; keep once.
+  - "Why not test σ" paragraph → footnote.
+  - Cut "asking whether there is anything worth explaining at all" (wrong for an intercept-only height model).
+- [ ] **6.2 Backwards argument** (was 5.3).
+  - Fix the slip: old 6 says using our sampling distribution assumes "the very claim we're trying to evaluate", but the claim under test is μ = null value, not μ = estimate.
+  - Use Part 4's point: the center is wherever we put μ, so to ask about 155 cm, put it at 155.
+  - Acknowledge the number comes out the same here (symmetric, same SE); what differs is what the probability is conditioned on.
+- [ ] **6.3 Running example: 155 cm.** Mention 0 once as lm()'s default and flag it as trivial for heights (review checklist item 4).
+- [ ] **6.4 t-value** = Part 5's distance with μ set to the null value. Printed-tables rationale as a side note. No "distance score" framing (NOTES.md).
+- [ ] **6.5 Replace "world" language** (was 5.5): "if μ really were 0" → "if μ were 0"; "a world where the null hypothesis is true" → "the null model".
+- [ ] **6.6 The p-value.**
   - 155 cm example: simulate t-values under μ = 155 and shade the tails. The p-value is the tail area.
-  - "At least as extreme" and "both tails" explanations (reuse from the old draft).
-  - What the p-value is not (briefly), unless 0.2 assigns it to Part 7.
+  - "At least as extreme" and "both tails" explanations (reuse from the old Part 7 draft).
+  - What the p-value is not (briefly).
   - Back to lm(): `Pr(>|t|)`, stars, the trivial test against 0.
-- [ ] **6.2 Add confidence intervals as the ending.**
+- [ ] **6.7 Confidence intervals as the ending.**
   - Elimination framing: test every candidate μ, keep the ones not rejected at p ≥ .05. That range is the 95% CI.
   - Visual: p-value as a function of candidate μ, with the CI marked.
   - Show `confint(model)`.
-  - This closes the estimation gap left in Part 5 ("estimation goal is complete") and sets up the prediction-interval post.
-- [ ] **6.3 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification for p or the CI.
+  - Closes the estimation goal and sets up the prediction-interval post.
+- [ ] **6.8 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification for p or the CI.
+- [ ] **6.9 Em dashes.** Old Part 6 has 17.
 
 ## 7. Final pass
 

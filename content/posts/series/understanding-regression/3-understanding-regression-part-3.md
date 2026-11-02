@@ -1,12 +1,11 @@
 ---
 title: 'Understanding Regression (Part 3): Estimating Parameters'
 description: >-
-  We've chosen the normal distribution to describe heights. Now we need to
-  estimate its parameters μ and σ from our sample. This post shows how maximum
-  likelihood picks the values that make our data most probable, and where those
-  estimates appear in the lm() output: the intercept estimates μ and the
-  residual standard error estimates σ.
+  In Part 2, we chose the normal distribution to describe heights. In this post,
+  we estimate its parameters using maximum likelihood and find those estimates
+  in the lm() output.
 date: 2026-04-26T00:00:00.000Z
+updated: 2026-11-02T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -24,31 +23,13 @@ toc: true
   distribution](#visualizing-the-estimated-distribution)
 - [Summary](#summary)
 
-<details class="code-fold">
-<summary>Code</summary>
-
-``` r
-library(tidyverse)
-
-# Theme settings
-primary <- "#16a34a"
-
-theme_set(theme_minimal(base_size = 14))
-update_geom_defaults(
-  "histogram",
-  aes(fill = primary, color = "white")
-)
-```
-
-</details>
-
 ## Recap
 
 In Part 2, we argued that the normal distribution is often a sensible
 choice for outcomes like heights, because adult heights are plausibly
 shaped by many small additive effects, which tend to produce a normal
-distribution. This distribution is also a parsimonious choice; it is
-defined by just two parameters.
+distribution. It’s also a parsimonious choice: defined by just two
+parameters, it makes the fewest claims beyond a center and a spread.
 
 Now we need to estimate those two parameters from our data.
 
@@ -69,8 +50,8 @@ sample.
 
 So how do we get from data to estimates? The obvious guess is to use the
 sample mean for μ and the sample standard deviation for σ. That guess
-turns out to be right, but it’s worth seeing why, because the reason
-tells us what it means to fit a distribution to data.
+holds up, but it’s worth seeing why, because the reason tells us what it
+means to fit a distribution to data.
 
 ## Which distribution fits best?
 
@@ -83,8 +64,14 @@ the same σ:
 <summary>Code</summary>
 
 ``` r
+library(tidyverse)
+
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
+
+log_lik <- function(mu) {
+  sum(dnorm(data$height, mean = mu, sd = sd(data$height), log = TRUE))
+}
 
 candidates <- c(145, 155, 165)
 
@@ -102,7 +89,7 @@ ggplot(data, aes(x = height)) +
   geom_line(
     data = curves,
     aes(x = x, y = density, linetype = candidate),
-    linewidth = 0.75
+    linewidth = 1
   ) +
   labs(
     x = "Height (cm)",
@@ -123,14 +110,18 @@ Figure 1: Three candidate normal distributions for heights
 </div>
 
 The distribution centered at 145 cm puts most of its probability below
-where most of our heights are, so many of our observations would be
-improbable under it. The same goes for 165 cm, in the other direction.
-The distribution centered at 155 cm lines up with the data much better,
-so our data are far more probable under it.
+where most of our heights are, so many of our observations sit where its
+curve is low. The same goes for 165 cm, in the other direction. The
+distribution centered at 155 cm lines up with the data much better: its
+curve is high where most of our observations are.
 
 This way of scoring a candidate value is called the **likelihood**: how
-probable our data are if the parameters had that value. If we calculate
-the likelihood for every candidate value of μ, we get a curve:
+probable our data are if μ had that value.[^1] To get it, we take the
+height of the curve at each of our 352 observations and multiply them
+together. The differences between candidates are enormous. Our data are
+more probable under μ = 155 than under μ = 145 by a factor of roughly 1
+followed by 117 zeros. If we calculate the likelihood for every
+candidate value of μ, we get a curve:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -138,9 +129,7 @@ the likelihood for every candidate value of μ, we get a curve:
 ``` r
 mu_grid <- seq(152, 157, length.out = 500)
 
-log_likelihood <- map_dbl(mu_grid, function(mu) {
-  sum(dnorm(data$height, mean = mu, sd = sd(data$height), log = TRUE))
-})
+log_likelihood <- map_dbl(mu_grid, log_lik)
 
 likelihood <- tibble(
   mu = mu_grid,
@@ -171,22 +160,23 @@ Figure 2: Likelihood of candidate values of μ, relative to the best one
 
 </div>
 
+To draw this curve, we held σ fixed at the sample standard deviation.
 The y-axis shows each candidate’s likelihood relative to the best one.
-The raw values are tiny numbers, because they’re the product of 352
-individual probabilities, so comparing them to the best candidate is
-easier to read.
+Notice how narrow the curve is: 2 cm either side of the peak it’s
+already close to zero, so the candidates of 145 and 165 cm from the
+previous figure wouldn’t even show up on it.
 
 The curve peaks at the dashed line, which is the sample mean. That’s not
 a coincidence: for a normal distribution, the value of μ that makes the
-data most probable is always the sample mean.[^1] Picking the parameter
-values that make the data most probable is called **maximum likelihood
-estimation**.
+data most probable is always the sample mean, whatever value we fix σ
+at.[^2] Picking the parameter values that make the data most probable is
+called **maximum likelihood estimation**.
 
 The same logic works for σ. If σ is too small, heights far from the
 center become very improbable. If σ is too large, the distribution
 spreads its probability thinly over values we never observed. The value
 in between that makes the data most probable is the sample standard
-deviation.[^2]
+deviation.[^3]
 
 This is what it means to fit a distribution to data: among all the
 distributions of the kind we’ve proposed, find the one under which our
@@ -252,12 +242,8 @@ Compare these to what we calculated:
 
 They’re identical. When there are no predictors, the intercept equals
 the sample mean and the residual standard error equals the sample
-standard deviation.
-
-`lm()` doesn’t call them the mean and standard deviation — it calls them
-the *intercept* and the *residual standard error*. Those names will make
-more sense when we add predictors, but for now the intercept is simply
-our estimate of μ and the residual standard error is our estimate of σ.
+standard deviation. `lm()` uses different names for them because those
+names will make more sense once we add predictors.
 
 The name *residual standard error* comes from how it’s computed. A
 **residual** is the difference between an observed value and the model’s
@@ -269,9 +255,15 @@ deviation is calculated: take each value, subtract the mean, square the
 differences, sum them, divide by n − 1, and take the square root.
 They’re the same computation.
 
-So `lm()` isn’t doing anything exotic. The intercept is the sample mean
-(our estimate of μ) and the residual standard error is the sample
-standard deviation (our estimate of σ).
+Two other parts of the output follow from this. The **Residuals** block
+at the top summarizes these residuals: the smallest, the largest, and
+the quartiles in between. And the “351 degrees of freedom” next to the
+residual standard error is that n − 1: our 352 observations minus one.
+We’ll see what they’re for in Part 5.
+
+The remaining columns of the coefficient table (Std. Error, t value and
+Pr(\>\|t\|)) are about how much to trust the intercept. We’ll cover the
+standard error in Part 4, and the t value and p-value in Part 6.
 
 ## Visualizing the estimated distribution
 
@@ -287,7 +279,7 @@ ggplot(data, aes(x = height)) +
   stat_function(
     fun = dnorm,
     args = list(mean = sample_mean, sd = sample_sd),
-    linewidth = 0.75,
+    linewidth = 1,
     color = "black",
     linetype = "dashed"
   ) +
@@ -308,32 +300,46 @@ Figure 3: Heights with normal distribution using estimated parameters
 
 </div>
 
-This is what our regression model produces: a fully specified
-distribution. We chose the normal distribution in Part 2, and now we’ve
-pinned down its parameters using our data. We know where the
-distribution is centered and how spread out it is. What we don’t yet
-know is how much to trust those estimates.
+This is the same curve we overlaid in Part 2. There we simply plugged in
+the sample mean and standard deviation. Now we know why those are the
+values to use: among all normal distributions, this is the one under
+which our data are most probable. It’s what our regression model
+produces: a fully specified distribution, with a center and a spread.
+What we don’t yet know is how much to trust those estimates.
 
 ## Summary
 
 We started with a question: what distribution might have generated our
-height data? We proposed the normal distribution, and now we’ve
-estimated its parameters from our sample: μ = 154.6 cm and σ = 7.7 cm.
+height data? We proposed the normal distribution, and in this post we
+estimated its parameters using maximum likelihood: we looked for the
+values of μ and σ under which our data are most probable. For the normal
+distribution, those are the sample mean and (almost exactly) the sample
+standard deviation, which gives an estimate of 154.6 cm for μ and 7.7 cm
+for σ. `lm()` reports the same two numbers as the intercept and the
+residual standard error.
 
 But these estimates are based on just one sample of 352 people. If we’d
 measured a different group, we’d get different numbers. How much would
 they vary? How certain can we be about our estimates? That’s what we’ll
-tackle in Part 4.
+tackle in [Part 4](../../../../blog/4-understanding-regression-part-4).
 
-[^1]: Why? Under a normal distribution, the probability of each
-    observation drops off with its squared distance from μ. Making the
-    data as probable as possible therefore means making the total
-    squared distance to μ as small as possible, and the value that does
-    that is the mean. This is also where the “least squares” you may
-    have heard of comes from.
+[^1]: Strictly speaking, the probability of observing any exact height,
+    like 154.305 cm, is zero, because height is continuous. What the
+    curve gives at each point is a density, not a probability. For
+    comparing candidates this works the same way: the higher the curve
+    at our observations, the more probable data like ours are under that
+    distribution.
 
-[^2]: Almost. Maximum likelihood gives the standard deviation computed
+[^2]: Why? Under a normal distribution, the height of the curve drops
+    off with the squared distance between an observation and μ. Because
+    the likelihood multiplies these heights together, it ends up
+    depending on the squared distances added up over all observations:
+    the smaller that total, the higher the likelihood. The value of μ
+    that makes the total squared distance smallest is the mean. This is
+    also where the “least squares” you may have heard of comes from.
+
+[^3]: Almost. Maximum likelihood gives the standard deviation computed
     by dividing by n. The `sd()` function and `lm()` divide by n − 1
     instead, which gives a slightly larger value. With 352 observations
-    the difference is tiny. We’ll come back to why n − 1 is used in a
-    later post.
+    the difference is about 0.01 cm. We’ll come back to why n − 1 is
+    used in Part 5.

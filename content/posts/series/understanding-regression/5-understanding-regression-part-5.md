@@ -1,10 +1,10 @@
 ---
-title: 'Understanding Regression (Part 5): What About σ?'
+title: 'Understanding Regression (Part 5): σ and the t-Distribution'
 description: >-
-  Like μ, σ is estimated from a sample and has its own uncertainty. In this
-  post, we look at σ's sampling distribution, explain why its uncertainty
-  matters for inference about μ, and why lm() doesn't report it.
-date: 2026-04-27T00:00:00.000Z
+  In Part 4, we used our estimate of σ in place of σ. In this post, we look at
+  how much that estimate varies, what that does to the standard error, and how
+  the t-distribution accounts for it.
+date: 2026-04-28T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -16,27 +16,32 @@ draft: true
 
 
 - [Recap](#recap)
-- [The uncertainty of σ](#the-uncertainty-of-σ)
-- [A different shape](#a-different-shape)
-- [How uncertain is σ?](#how-uncertain-is-σ)
+- [σ varies too](#σ-varies-too)
+- [What this does to the standard
+  error](#what-this-does-to-the-standard-error)
+- [Distance in estimated SEs](#distance-in-estimated-ses)
+- [The t-distribution](#the-t-distribution)
+- [Degrees of freedom](#degrees-of-freedom)
 - [Back to lm()](#back-to-lm)
-- [The estimation goal](#the-estimation-goal)
 - [Summary](#summary)
+
+## Recap
+
+In Part 4, we simulated how much our estimate of μ would vary from
+sample to sample. The spread of those estimates is the standard error,
+SE = σ/√n, and it’s what `lm()` reports in the “Std. Error” column.
+
+Part 4 also left a loose end. We don’t know σ, so both the simulation
+and the formula used our estimate of σ in its place. That estimate comes
+from the same sample as our estimate of μ, so it varies from sample to
+sample too. In this post, we look at how much it varies and what that
+means for the standard error.
 
 <details class="code-fold">
 <summary>Code</summary>
 
 ``` r
 library(tidyverse)
-
-# Theme settings
-primary <- "#16a34a"
-
-theme_set(theme_minimal(base_size = 16))
-update_geom_defaults(
-  "histogram",
-  aes(fill = primary, color = "white")
-)
 
 data <- read_csv("Howell1.csv")
 data <- filter(data, age >= 18)
@@ -48,67 +53,13 @@ n <- nrow(data)
 
 </details>
 
-## Recap
+## σ varies too
 
-In Part 4, we explored the uncertainty of our estimate of μ. We
-simulated its sampling distribution — how much the sample mean would
-vary across studies — and quantified that variation with the standard
-error. We also saw that `lm()` reports this directly in the “Std. Error”
-column of the intercept.
-
-## The uncertainty of σ
-
-Like μ, σ is estimated from our sample, and a different sample would
-give a different estimate. This uncertainty matters because SE(μ) = σ /
-√n — σ is an input to the formula, so if our estimate of σ is off, our
-measure of uncertainty about μ is off too.
-
-We can explore σ’s uncertainty the same way we explored μ’s by
-simulating its sampling distribution.
-
-<details class="code-fold">
-<summary>Code</summary>
-
-``` r
-set.seed(42)
-
-n_simulations <- 1000
-
-sample_sds <- replicate(n_simulations, {
-  simulated_sample <- rnorm(n, mean = sample_mean, sd = sample_sd)
-  sd(simulated_sample)
-})
-
-ggplot(tibble(sds = sample_sds), aes(x = sds)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 0.1) +
-  geom_vline(
-    xintercept = sample_sd,
-    linetype = "dashed",
-    linewidth = 1
-  ) +
-  labs(
-    x = "Sample SD (cm)",
-    y = "Density"
-  ) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
-```
-
-</details>
-
-<div id="fig-sampling-sd">
-
-![](5-understanding-regression-part-5_files/figure-commonmark/fig-sampling-sd-1.svg)
-
-Figure 1: Distribution of sample standard deviations from 1000 simulated
-samples
-
-</div>
-
-The sample SDs cluster around 7.7 cm (dashed line), just as the sample
-means clustered around 154.6 cm in Part 4. But there’s spread: across
-our 1000 simulations, the SD ranges from about 6.7 to 8.8 cm.
-
-The variation is modest at n = 352, but what about smaller samples?
+We can see how much our estimate of σ varies the same way we did for μ:
+draw many samples from a normal distribution, with our estimates
+standing in for μ and σ, and calculate the standard deviation of each
+sample. How much an estimate varies depends on the sample size, so we’ll
+do this for three sample sizes: 5, 50, and our 352.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -120,15 +71,20 @@ sample_sizes <- c(5, 50, 352)
 n_simulations <- 10000
 
 sd_distributions <- map_dfr(sample_sizes, function(size) {
-  sds <- replicate(n_simulations, {
-    sd(rnorm(size, mean = sample_mean, sd = sample_sd))
-  })
   tibble(
-    sample_sd_sim = sds,
-    n_label = paste("n =", size)
+    n = size,
+    n_label = paste("n =", size),
+    sample_sd_sim = replicate(n_simulations, {
+      sd(rnorm(size, mean = sample_mean, sd = sample_sd))
+    })
   )
 }) |>
   mutate(n_label = factor(n_label, levels = paste("n =", sample_sizes)))
+
+sds_5 <- filter(sd_distributions, n == 5)$sample_sd_sim
+range_5 <- quantile(sds_5, c(0.025, 0.975))
+range_352 <- filter(sd_distributions, n == 352)$sample_sd_sim |>
+  quantile(c(0.025, 0.975))
 
 ggplot(sd_distributions, aes(x = sample_sd_sim)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 0.2) +
@@ -136,14 +92,13 @@ ggplot(sd_distributions, aes(x = sample_sd_sim)) +
   geom_vline(
     xintercept = sample_sd,
     linetype = "dashed",
-    linewidth = 0.5
+    linewidth = 0.75
   ) +
   labs(
     x = "Sample SD (cm)",
     y = "Density"
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
-  theme(legend.position = "none")
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>
@@ -152,42 +107,56 @@ ggplot(sd_distributions, aes(x = sample_sd_sim)) +
 
 ![](5-understanding-regression-part-5_files/figure-commonmark/fig-sd-sample-sizes-1.svg)
 
-Figure 2: Sampling distributions of σ at different sample sizes
+Figure 1: Sample standard deviations from 10,000 simulated samples at
+three sample sizes
 
 </div>
 
-At n = 5, the sample SD is all over the place. Some samples produce SDs
-below 4, others above 12, even though we’re drawing from a distribution
-with σ = 7.7. At n = 50, the spread narrows considerably. At n = 352
-(our actual sample), we’re fairly precise.
+The dashed line marks the σ we used in the simulation (7.7 cm). At n =
+352, the sample SDs stay close to it: the middle 95% runs from 7.2 to
+8.3 cm. At n = 5, they’re all over the place: the middle 95% runs from
+2.7 to 13 cm, even though every sample came from the same distribution.
 
-## A different shape
+The n = 5 panel is also lopsided, with a long tail to the right. That’s
+because an SD can’t go below zero. The σ we used is 7.7 cm, so a
+sample’s SD can come out at most 7.7 cm too small, but there’s no limit
+to how much too large it can come out. At n = 5, the SDs vary enough to
+run up against that floor, so the distribution gets squeezed on the left
+and stretches out on the right. At n = 352, the SDs stay within about
+0.6 cm of 7.7 cm, far from zero, so the floor doesn’t matter and the
+distribution is symmetric.
 
-The SD’s sampling distribution has a different shape from the mean’s.
-The mean’s sampling distribution was a normal distribution centered on μ
-— symmetric, unbounded in both directions. The SD can’t follow the same
-pattern because it’s bounded below by zero. That means the distribution
-is right-skewed, at least at smaller sample sizes. You can see this in
-the graph above. At n = 5, there’s a right skew, but at n = 352 it looks
-normal.
+One more thing to notice, because it matters later: at n = 5, most
+samples (59%) give an SD below the σ they were drawn from.
 
-This distribution has a name. The sampling distribution of the sample
-*variance* (σ²) follows a **chi-squared distribution**, scaled by σ².
-You may have come across this distribution before — it’s the same one
-that shows up in chi-squared tests. Since the SD is the square root of
-the variance, its sampling distribution is a close relative — the **chi
-distribution**, which is just the square root of a chi-squared.[^1] With
-larger samples, the distribution becomes more symmetric and converges
-toward normality, just as we saw with the mean in Part 4.[^2]
+## What this does to the standard error
 
-## How uncertain is σ?
+In Part 4, we saw that the SE is proportional to σ: doubling σ doubled
+the spread of the sample means. So whatever happens to our estimate of σ
+happens to the SE computed from it. A sample whose SD comes out 20% too
+small gives an SE that’s 20% too small, and its mean looks more precise
+than it is.
 
-In Part 4, we quantified μ’s uncertainty with the standard error: the SD
-of the sampling distribution, which turned out to be σ / √n. Can we do
-the same for σ?
+Does that matter? It depends on what we use the SE for. Most of the time
+we use it to judge a distance: is the estimate close to some value of μ
+or far from it? A distance of 2 cm means something different when the SE
+is 0.4 cm than when it’s 4 cm, so what we want is the distance in SEs.
+That question sits behind all three goals from Part 1. A confidence
+interval asks which values of μ lie within a few SEs of our estimate, a
+test asks how many SEs our estimate is from one specific value, and a
+prediction interval asks a similar question about a new observation.
 
-Yes, we can. Let’s measure the SD of our simulated sample SDs at
-different sample sizes, just as we did for the mean in Part 4.
+If we knew σ, we could measure distances in the exact SE. We don’t, so
+we have to measure in the SE computed from our sample, the one `lm()`
+reports. Let’s see what that does.
+
+## Distance in estimated SEs
+
+To see the effect clearly, we’ll use samples of 5, where the SD varies
+most. For each simulated sample, we take the distance between its mean
+and μ (the value we used in the simulation) and divide it by the SE in
+two ways: once with the SE computed from σ, and once with the SE
+computed from that sample’s own SD.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -195,61 +164,194 @@ different sample sizes, just as we did for the mean in Part 4.
 ``` r
 set.seed(42)
 
-many_sample_sizes <- c(10, 25, 50, 100, 200, 352, 500, 1000)
+n_small <- 5
 
-se_exact <- function(sigma, n) {
-  c4 <- sqrt(2 / (n - 1)) * exp(lgamma(n / 2) - lgamma((n - 1) / 2))
-  sigma * sqrt(1 - c4^2)
+simulate_distances <- function() {
+  sim <- rnorm(n_small, mean = sample_mean, sd = sample_sd)
+  se_known <- sample_sd / sqrt(n_small)
+  se_estimated <- sd(sim) / sqrt(n_small)
+  tibble(
+    known = (mean(sim) - sample_mean) / se_known,
+    estimated = (mean(sim) - sample_mean) / se_estimated
+  )
 }
 
-se_sigma_by_n <- map_dfr(many_sample_sizes, function(size) {
-  sds <- replicate(n_simulations, {
-    sd(rnorm(size, mean = sample_mean, sd = sample_sd))
-  })
-  tibble(
-    n = size,
-    simulated_se = sd(sds)
-  )
-}) |>
-  mutate(formula_se = se_exact(sample_sd, n))
+distances <- map_dfr(1:n_simulations, \(i) simulate_distances())
 
-ggplot(se_sigma_by_n, aes(x = n)) +
-  geom_point(aes(y = simulated_se), size = 3, color = primary) +
+distances_long <- distances |>
+  pivot_longer(everything(), names_to = "se", values_to = "distance") |>
+  mutate(
+    se = factor(
+      se,
+      levels = c("known", "estimated"),
+      labels = c("σ known", "σ estimated")
+    )
+  )
+
+x_range <- seq(-6, 6, length.out = 500)
+
+curves <- bind_rows(
+  tibble(x = x_range, density = dnorm(x_range), se = "σ known"),
+  tibble(
+    x = x_range,
+    density = dt(x_range, df = n_small - 1),
+    se = "σ estimated"
+  )
+) |>
+  mutate(se = factor(se, levels = c("σ known", "σ estimated")))
+
+ggplot(distances_long, aes(x = distance)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.25) +
   geom_line(
-    aes(y = formula_se),
+    data = curves,
+    aes(x = x, y = density),
     linetype = "dashed",
     linewidth = 1
   ) +
+  facet_wrap(~se, ncol = 1) +
+  coord_cartesian(xlim = c(-6, 6)) +
   labs(
-    x = "Sample size (n)",
-    y = "Standard error of σ (cm)"
+    x = "Distance from μ (SEs)",
+    y = "Density"
   ) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>
 
-<div id="fig-se-sigma">
+<div id="fig-known-vs-estimated">
 
-![](5-understanding-regression-part-5_files/figure-commonmark/fig-se-sigma-1.svg)
+![](5-understanding-regression-part-5_files/figure-commonmark/fig-known-vs-estimated-1.svg)
 
-Figure 3: Standard error of σ decreases with sample size
+Figure 2: Distance between the sample mean and μ in 10,000 simulated
+samples of 5, in SEs. Top: SE computed from σ. Bottom: SE computed from
+each sample’s own SD.
 
 </div>
 
-The dots are the standard errors measured from our simulations (the SD
-of the sample SDs at each sample size). The dashed line can be captured
-by a formula, but it’s quite a complicated one and I don’t think you
-need to understand it.[^3] What matters is that it matches our
-simulations and that we can use it to calculate the standard error of σ
-exactly.
+Both panels use the same simulated samples; the only difference is the
+SE we divide by. In the top panel, the distances follow a normal
+distribution (the dashed curve). That’s what Part 4 would lead us to
+expect: sample means are normally distributed, and dividing them all by
+the same number doesn’t change that.
 
-For our data: SE(σ) = 0.29 cm — small relative to σ (7.7 cm), so our
-estimate of the spread is quite precise.
+In the bottom panel, the center looks similar, but more distances land
+far out: 3.8% of samples end up more than 3 SEs from μ, compared to 0.2%
+in the top panel.
+
+The reason is the samples that underestimate σ, and at n = 5 that’s most
+of them. A sample whose SD comes out too small gets an SE that’s too
+small, and dividing by a small number gives a large distance. A sample
+with an SD near zero produces an enormous one. Samples whose SD comes
+out too large get a distance that’s too small, which pulls them toward
+the center rather than out into the tails.
+
+Notice what didn’t change: the sample means are the same in both panels,
+and just as normally distributed. What changed is the ruler we measure
+them with. The heavier tails come from measuring with an estimated SE,
+not from the means.
+
+## The t-distribution
+
+The dashed curve in the bottom panel is the **t-distribution**. It
+describes exactly what we simulated: the distance between a sample mean
+and μ, measured in estimated SEs, when the data come from a normal
+distribution.[^1]
+
+Unlike the normal distribution, the t-distribution doesn’t need a center
+and a spread. Distances are measured from μ, so it’s centered at 0, and
+they’re measured in SEs, so the scale is fixed too. It has one
+parameter, which sets how heavy the tails are: the **degrees of
+freedom**.
+
+## Degrees of freedom
+
+The heavy tails come from imprecision in our estimate of σ, so the
+parameter that sets them should reflect how much information our sample
+has about σ. That’s what the degrees of freedom count.
+
+With a single observation, we’d have an estimate of μ but no information
+about σ at all: the one value is the sample mean, so there’s no distance
+to measure. A second observation gives us one distance’s worth of
+information about the spread, a third gives us two, and so on.
+Estimating the mean uses up the first observation, so n observations
+carry n − 1 pieces of information about σ.[^2] For our samples of 5,
+that’s 4 degrees of freedom, and that’s the t-distribution in the bottom
+panel.
+
+The same n − 1 shows up in the SD itself, where we divide the sum of
+squared distances by n − 1 rather than n. To compute the SD, we’d want
+each observation’s distance from μ, which we don’t know, so we use the
+distance from the sample mean instead. The sample mean sits in the
+middle of our observations by construction, so these distances are a
+little smaller, on average, than the distances to μ would be. Dividing
+by n − 1 instead of n makes up for that. Strictly speaking, it makes the
+variance (the squared SD) come out equal to σ² on average; the SD itself
+still comes out slightly too small. I go into this in more detail in [a
+separate post on why we divide by n −
+1](../../../../blog/4-why-divide-by-n-1).
+
+With more data, the tails thin out quickly:
+
+<details class="code-fold">
+<summary>Code</summary>
+
+``` r
+convergence <- bind_rows(
+  tibble(x = x_range, density = dt(x_range, df = 4), label = "n = 5"),
+  tibble(x = x_range, density = dt(x_range, df = 49), label = "n = 50"),
+  tibble(x = x_range, density = dt(x_range, df = 351), label = "n = 352"),
+  tibble(x = x_range, density = dnorm(x_range), label = "Normal")
+) |>
+  mutate(
+    label = factor(label, levels = c("n = 5", "n = 50", "n = 352", "Normal"))
+  )
+
+ggplot(convergence, aes(x = x, y = density, color = label, linetype = label)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(
+    values = c(
+      scales::alpha("black", 0.35),
+      scales::alpha("black", 0.6),
+      "black",
+      primary
+    )
+  ) +
+  scale_linetype_manual(values = c("solid", "solid", "solid", "dashed")) +
+  labs(
+    x = "Distance from μ (SEs)",
+    y = "Density",
+    color = NULL,
+    linetype = NULL
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
+
+</details>
+
+<div id="fig-t-convergence">
+
+![](5-understanding-regression-part-5_files/figure-commonmark/fig-t-convergence-1.svg)
+
+Figure 3: The t-distribution gets closer to the normal distribution as
+the sample size grows
+
+</div>
+
+At n = 5, the tails are clearly heavier than the normal’s. At n = 50,
+the t-distribution is already close to the normal, and at n = 352 the
+two are indistinguishable. It’s the same pattern as in the SD figure:
+with more data, σ is estimated precisely, the SE barely varies from
+sample to sample, and measuring in estimated SEs is almost the same as
+measuring in the exact SE.
+
+So for our heights, the loose end from Part 4 turns out to be a small
+one. With 351 degrees of freedom, the probability of a distance beyond 3
+SEs is 0.29% under the t-distribution, against 0.27% under the normal.
+With small samples the difference is much larger, and the t-distribution
+accounts for it at any sample size.
 
 ## Back to lm()
-
-Let’s take a look again at the output of `lm()`.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -260,7 +362,6 @@ summary(model)
 ```
 
 </details>
-
 
     Call:
     lm(formula = height ~ 1, data = data)
@@ -277,46 +378,41 @@ summary(model)
 
     Residual standard error: 7.742 on 351 degrees of freedom
 
-While we see the standard error for the intercept, we don’t see a
-standard error for σ (the residual standard error). This might be odd,
-given that we’ve now covered that it also carries its own uncertainty
-and that this uncertainty feeds into the uncertainty of other estimates,
-like our estimate of μ.
+The residual standard error, 7.74 cm, is our estimate of σ, and we’ve
+now seen that it has its own uncertainty. `lm()` doesn’t report that
+uncertainty as a number. Instead, wherever a standard error is used, R
+uses the t-distribution, which accounts for the SE being computed from
+an estimate of σ. The 351 degrees of freedom on the same line are the
+degrees of freedom of that t-distribution.
 
-So why is it not included in the output of `lm()`?
-
-The reason is that `lm()` handles σ’s uncertainty implicitly. Rather
-than reporting it explicitly, `lm()` uses the t-distribution instead of
-the normal when computing p-values and confidence intervals for μ. The
-t-distribution is a distribution with heavier tails that absorb exactly
-the extra uncertainty that comes from estimating σ rather than knowing
-it. You never see σ’s uncertainty in the output, but it’s baked into the
-distribution used for inference. We’ll cover this in greater depth in
-the next post.
-
-## The estimation goal
-
-That covers the estimation side of `lm()`’s output: we have estimates of
-both μ and σ, and we understand the uncertainty behind each. In Part 6,
-we turn to the next goal: testing.
+You’ll find it in the t value and Pr(\>\|t\|) columns, which test
+whether μ could be 0, and in the confidence and prediction intervals
+we’ll get from `confint()` and `predict()` later in the series. The
+tests come first, in Part 6.
 
 ## Summary
 
-Both parameters of our model, μ and σ, are estimated from the sample and
-both have uncertainty. We explored μ’s uncertainty in Part 4; now we’ve
-seen σ’s. The mean’s sampling distribution is normal and symmetric. The
-SD’s sampling distribution follows a chi-squared-related distribution
-that is skewed, especially at small sample sizes. Both become more
-precise with more data.
+σ is estimated from the same sample as μ, so it varies from sample to
+sample too: a lot at small sample sizes, very little at ours. Because
+the SE is computed from that estimate, the SE varies along with it.
 
-[^1]: More precisely, (n − 1)s² / σ² follows a chi-squared distribution
-    with n − 1 degrees of freedom. The sample SD follows a scaled chi
-    distribution, which is the square root of the chi-squared.
+The sample mean itself stays normally distributed. But its distance from
+μ, measured in estimated SEs, follows the **t-distribution**, which has
+heavier tails than the normal because samples that underestimate σ
+produce distances that are too large. How heavy the tails are depends on
+the **degrees of freedom**, n − 1: how much information the sample has
+about σ. With our 351 degrees of freedom, the t-distribution is almost
+identical to the normal.
 
-[^2]: The Central Limit Theorem again.
+`lm()` doesn’t report σ’s uncertainty directly, but R uses the
+t-distribution wherever a standard error is used: in tests, confidence
+intervals, and prediction intervals. We start with tests in Part 6.
 
-[^3]: If you’re curious, the formula is:
+[^1]: It was first published in 1908 by William Gosset, who wrote under
+    the pseudonym “Student”, which is why it’s often called Student’s
+    t-distribution.
 
-    $$SE(\sigma) = \sigma \sqrt{1 - \frac{2}{n-1} \left[\frac{\Gamma(n/2)}{\Gamma((n-1)/2)}\right]^2}$$
-
-    where Γ is the gamma function.
+[^2]: This is also where the name comes from. Of the n distances from
+    the sample mean, only n − 1 are free to vary, because together they
+    always add up to zero: once you know n − 1 of them, the last one is
+    fixed.

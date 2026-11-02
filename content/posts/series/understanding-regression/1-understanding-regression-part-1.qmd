@@ -23,8 +23,8 @@ theme_set(
   theme_minimal(base_size = 16) +
     theme(
       axis.text = element_text(size = 14),
-      axis.text.x.bottom = element_text(margin = margin(t = 0)),
-      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
       axis.ticks.length = unit(0, "pt"),
       axis.title.x = element_text(margin = margin(t = 12)),
       axis.title.y = element_text(margin = margin(r = 12)),
@@ -67,7 +67,8 @@ And here's a histogram of the heights of all `r nrow(data)` adults:
 #| label: histogram
 ggplot(data, aes(x = height)) +
   geom_histogram(binwidth = 5) +
-  labs(x = "Height (cm)", y = "Count")
+  labs(x = "Height (cm)", y = "Count") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 Let's run a regression right away. The simplest model we can run is one in which we regress heights onto... nothing; this is called an **intercept-only model**. The `1` in the formula stands for the intercept, which in a model without predictors is simply the mean.
@@ -128,14 +129,15 @@ ggplot(data, aes(x = height)) +
   stat_function(
     fun = dnorm,
     args = list(mean = sample_mean, sd = sample_sd),
-    linewidth = 0.75,
+    linewidth = 1,
     color = "black",
     linetype = "dashed"
   ) +
   labs(
     x = "Height (cm)",
     y = "Density"
-  )
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 The dashed line is the normal distribution we're proposing heights are drawn from. `lm()` estimates exactly this distribution: the estimate in the output is μ, and the residual standard error is σ. These are the same values used to draw the dashed line.

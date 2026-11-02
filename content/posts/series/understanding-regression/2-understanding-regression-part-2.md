@@ -201,13 +201,17 @@ This is the key observation. The skewed and bimodal distributions are
 both *adding* claims on top of the mean and SD. One claims the data is
 asymmetric, the other claims there are multiple groups. These are
 additional structural commitments that one would need evidence for to
-justify. The normal distribution makes commitments too: it’s symmetric
-and has one peak. But those aren’t extra claims in the same way. A skew
-or a second peak is a specific decision about where to put extra
-probability: in one tail, or around a second value. Symmetry around a
-single peak is what you get when you don’t make any such decision. Among
-all distributions with the same mean and variance, it’s the one that
-makes the fewest additional claims.[^1]
+justify. The normal distribution makes commitments too: it’s symmetric,
+it has one peak, and its tails thin out at a particular rate. So it
+isn’t free of claims. The difference is in how far those claims go
+beyond the mean and SD. The skewed and bimodal distributions put extra
+probability in specific places, in one tail or around a second value,
+and each of those choices needs a reason. The normal spreads its
+probability as evenly as a fixed mean and SD allow. Its symmetry and
+single peak aren’t separate choices; they follow from spreading
+probability out that way. In that sense, among all distributions with
+the same mean and variance, it’s the one that makes the fewest
+additional claims.[^1]
 
 So the normal distribution has two things going for it: for outcomes
 shaped by many small additive effects there’s good reason to expect it,

@@ -91,7 +91,8 @@ And here’s a histogram of the heights of all 352 adults:
 ``` r
 ggplot(data, aes(x = height)) +
   geom_histogram(binwidth = 5) +
-  labs(x = "Height (cm)", y = "Count")
+  labs(x = "Height (cm)", y = "Count") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>
@@ -218,14 +219,15 @@ ggplot(data, aes(x = height)) +
   stat_function(
     fun = dnorm,
     args = list(mean = sample_mean, sd = sample_sd),
-    linewidth = 0.75,
+    linewidth = 1,
     color = "black",
     linetype = "dashed"
   ) +
   labs(
     x = "Height (cm)",
     y = "Density"
-  )
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>

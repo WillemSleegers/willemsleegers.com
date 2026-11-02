@@ -50,6 +50,12 @@ into the page so they follow the site's font, size and light/dark theme.
   code starts without a block of styling code under the header.
 - **Same data, same plot settings.** Within a series, plots of the same variable
   use the same bin width (heights: `binwidth = 5`) and always have axis labels.
+- **Bars sit on the baseline.** Histograms and density plots use
+  `scale_y_continuous(expand = expansion(mult = c(0, 0.05)))`. The 6pt
+  tick-label margins in the house theme keep the x labels off the bars and
+  stop the y "0" label colliding with the first x label.
+- **Line widths.** `linewidth = 1` for curves and overlays (the thing being
+  shown), `0.75` for reference lines (`geom_vline`, `geom_hline`).
 
 ## House theme
 
@@ -60,8 +66,8 @@ theme_set(
   theme_minimal(base_size = 16) +
     theme(
       axis.text = element_text(size = 14),
-      axis.text.x.bottom = element_text(margin = margin(t = 0)),
-      axis.text.y.left = element_text(margin = margin(r = 0)),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
       axis.ticks.length = unit(0, "pt"),
       axis.title.x = element_text(margin = margin(t = 12)),
       axis.title.y = element_text(margin = margin(r = 12)),
