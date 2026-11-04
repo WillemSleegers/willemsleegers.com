@@ -4,10 +4,11 @@ Decisions made:
 
 - Estimation gap → add a maximum likelihood section to Part 3
 - Part 5 → merge into Part 6; renumber (old 6 → new 5, old 7 → new 6). **Superseded 2026-11-02:** new Part 5 covers σ and the t-distribution only; all testing (old 6's testing logic, old 7's p-value, CIs) moves to new Part 6. See sections 5 and 6.
+- **2026-11-04:** Part 5 → uncertainty in σ only (no t-distribution); Part 6 → testing incl. the t-distribution; Part 7 → confidence intervals; Part 8 → prediction; predictor posts shift by one. See §5–8 and NOTES.md.
 - Long-run frequency rule → scope it to p-value interpretation only
 - Bimodal example in Part 2 → keep it and point out that it previews adding sex as a predictor
 
-Order of work: do the housekeeping first, then the published posts (1–4, small and self-contained), then new Part 5 (σ and the t-distribution), then new Part 6 (testing).
+Order of work: do the housekeeping first, then the published posts (1–4, small and self-contained), then new Part 5 (uncertainty in σ), then Part 6 (testing), Part 7 (CIs) and Part 8 (prediction).
 
 ---
 
@@ -97,58 +98,65 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
   - `updated: 2026-11-02`.
 - [ ] Link Part 4's last line to Part 5 once Part 5 is published.
 
-## 5. New Part 5: σ and the t-distribution (restructured 2026-11-02)
+## 5. New Part 5: uncertainty in σ (rewritten 2026-11-04)
 
-Decision: the t-distribution isn't a testing concept. It describes the distance between an estimate and μ in *estimated* SEs, and all three goals from Part 1 use it (CIs, tests, prediction intervals). So Part 5 covers σ's uncertainty and the t-distribution only; all testing moves to Part 6. This also follows on directly from Part 4's ending (we used our estimate of σ).
+Decision (2026-11-04, supersedes 2026-11-02): the t-distribution moves to Part 6. Two attempts to motivate it in Part 5 ("judge a distance", "95% of means within 2 SEs") failed for the same reason: its use (checking a proposed value of μ) only arrives with testing. Cut material is in `understanding-regression-part6-t-material.md`. See NOTES.md, "Series structure and goals".
 
-Written into `5-understanding-regression-part-5.qmd` (replaces old Part 5; still a draft). ~1,500 words.
+Structure: recap + Part 4's loose end → our estimate of σ varies too (n = 5 / 50 / 352, zero-floor skew) → how uncertain is our estimate of σ? (SE(σ) figure, σ/√(2(n − 1)), exact formula in footnote) → degrees of freedom (bias explanation) → what this does to the SE (uncertain by the same proportion) → back to lm() → summary.
 
-Structure: recap + Part 4's loose end → σ varies too (sample SDs at n = 5 / 50 / 352) → what this does to the SE (SE ∝ σ; why the distance in SEs is what all three goals need) → distance in estimated SEs (same samples of 5, divided by SE from σ vs from own SD) → the t-distribution → degrees of freedom + convergence (n = 5 / 50 / 352) → back to lm() (residual SE and df; t value and Pr(>|t|) → Part 6) → summary.
+- [x] **5.1 Restored SE(σ)** (from the pre-2026-11-02 Part 5): simulated dots vs formula, 0.29 cm / 4% for our data, 35% at n = 5.
+- [x] **5.2 Skew.** Zero floor (unchanged).
+- [x] **5.3 Degrees of freedom via bias**, following the n − 1 post. "Free to vary" only in a footnote as the name's origin, flagged as not an explanation. μ's SE has n because the sample mean needs no stand-in.
+- [x] **5.4 Writing review** (2026-11-04): parameter vs estimate ("σ varies" → "our estimate of σ varies"), one name per quantity, no rhetorical setups, description in the series pattern. Checks added to the post-review checklist.
+- [x] **5.5 Stale figures.** Removed `fig-known-vs-estimated` and `fig-t-convergence` from `public/figures/`.
+- [ ] **5.6 Closing bridge.** One or two sentences at the end: we know how much the estimates vary, not yet which values of μ are plausible; Part 6 turns the question around.
+- [ ] **5.7 Part 3 cross-reference** (published): "We'll see what they're for in Part 5" about the degrees of freedom. Part 5 now explains where n − 1 comes from; their use in the t-distribution is Part 6. Decide whether to adjust.
+- [ ] **5.8 Files.** Old Part 6's file is the base for new Part 6. Old Part 7's p-value content merges into new Part 6; the `7-…` file becomes the CI post.
+- [ ] **5.9 Set a real date on publish**, and link Part 4 → Part 5.
+- [ ] **5.10 Part 4 figure colour.** The SE figure's dashed line uses `#15803D`, which isn't in `COLOR_MAP`, so it doesn't adapt to dark mode. Part 5 uses black.
 
-- [x] **5.1 Heavy tails.** The sample mean stays normal; its distance from μ in estimated SEs follows t. Tails come from samples that underestimate σ (59% at n = 5).
-- [x] **5.2 Skew.** Zero floor: the SD can be at most σ too small but unboundedly too large, and at n = 5 the spread is wide enough to hit the floor; at n = 352 it isn't. (The squared-deviations argument holds for the variance, not the SD, so it was dropped.)
-- [x] **5.4 Degrees of freedom.** n − 1 as the number of pieces of information about σ (the mean uses up the first observation); name origin in a footnote; n − 1 makes the variance unbiased, the SD stays slightly too small.
-- [x] **5.6 Em dashes.** None.
-- [x] **5.7 Link.** `/blog/4-why-divide-by-n-1`.
-- [x] **5.8 Typo.** Sentence no longer exists.
-- [x] **5.9a Cross-references.** Part 3: df → "what they're for in Part 5"; t value and p-value → Part 6. Part 4: t value and Pr(>|t|) → Part 6.
-- [x] **5.9b Stale figures.** Removed old Part 5's `fig-convergence`, `fig-sampling-sd`, `fig-se-sigma`, `fig-z-vs-t` from `_files` and `public/figures/`.
-- [ ] **5.9c Files.** Old Part 5's file now holds new Part 5 (no rename). Old Part 6's file is the base for new Part 6. Old Part 7's p-value content merges into new Part 6; delete or repurpose the `7-…` files once that's done.
-- [ ] **5.10 Set a real date on publish**, and link Part 4 → Part 5.
-- [ ] **5.11 Check "distance" wording against NOTES.md**, which says not to frame the t-value as a "distance score". Part 5 uses "distance from μ (SEs)" for the pivot; decide whether that's compatible or should become "where the sample mean falls, in SEs".
+## 6. New Part 6: testing and the p-value
 
-## 6. New Part 6: testing, the p-value, and confidence intervals
+Built from old Part 6's testing sections (`6-understanding-regression-part-6.qmd`), old Part 7's p-value draft (git HEAD), and `understanding-regression-part6-t-material.md`. CIs split off into Part 7 (2026-11-04) because Part 6 now also carries the t-distribution.
 
-Built from old Part 6's testing sections (`6-understanding-regression-part-6.qmd`) and old Part 7's p-value draft (git HEAD).
-
-Open question: this may run past ~3,000 words. If so, split CIs into their own part (shifts later parts by one).
-
+- [ ] **6.0 Bridge from uncertainty to testing** (NOTES.md steps 1–3). Opens the post: the SE says how much estimates vary around μ, but we don't know μ and many values are consistent with our estimate, so we propose a value and check whether our estimate fits.
 - [ ] **6.1 Testing logic** (from old 6, elimination framing per NOTES.md).
   - Null value, null hypothesis, null model.
   - "0 is the most common null" said three times; keep once.
   - "Why not test σ" paragraph → footnote.
   - Cut "asking whether there is anything worth explaining at all" (wrong for an intercept-only height model).
-- [ ] **6.2 Backwards argument** (was 5.3).
+- [ ] **6.2 Backwards argument.**
   - Fix the slip: old 6 says using our sampling distribution assumes "the very claim we're trying to evaluate", but the claim under test is μ = null value, not μ = estimate.
   - Use Part 4's point: the center is wherever we put μ, so to ask about 155 cm, put it at 155.
   - Acknowledge the number comes out the same here (symmetric, same SE); what differs is what the probability is conditioned on.
 - [ ] **6.3 Running example: 155 cm.** Mention 0 once as lm()'s default and flag it as trivial for heights (review checklist item 4).
-- [ ] **6.4 t-value** = Part 5's distance with μ set to the null value. Printed-tables rationale as a side note. No "distance score" framing (NOTES.md).
-- [ ] **6.5 Replace "world" language** (was 5.5): "if μ really were 0" → "if μ were 0"; "a world where the null hypothesis is true" → "the null model".
-- [ ] **6.6 The p-value.**
+- [ ] **6.4 The t-distribution** (from the set-aside file), reworked around the null model. Keep: SE from σ vs estimated SE simulation at n = 5, heavy tails from the asymmetry of dividing (verified by simulation: mirroring the SD distribution so most SDs are too large still gives ~10× the normal's tail beyond 3 SEs), convergence figure. Use Part 5's degrees of freedom; don't re-explain them. Drop "distance" wording (NOTES.md).
+- [ ] **6.5 t-value**: where our estimate falls in the null model, in estimated SEs. Printed-tables rationale as a side note. No "distance score" framing.
+- [ ] **6.6 Replace "world" language**: "if μ really were 0" → "if μ were 0"; "a world where the null hypothesis is true" → "the null model".
+- [ ] **6.7 The p-value.**
   - 155 cm example: simulate t-values under μ = 155 and shade the tails. The p-value is the tail area.
   - "At least as extreme" and "both tails" explanations (reuse from the old Part 7 draft).
   - What the p-value is not (briefly).
   - Back to lm(): `Pr(>|t|)`, stars, the trivial test against 0.
-- [ ] **6.7 Confidence intervals as the ending.**
-  - Elimination framing: test every candidate μ, keep the ones not rejected at p ≥ .05. That range is the 95% CI.
-  - Visual: p-value as a function of candidate μ, with the CI marked.
-  - Show `confint(model)`.
-  - Closes the estimation goal and sets up the prediction-interval post.
-- [ ] **6.8 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification for p or the CI.
+- [ ] **6.8 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification.
 - [ ] **6.9 Em dashes.** Old Part 6 has 17.
 
-## 7. Final pass
+## 7. New Part 7: confidence intervals
+
+- [ ] **7.1 Elimination framing**: test every candidate μ, keep the ones not rejected at p ≥ .05. That range is the 95% CI.
+- [ ] **7.2 Visual**: p-value as a function of candidate μ, with the CI marked.
+- [ ] **7.3 Show `confint(model)`.**
+- [ ] **7.4 Where we are**: say explicitly that goals 1 and 2 from Part 1 are covered for the intercept-only model; prediction is next.
+- [ ] **7.5 Scoped frequency rule** for the CI.
+
+## 8. Part 8: prediction (moved from Part 7)
+
+- [ ] **8.1 Lead with the CI vs prediction interval contrast** (~1 cm vs ~30 cm).
+- [ ] **8.2 σ as the answer**: pays off Parts 2 and 5.
+- [ ] **8.3 Keep it short**; the predictor posts extend prediction.
+- [ ] **8.4 Where we are**: all three goals covered for the intercept-only model.
+
+## 9. Final pass
 
 - [ ] Re-render all changed posts in Quarto; commit `.md` files and figures.
 - [ ] Grep all posts for: natural, process, true, really, world, and em dash counts.

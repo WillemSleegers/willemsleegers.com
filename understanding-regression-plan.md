@@ -53,7 +53,15 @@ Complete redesign of the Understanding Regression blog post series to teach stat
 
 ## Proposed Series Structure
 
-Pending revisions to published and drafted posts: see `understanding-regression-revisions.md`. Parts 5 and 6 were restructured on 2026-11-02: Part 5 covers σ and the t-distribution; Part 6 covers all testing (null hypothesis, t-value, p-value) and confidence intervals. Everything after shifts down by one from the original numbering.
+Pending revisions to published and drafted posts: see `understanding-regression-revisions.md`. Goal structure and the reasoning behind it: see `NOTES.md` ("Series structure and goals").
+
+Restructured 2026-11-04 (supersedes the 2026-11-02 structure):
+
+- Part 5: uncertainty in σ (SE(σ), degrees of freedom). No t-distribution.
+- Part 6: testing (bridge from uncertainty, null model, t-distribution, t-value, p-value)
+- Part 7: confidence intervals (completes goal 1)
+- Part 8: prediction (intercept-only)
+- Part 9 onward: predictors. Everything from "Adding a Predictor" on shifts down by one compared to the 2026-11-02 numbering.
 
 ### Part 1: Getting Started (COMPLETED)
 
@@ -192,89 +200,95 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ---
 
-### Part 5: σ and the t-Distribution (DRAFT, written 2026-11-02)
+### Part 5: Uncertainty in σ (DRAFT, rewritten 2026-11-04)
 
-**Goal**: Show that σ's estimate varies too, what that does to the SE, and how the t-distribution accounts for it. No testing: the t-distribution describes the distance between an estimate and μ in estimated SEs, which all three goals (CIs, tests, prediction intervals) use.
+**Goal**: Show that our estimate of σ varies too, quantify it with SE(σ), explain the n − 1 (degrees of freedom) through bias, and show that this makes the Std. Error that `lm()` reports an estimate itself. No t-distribution (moved to Part 6, where testing gives it a use).
 
-**Content** (see `understanding-regression-revisions.md` §5):
+**Content** (ACTUAL):
 
 - **Recap**: SE from Part 4; the loose end that we used our estimate of σ in place of σ
-- **σ varies too**: sample SDs at n = 5 / 50 / 352; right skew at n = 5 explained by the zero floor (spread wide relative to the distance to zero); 59% of samples underestimate σ at n = 5. No SE(σ) formula (moved to Supplementary)
-- **What this does to the SE**: SE ∝ σ (Part 4's σ = 4/8/16 figure); what we need for all three goals is a distance in SEs
-- **Distance in estimated SEs**: the same samples of 5, divided by the SE from σ (normal) and from their own SD (heavier tails). The means don't change; the ruler does
-- **The t-distribution**: Gosset footnote; no center/spread parameters; one parameter for the tails
-- **Degrees of freedom**: n − 1 pieces of information about σ; name origin in footnote; n − 1 in the SD (variance unbiased); link to the n − 1 post; convergence figure at n = 5 / 50 / 352; for our data the difference from the normal is tiny
-- **Back to lm()**: residual SE and its df; t value and Pr(>|t|) → Part 6
+- **Our estimate of σ varies too**: sample SDs at n = 5 / 50 / 352; right skew at n = 5 explained by the zero floor
+- **How uncertain is our estimate of σ?**: simulated SD of sample SDs vs n (dots) with SE(σ) ≈ σ/√(2(n − 1)) (dashed line), parallel to Part 4's SE figure. 0.29 cm (about 4% of σ) for our heights, about 35% at n = 5. Footnote: exact gamma-function formula; where the 2 comes from (variance SE, square root halves relative uncertainty)
+- **Degrees of freedom**: the n − 1 in the formula, explained through bias (see NOTES.md); with μ known the formula would have n; μ's SE has n because the sample mean needs no stand-in. Footnote: "free to vary" is the name's origin, not an explanation. Footnote: link to the n − 1 post
+- **What this does to the standard error**: SE ∝ σ, so the Std. Error is uncertain by the same proportion (4% for us, 35% at n = 5)
+- **Back to lm()**: residual SE, its 351 df, SE(σ) not reported; forward pointer: Part 6 uses the SE to check values of μ, which needs the t-distribution
 - **Summary**
+- **To do**: one or two closing sentences pointing to Part 6: we know how much estimates vary, not yet which values of μ are plausible
 
 **Status**: Draft
 **File**: `5-understanding-regression-part-5.qmd`
-**Length**: ~1,500 words
 
 ---
 
-### Part 6: Testing, the p-Value, and Confidence Intervals (STUB)
+### Part 6: Testing and the p-Value (STUB)
 
-**Goal**: Introduce hypothesis testing as elimination, explain the t-value and p-value using the t-distribution from Part 5, and the confidence interval as the set of values the test doesn't eliminate
+**Goal**: Introduce hypothesis testing as elimination, introduce the t-distribution through the null model, and explain the t-value and p-value
 
 **Content** (planned; see `understanding-regression-revisions.md` §6):
 
-- **Recap**: One or two sentences on the t-distribution from Part 5
-- **Hypothesis testing logic** (from old Part 6): Elimination framing (see NOTES.md). Null value, null hypothesis, null model. 0 is lm()'s default (say it once, flag it as trivial for heights). Why σ isn't tested → footnote
+- **Recap**: Parts 4–5: we know how much estimates of μ and σ vary
+- **Bridge from uncertainty to testing** (NOTES.md steps 1–3): the SE tells us how much estimates vary around μ, but we have one estimate and don't know μ, so many values of μ are consistent with it. So we turn the question around: propose a value, work out what estimates would look like under it, and see whether ours fits. This motivates testing instead of declaring it
+- **Hypothesis testing logic** (from old Part 6): elimination framing. Null value, null hypothesis, null model. 0 is lm()'s default (say it once, flag it as trivial for heights). Why σ isn't tested → footnote
 - **The backwards argument**: Part 4 showed the center is wherever we put μ; to ask about 155 cm, put it at 155. Acknowledge the number comes out the same here (symmetric, same SE); the difference is in what the probability is conditioned on
-- **The t-value**: Part 5's distance with μ set to the null value; printed-tables rationale as a side note; 155 cm as the running example
-- **The p-value**: 155 cm example. Simulate t-values under μ = 155, compare to the t-distribution, shade the tails. The p-value is the tail area
+- **The t-distribution**: from `understanding-regression-part6-t-material.md`, reworked around the null model: our estimate's position under the null model, in an SE we had to estimate. Simulation (SE from σ vs estimated SE), heavy tails from the asymmetry of dividing, degrees of freedom from Part 5 set the tails, convergence figure (n = 5 / 50 / 352)
+- **The t-value**: where our estimate falls in the null model, in estimated SEs; printed-tables rationale as a side note; 155 cm as the running example. No "distance score" framing (NOTES.md)
+- **The p-value**: simulate t-values under μ = 155, compare to the t-distribution, shade the tails. The p-value is the tail area
   - "At least as extreme" rather than "exactly this value"
   - Both tails count → `Pr(>|t|)`
 - **Back to lm()**: `Pr(>|t|)`, significance stars, the trivial test against 0; tests become interesting with predictors
 - **What the p-value is not** (short section): not the probability the null is true; not an effect size; not practical importance
-- **Confidence intervals**: Elimination framing. Test every candidate μ; the ones with p ≥ .05 form the 95% CI. Figure: p-value as a function of candidate μ with the CI marked. Show `confint(model)`. Closes the estimation goal and sets up prediction intervals in Part 7
-- **No long-run error-rate justification** for p or the CI (NOTES.md)
-- **Summary**
+- **No long-run error-rate justification** (NOTES.md)
+- **Summary**: ends pointing to Part 7: testing every candidate value gives the range of plausible values
 
 **Dataset**: !Kung San heights + simulations
-**Status**: Not started. Sources: old Part 6's testing sections (`6-understanding-regression-part-6.qmd`) and old Part 7's p-value draft (git HEAD)
+**Status**: Not started. Sources: old Part 6's testing sections (`6-understanding-regression-part-6.qmd`), old Part 7's p-value draft (git HEAD), `understanding-regression-part6-t-material.md`
 **File**: `6-understanding-regression-part-6.qmd`
-**Open**: may run past ~3,000 words; if so, split CIs into their own part (shifts later parts by one)
 
 ---
 
-### Part 7: Using the Model for Prediction
+### Part 7: Confidence Intervals (NOT STARTED)
 
-**Goal**: Demonstrate different ways to use the estimated distribution for prediction
+**Goal**: The confidence interval as the set of values testing doesn't rule out. Completes goal 1 (estimation)
 
 **Content**:
 
-- We've estimated μ and σ from our sample
-- Now we can use these parameters to make predictions
-- **Three types of prediction**:
-  1. **Expected values** (`predict()`):
-     - Shows what the model expects (μ)
-     - For intercept-only model, all predictions are identical (the mean)
-     - Useful for estimating the center of the distribution
-  2. **Prediction intervals** (`predict(interval = "prediction")`):
-     - Accounts for both parameter uncertainty AND individual variation (σ)
-     - Gives a range where we expect a new observation to fall
-     - Much wider than confidence intervals
-  3. **Simulating new observations** (`simulate()` or `rnorm()`):
-     - Actually draws new values from N(μ, σ)
-     - Shows the variability we expect in real data
-     - Can generate many samples to understand distribution
-- **Visualize the differences**:
-  - Plot showing: point prediction, confidence interval, prediction interval, and simulated values
-  - Highlight that they answer different questions
-- **Connection to the distribution perspective**:
-  - predict() gives μ
-  - prediction intervals incorporate σ
-  - simulation uses full distribution N(μ, σ)
-- **Key insight**: The parameters μ and σ serve different roles in prediction: μ tells us the expected value, σ tells us how much individual observations vary around that expectation
+- **Recap**: Part 6 tested a single value (155 cm)
+- **Elimination**: test every candidate μ; the ones with p ≥ .05 form the 95% CI
+- **Figure**: p-value as a function of candidate μ, with the CI marked
+- **Back to lm()**: `confint(model)`
+- **No long-run coverage justification** (NOTES.md)
+- **Where we are**: say explicitly that goals 1 (estimation) and 2 (testing) from Part 1 are now covered for the intercept-only model; goal 3 (prediction) is next
+- **Summary**
 
 **Dataset**: !Kung San heights
-**Length estimate**: ~250 lines
+**File**: `7-understanding-regression-part-7.qmd` (repurpose; old Part 7's p-value content goes into Part 6)
 
 ---
 
-### Part 8: Adding a Predictor
+### Part 8: Using the Model for Prediction
+
+**Goal**: Use the estimated distribution to say what we'd expect in new individuals. Completes goal 3 for the intercept-only model. Keep it short; the predictor posts extend it
+
+**Content**:
+
+- **Recap**: Parts 3–7 were about μ; σ mostly mattered through the SE
+- **Key lesson: CI vs prediction interval.** The 95% CI for μ is about 1 cm wide; the range where new individuals' heights fall is about 30 cm. Readers often mix these up, and the contrast is clearest right after Part 7
+- **σ is the answer here**: first time σ itself, not the SE, determines the result. Pays off Parts 2 and 5
+- **Three types of prediction**:
+  1. **Expected values** (`predict()`): for intercept-only, every prediction is μ̂; becomes interesting with predictors
+  2. **Prediction intervals** (`predict(interval = "prediction")`): include both individual variation (σ) and uncertainty in μ; use the t-distribution from Part 6. With n = 352, basically μ̂ ± 2σ̂
+  3. **Simulating new observations** (`rnorm()` / `simulate()`): draw new values from N(μ̂, σ̂)
+- **Figure**: point prediction, CI, prediction interval, and simulated values together
+- **No long-run coverage justification** for the prediction interval (NOTES.md)
+- **Where we are**: all three goals covered for the intercept-only model; next, the parameters depend on other variables
+- **Summary**
+
+**Dataset**: !Kung San heights
+**Length estimate**: short (~1,500 words)
+
+---
+
+### Part 9: Adding a Predictor
 
 **Goal**: Extend from intercept-only to simple regression (one predictor)
 
@@ -298,7 +312,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ---
 
-### Part 9: Understanding the Slope
+### Part 10: Understanding the Slope
 
 **Goal**: Deep dive into what the slope represents and how it's estimated
 
@@ -321,7 +335,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ---
 
-### Part 10: Multiple Predictors
+### Part 11: Multiple Predictors
 
 **Goal**: Extend to multiple regression (Y ~ X1 + X2)
 
@@ -344,7 +358,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ---
 
-### Part 11: Model Selection and Comparison
+### Part 12: Model Selection and Comparison
 
 **Goal**: How to choose which predictors to include
 
@@ -367,7 +381,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ---
 
-### Part 12: Diagnostics and Model Checking
+### Part 13: Diagnostics and Model Checking
 
 **Goal**: How to assess whether your distributional choice and model structure are appropriate
 
@@ -443,7 +457,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 
 ### Supplementary: The Forgotten Parameter — Uncertainty in σ
 
-**Note**: The SE(σ) simulation and exact gamma-function formula cut from old Part 5 belong here.
+**Note**: Since 2026-11-04, Part 5 covers σ's sampling distribution, SE(σ) ≈ σ/√(2(n − 1)) with the exact formula in a footnote, and degrees of freedom. This supplement would focus on why σ's uncertainty is usually ignored and how Bayesian approaches make it explicit; trim the first bullet group to a recap.
 
 **Goal**: Explore why σ's uncertainty is typically ignored, why it matters, and how different frameworks handle it
 
@@ -453,7 +467,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
   - Simulation: draw many samples, calculate SD each time
   - Show that σ's sampling distribution is skewed (not normal), unlike the mean's
   - It follows a chi-related distribution — bounded below by zero, with a right tail
-  - SE of σ ≈ σ / √(2n), so it shrinks with sample size, but more slowly than SE of the mean
+  - SE of σ ≈ σ / √(2(n − 1)), so it shrinks with sample size at the same √n rate as the SE of the mean
 - **Why isn't this commonly reported?**:
   - Convention: researchers focus on μ because it answers questions about typical values and predictor effects
   - The lm() output reports SE for coefficients but not for the residual standard error
@@ -488,7 +502,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
 **Content**:
 
 - **Recap**: Throughout the series, we've built uncertainty from a distributional model. We proposed a normal distribution, estimated its parameters, and derived SEs, t-values, and p-values from that model. But what if we don't want to commit to a specific distribution?
-- **The core idea**: Instead of simulating from a proposed distribution (as we did in Parts 4-7), resample from the actual data with replacement
+- **The core idea**: Instead of simulating from a proposed distribution (as we did in Parts 4–6), resample from the actual data with replacement
   - Draw a bootstrap sample (same size as original, with replacement)
   - Calculate the statistic of interest (e.g., the mean)
   - Repeat many times to build up a distribution of the statistic
@@ -502,7 +516,7 @@ Pending revisions to published and drafted posts: see `understanding-regression-
   - Bootstrap confidence intervals (percentile method): just take the 2.5th and 97.5th percentiles
 - **Bootstrap testing**:
   - Can also construct a null distribution by centering the bootstrap
-  - Compare to the t-distribution approach from Parts 6-7
+  - Compare to the t-distribution approach from Part 6
 - **When does bootstrapping shine?**:
   - When you're not sure the normal distribution is right
   - For statistics where the sampling distribution is hard to derive analytically (e.g., medians, ratios, correlations)
