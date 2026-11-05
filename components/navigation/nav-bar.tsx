@@ -6,6 +6,7 @@ import { Nav } from "@/components/navigation/nav"
 import { Logo } from "@/components/navigation/logo"
 import { ModeToggle } from "@/components/theme/mode-toggle"
 import { HamburgerButton } from "@/components/navigation/hamburger-button"
+import { SearchDialog } from "@/components/search/search-dialog"
 
 import { cn } from "@/lib/utils"
 
@@ -21,6 +22,7 @@ export const Navbar = () => {
           </div>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
+          <SearchDialog />
           <ModeToggle />
         </div>
         <HamburgerButton open={open} setOpen={setOpen} />
