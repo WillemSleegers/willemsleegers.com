@@ -18,6 +18,7 @@ import { TableOfContents } from "@/components/post/table-of-contents"
 import { SHIKI_CONFIG, IMAGE_DEFAULTS } from "@/lib/constants"
 import { formatDate } from "@/lib/utils"
 import { extractQuartoToc } from "@/lib/markdown/transforms"
+import { rehypeHeadingIds } from "@/lib/markdown/heading-ids"
 import { loadInlineSvg } from "@/lib/markdown/inline-svg"
 
 import { posts } from "#site/content"
@@ -91,7 +92,7 @@ export default async function Page(props0: {
           </div>
         )}
         <div className="xl:max-w-3xl">
-          <article className="prose dark:prose-invert [&>header+*]:mt-0">
+          <article className="prose dark:prose-invert prose-headings:scroll-mt-6 [&>header+*]:mt-0">
             <header className="not-prose mb-10">
               {post.date && (
                 <div className="text-sm text-muted-foreground">
@@ -132,7 +133,7 @@ export default async function Page(props0: {
           
         <MarkdownAsync
           remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeRaw, rehypeKatex]}
+          rehypePlugins={[rehypeRaw, rehypeHeadingIds, rehypeKatex]}
           components={{
             img: Img,
             figure: Figure,

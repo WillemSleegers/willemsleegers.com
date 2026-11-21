@@ -17,25 +17,48 @@ export function TableOfContents({
   const [activeId, setActiveId] = useState<string>("")
   const [open, setOpen] = useState(false)
 
+  // The active section is the last heading that has scrolled past a line near
+  // the top of the viewport. At the very bottom of the page the last heading
+  // wins, since short final sections may never reach that line.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id)
+    const headings = items
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (headings.length === 0) return
+
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const offset = window.innerHeight * 0.25
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+
+      let current = ""
+      if (atBottom) {
+        current = headings[headings.length - 1].id
+      } else {
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= offset) {
+            current = heading.id
+          } else {
+            break
           }
-        })
-      },
-      {
-        rootMargin: "-80px 0px -80% 0px",
+        }
       }
-    )
+      setActiveId(current)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
 
-    const headings = document.querySelectorAll("article h2, article h3")
-    headings.forEach((heading) => observer.observe(heading))
-
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
     return () => {
-      headings.forEach((heading) => observer.unobserve(heading))
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (frame) cancelAnimationFrame(frame)
     }
   }, [items])
 
@@ -108,7 +131,7 @@ export function TableOfContents({
   }
 
   return (
-    <nav className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-8rem)] xl:overflow-auto p-4 border rounded-lg bg-muted/50">
+    <nav className="xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-auto p-4 border rounded-lg bg-muted/50">
       <div className="font-semibold text-sm mb-4">On this page</div>
       {list}
     </nav>
