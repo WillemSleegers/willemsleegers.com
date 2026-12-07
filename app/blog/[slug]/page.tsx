@@ -14,6 +14,7 @@ import { Tag } from "@/components/post/tag"
 import { CodeBlock } from "@/components/post/code-block"
 import { CodeFold as CodeFoldComponent } from "@/components/post/code-fold"
 import { TableOfContents } from "@/components/post/table-of-contents"
+import { renderInteractiveComponent } from "@/components/interactive/registry"
 
 import { SHIKI_CONFIG, IMAGE_DEFAULTS } from "@/lib/constants"
 import { formatDate } from "@/lib/utils"
@@ -139,6 +140,7 @@ export default async function Page(props0: {
             figure: Figure,
             figcaption: Figcaption,
             details: Details,
+            div: Div,
             pre: Pre,
             code: Code,
             table: Table,
@@ -216,6 +218,18 @@ const Details = (props: {
       {codeContent}
     </CodeFoldComponent>
   )
+}
+
+// A div with data-component (written in the .qmd) becomes an interactive
+// component from components/interactive/registry.ts; other divs pass through.
+const Div = ({
+  node: _node,
+  ...props
+}: React.ComponentProps<"div"> & { node?: unknown }) => {
+  const attributes = props as Record<string, unknown>
+  const name = attributes["data-component"]
+  if (typeof name !== "string") return <div {...props} />
+  return renderInteractiveComponent(name, attributes)
 }
 
 const Pre = async (props: PropsWithChildren) => {
