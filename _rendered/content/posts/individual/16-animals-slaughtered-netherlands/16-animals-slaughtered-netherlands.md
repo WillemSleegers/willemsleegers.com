@@ -2,7 +2,7 @@
 title: Animals slaughtered in the Netherlands
 description: I take a look at how many animals are slaughtered in the Netherlands.
 date: 2022-09-18T00:00:00.000Z
-updated: 2024-11-01T00:00:00.000Z
+updated: 2026-12-07T00:00:00.000Z
 categories:
   - animal welfare
   - data cleaning
@@ -76,7 +76,7 @@ head(data)
 
 </details>
 
-    # A tibble: 6 x 3
+    # A tibble: 6 × 3
       Slachtdieren     Perioden      `Aantal slachtingen (x 1 000)`
       <chr>            <chr>                                  <dbl>
     1 Rundvee (totaal) 1990 januari                            194.
@@ -121,7 +121,7 @@ count(data, period) |> head()
 
 </details>
 
-    # A tibble: 6 x 2
+    # A tibble: 6 × 2
       period            n
       <chr>         <int>
     1 1990             17
@@ -148,7 +148,7 @@ count(data, period) |> tail()
 
 </details>
 
-    # A tibble: 6 x 2
+    # A tibble: 6 × 2
       period             n
       <chr>          <int>
     1 2022 april*       17
@@ -213,7 +213,7 @@ count(data, animal)
 
 </details>
 
-    # A tibble: 17 x 2
+    # A tibble: 17 × 2
        animal                                   n
        <chr>                                <int>
      1 Eenhoevigen                            422
@@ -317,7 +317,7 @@ count(data, animal)
 
 </details>
 
-    # A tibble: 9 x 2
+    # A tibble: 9 × 2
       animal                        n
       <chr>                     <int>
     1 broilers                    422
@@ -441,7 +441,7 @@ data_annual |>
 
 </details>
 
-    # A tibble: 9 x 2
+    # A tibble: 9 × 2
       animal                        count
       <chr>                         <dbl>
     1 broilers                  500732500
@@ -471,6 +471,13 @@ count_total_2021 <- data_annual |>
 
 </details>
 
-Apparently a total of 541039500, or 17.16 animals per second. That’s a
-bit of a bummer to end on, but then, this post was never going to have a
-happy ending.
+Apparently a total of 541039500, or 17.16 animals per second. That means
+that about…
+
+<div data-component="counter" data-per-second="17.1562">
+
+</div>
+
+…have died since you started reading this blog post. That’s a bit of a
+bummer to end on, but then, this post was never going to have a happy
+ending.

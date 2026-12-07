@@ -2,7 +2,7 @@
 title: "Animals slaughtered in the Netherlands"
 description: I take a look at how many animals are slaughtered in the Netherlands.
 date: 2022-09-18
-updated: 2024-11-01
+updated: 2026-12-07
 categories:
   - animal welfare
   - data cleaning
@@ -244,4 +244,16 @@ count_total_2021 <- data_annual |>
   pull(count_total)
 ```
 
-Apparently a total of `r format(count_total_2021)`, or `r round(count_total_2021 / 365 / 24 / 60 / 60, 2)` animals per second. That's a bit of a bummer to end on, but then, this post was never going to have a happy ending.
+Apparently a total of `r format(count_total_2021)`, or `r round(count_total_2021 / 365 / 24 / 60 / 60, 2)` animals per second. That means that about...
+
+```{r}
+#| label: counter
+#| echo: false
+#| output: asis
+cat(sprintf(
+  '<div data-component="counter" data-per-second="%.4f"></div>',
+  count_total_2021 / 365 / 24 / 60 / 60
+))
+```
+
+...have died since you started reading this blog post. That's a bit of a bummer to end on, but then, this post was never going to have a happy ending.
