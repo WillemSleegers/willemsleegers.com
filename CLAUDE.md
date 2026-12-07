@@ -16,4 +16,4 @@ Quarto runs locally only — Vercel can't render `.qmd` files. Always commit the
 
 **Debugging**: Ask clarifying questions before diving into code inspection. A quick "what exactly do you see?" saves time.
 
-**Writing style**: Sparingly use em dashes.
+**Writing style**: Follow `/Users/willem/Documents/Vault/10 - Personal/Preferences/Writing Style.md`. It is the single source of truth for writing rules; read it before drafting or reviewing a post.
