@@ -14,6 +14,21 @@ const colors = {
   primary: "#22c55e",
 }
 
+// Inter (SIL OFL, see assets/fonts/Inter-LICENSE.txt). ImageResponse needs
+// TTF/OTF/WOFF files, so these are vendored rather than loaded via next/font.
+// Inter Display is Inter's optical size for large text, used for the title.
+async function loadFonts() {
+  const dir = join(process.cwd(), "assets/fonts")
+  const [regular, extraBold] = await Promise.all([
+    readFile(join(dir, "Inter-Regular.ttf")),
+    readFile(join(dir, "InterDisplay-ExtraBold.ttf")),
+  ])
+  return [
+    { name: "Inter", data: regular, weight: 400 as const, style: "normal" as const },
+    { name: "Inter", data: extraBold, weight: 800 as const, style: "normal" as const },
+  ]
+}
+
 export async function renderOgImage({
   title,
   eyebrow,
@@ -24,7 +39,7 @@ export async function renderOgImage({
   const avatar = await readFile(join(process.cwd(), "assets/images/avatar.png"))
   const avatarSrc = `data:image/png;base64,${avatar.toString("base64")}`
 
-  const titleSize = title.length > 60 ? 60 : 72
+  const titleSize = title.length > 80 ? 52 : title.length > 60 ? 60 : 72
 
   return new ImageResponse(
     (
@@ -37,6 +52,7 @@ export async function renderOgImage({
           justifyContent: "space-between",
           padding: 80,
           background: colors.background,
+          fontFamily: "Inter",
           color: colors.foreground,
           borderTop: `12px solid ${colors.primary}`,
         }}
@@ -50,7 +66,8 @@ export async function renderOgImage({
           <div
             style={{
               fontSize: titleSize,
-              lineHeight: 1.15,
+              fontWeight: 800,
+              lineHeight: 1.1,
               letterSpacing: "-0.02em",
             }}
           >
@@ -75,6 +92,6 @@ export async function renderOgImage({
         </div>
       </div>
     ),
-    ogImageSize
+    { ...ogImageSize, fonts: await loadFonts() }
   )
 }
