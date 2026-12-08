@@ -5,3 +5,7 @@ allowBuilds:
 
 overrides:
   katex: ^0.19.1
+  # Security fixes not yet picked up upstream (velite pins sharp ^0.34,
+  # @tailwindcss/typography pins postcss-selector-parser 6.0.10)
+  sharp: ^0.35.6
+  postcss-selector-parser@<6.1.5: ^6.1.6
