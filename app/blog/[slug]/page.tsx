@@ -23,6 +23,8 @@ import { rehypeHeadingIds } from "@/lib/markdown/heading-ids"
 import { loadInlineSvg } from "@/lib/markdown/inline-svg"
 
 import { posts } from "#site/content"
+import { siteConfig } from "@/config/site"
+import type { Metadata } from "next"
 
 export const generateStaticParams = async () => {
   return posts.map((post) => ({ slug: post.slug, title: post.title }))
@@ -31,11 +33,31 @@ export const generateStaticParams = async () => {
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>
 }) {
-  const params = await props.params
-  const slug = await params.slug
+  const { slug } = await props.params
+  const post = posts.find((post) => post.slug == slug)
+  if (!post) return {}
+
   return {
-    slug: slug,
-  }
+    title: post.title,
+    description: post.description,
+    authors: [{ name: siteConfig.author }],
+    openGraph: {
+      type: "article",
+      siteName: "WillemSleegers.com",
+      title: post.title,
+      description: post.description,
+      url: `/blog/${slug}`,
+      publishedTime: post.date,
+      modifiedTime: post.updated,
+      authors: [siteConfig.author],
+      tags: post.tags,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+    },
+  } satisfies Metadata
 }
 
 export default async function Page(props0: {

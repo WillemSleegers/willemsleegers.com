@@ -5,13 +5,25 @@ import { Navbar } from "@/components/navigation/nav-bar"
 import { ThemeProvider } from "@/components/theme/theme-provider"
 
 import { cn } from "@/lib/utils"
+import { siteConfig } from "@/config/site"
 
 const inter = Inter({ subsets: ["latin"] })
 import "./globals.css"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: "WillemSleegers.com",
-  description: "My personal website.",
+  description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    siteName: "WillemSleegers.com",
+    title: "WillemSleegers.com",
+    description: siteConfig.description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 }
 
 export default function RootLayout({
