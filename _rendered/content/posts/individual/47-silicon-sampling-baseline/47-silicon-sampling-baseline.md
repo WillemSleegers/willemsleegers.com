@@ -1,9 +1,12 @@
 ---
 title: Does GPT-3 predict votes better than last election's survey?
 description: >-
-  Argyle et al. (2023) showed that GPT-3, given a respondent's background,
-  predicts how that person voted. Using their replication data, I compare GPT-3
-  with a logistic regression fitted on the previous election's survey.
+  Argyle et al. (2023) found that GPT-3 can predict how survey respondents
+  voted from their background characteristics, and concluded that language
+  models can stand in for groups of human respondents. A logistic regression
+  fitted on the previous election's survey predicts those votes at least as
+  well, and party identification alone does about as well as GPT-3, so the
+  paper's evidence doesn't support that conclusion.
 date: 2026-11-21T00:00:00.000Z
 categories:
   - statistics
@@ -43,9 +46,7 @@ survey respondents and asked it how each of them voted. Its predictions
 agreed with how those people said they voted for 85–89% of respondents
 in three US presidential elections, with tetrachoric correlations of
 0.90 to 0.94 (a correlation between two binary variables that treats
-each as a cut of an underlying continuous one). The authors conclude
-that a language model, conditioned this way, can stand in for groups of
-human respondents. They call such a simulated sample a *silicon sample*.
+each as a cut of an underlying continuous one). The authors conclude that a language model can stand in for groups of human respondents when it is conditioned this way. They call such a simulated sample a *silicon sample*.
 The term comes from this paper, and since it’s cited so much, it might
 be a good paper to look at critically.
 
@@ -570,10 +571,7 @@ The high correlations that Argyle et al. report likely reflect, for the
 most part, partisanship that was already in the backstory: party
 identification alone predicts votes about as well as GPT-3 does. Where
 the vote doesn’t follow from party identification, all three models do
-much worse, and GPT-3 does no better than the regression. A regression
-on the previous election’s survey, given the same or less information
-than GPT-3 got, predicts votes at least as well and gets the
-probabilities and the aggregate share closer.
+much worse, and GPT-3 does no better than the regression. A regression on the previous election’s survey predicts votes at least as well and gets the probabilities and the aggregate share closer. It does so with the same or less information than GPT-3 got.
 
 This points to a related problem with how silicon samples are validated.
 Argyle et al. could choose the backstory variables because prior
