@@ -2,6 +2,7 @@
 title: Does GPT-3 predict votes better than last election's survey?
 description: "Argyle et al. (2023) found that GPT-3 can predict how survey respondents voted from their background characteristics, and concluded that language models can stand in for groups of human respondents. A logistic regression fitted on the previous election's survey predicts those votes at least as well, and party identification alone does about as well as GPT-3, so the paper's evidence doesn't support that conclusion."
 date: 2026-11-21
+updated: 2026-12-18
 categories:
   - statistics
   - logistic regression
