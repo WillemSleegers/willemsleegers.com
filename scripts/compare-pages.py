@@ -129,7 +129,7 @@ def text_differences(route: str) -> list[str]:
 
 def blog_index_problems() -> list[str]:
     feed = (NEXT / "feed.xml.body").read_text()
-    expected = re.findall(r"<link>https://willemsleegers\.com(/blog/[^<]+)</link>", feed)
+    expected = re.findall(r"<link>https://(?:www\.)?willemsleegers\.com(/blog/[^<]+)</link>", feed)
 
     pages = [DIST / "blog.html", *sorted((DIST / "blog/page").glob("*.html"), key=lambda p: int(p.stem))]
     listed, problems = [], []

@@ -71,7 +71,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [ ] Script: every route from the Next build exists in `dist/`
 - [ ] `vercel.json`: `/blog?page=N` → `/blog/page/N`; old OG image paths → new `.png` paths; `cleanUrls`
 - [ ] `vercel.json`: `Content-Type: application/rss+xml; charset=utf-8` for `/feed.xml` (Next sent it; a static `.xml` file won't)
-- [ ] Decide the canonical host (Willem): the live site redirects `willemsleegers.com` → `www.willemsleegers.com`, but `siteConfig.url`, the sitemap, `og:url` and canonical links use the bare domain, so they all point at a redirect. Either change `siteConfig.url` to www or make the bare domain primary in Vercel.
+- [x] Canonical host: `www.willemsleegers.com` (master `7354172`); RSS guids keep the bare domain (`siteConfig.feedGuidBase`) so feed readers don't show old posts as new
 - [ ] Vercel preview deploy of this branch (framework preset Astro)
 
 ### 6. Cutover
@@ -109,3 +109,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
 - 2026-12-21: phase 3 built. Feed, sitemap and search index byte-identical to Next's; `compare-pages.py` now checks that, and finds every Next route in `dist/`. Astro build ~9 s with 26 OG images.
   Found: satori 0.67 sizes boxes as content-box, `next/og`'s satori 0.29 as border-box; without `boxSizing: "border-box"` the title wrapped wider and the footer fell off the image. After the fix, OG images match Next's layout; glyphs sit slightly tighter (newer satori), up to 3% of pixel values differ, checked by eye on the worst case.
   Found: the live site redirects the bare domain to www (see phase 5).
+- 2026-12-21: site URL is now `https://www.willemsleegers.com` on master and here; feed guids unchanged (checked against the live feed: all 25 identical).

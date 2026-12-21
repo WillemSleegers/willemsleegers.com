@@ -2,7 +2,7 @@
 import { defineConfig } from "astro/config"
 
 export default defineConfig({
-  site: "https://willemsleegers.com",
+  site: "https://www.willemsleegers.com",
   // Not src/: Next treats src/pages as a Pages Router directory. Move to src/
   // at cutover, when Next is gone.
   srcDir: "./site",

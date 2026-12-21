@@ -20,12 +20,14 @@ export const GET: APIRoute = async () => {
     .map((post) => {
       const { title, date, description, tags } = post.data
       const url = `${siteConfig.url}/blog/${post.id}`
+      // Stable across the move to www (see siteConfig.feedGuidBase)
+      const guid = `${siteConfig.feedGuidBase}/blog/${post.id}`
       const categories = (tags ?? []).map((tag) => `      <category>${escapeXml(tag)}</category>`).join("\n")
       return [
         "    <item>",
         `      <title>${escapeXml(title)}</title>`,
         `      <link>${url}</link>`,
-        `      <guid isPermaLink="true">${url}</guid>`,
+        `      <guid isPermaLink="true">${guid}</guid>`,
         `      <pubDate>${new Date(date).toUTCString()}</pubDate>`,
         description ? `      <description>${escapeXml(description)}</description>` : "",
         categories,
