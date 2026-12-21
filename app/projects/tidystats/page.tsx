@@ -50,7 +50,7 @@ export default function TidystatsPage() {
       <p>
         Besides working on the software itself, I also spent some time on making
         it accessible. I have given talks introducing tidystats and I’ve created
-        a [website](https://tidystats.io) to help people become familiar with
+        a <Link href="https://tidystats.io">website</Link> to help people become familiar with
         tidystats.
       </p>
       <h2>Why is this important?</h2>
@@ -59,8 +59,11 @@ export default function TidystatsPage() {
         reporting: Incorrect and incomplete statistics reporting.
       </p>
       <p>
-        Statistics are often reported incorrectly ([Nuijten et al.,
-        2016](https://doi.org/10.3758/s13428-015-0664-2)). I think this is
+        Statistics are often reported incorrectly (
+        <Link href="https://doi.org/10.3758/s13428-015-0664-2">
+          Nuijten et al., 2016
+        </Link>
+        ). I think this is
         because researchers do not have the necessary software tools to reliably
         take the output of statistics from their data analysis software and
         enter it into their text editor. Instead, researchers are likely to copy
@@ -100,7 +103,7 @@ export default function TidystatsPage() {
         <li>
           R package{" "}
           <Link href="https://github.com/WillemSleegers/tidystats">
-            GitHun repository
+            GitHub repository
           </Link>
         </li>
         <li>
