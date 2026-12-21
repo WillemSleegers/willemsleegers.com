@@ -36,7 +36,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Parity script (`scripts/compare-posts.py`): for every post, compares the Next and Astro article: text content, heading ids, figure ids, SVG/KaTeX/code block/table/fold counts
 - [x] Measure JS and HTML size of the Astro post page
 
-- [ ] Visual check in light and dark mode (Willem, `pnpm astro:dev`) (http://localhost:4321)
+- [x] Visual check in light and dark mode (Willem, `pnpm astro:dev`) (http://localhost:4321)
 - [ ] Dev-mode reload when Quarto re-renders a post (loader watcher) (http://localhost:4321)
 
 **Spike passes if** the parity script shows only expected differences, light and dark mode look right (checked by Willem in `pnpm astro:dev`), and a post page ships < 10 KB gz of JS.
@@ -47,7 +47,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Navbar, mobile navigation, theme toggle, logo, contact icons
 - [x] Not-found page
 - [x] Search button in the navbar (opens nothing until phase 4)
-- [ ] Visual and keyboard check (Willem, `pnpm astro:dev`) (http://localhost:4321)
+- [x] Visual and keyboard check (Willem, `pnpm astro:dev`) (http://localhost:4321)
 
 ### 2. Pages
 
@@ -93,3 +93,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Fixed on purpose (Next got these wrong): `og:url` was the home page on every page but posts; `og:title` ignored the page title (About showed the site name); the 404 page had two `<title>` tags. Every page now has its own `og:url`, `og:title` and canonical link.
   Found: with `build.format: "file"`, `Astro.url.pathname` ends in `.html` at build time; BaseLayout strips it.
 - 2026-12-21: the spike's visual check, the dev-reload check and the phase 1 check were done on the Next dev server (port 3000), not Astro's (port 4321). All three are open again.
+- 2026-12-21: visual checks of the spike and phase 1 redone on Astro (port 4321, confirmed running). Dev reload still to check: no post re-rendered while Astro dev was running.
