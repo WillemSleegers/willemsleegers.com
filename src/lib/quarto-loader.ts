@@ -29,8 +29,23 @@ export function quartoPosts(options: { root: string }): Loader {
   }
 }
 
+/**
+ * The source of the markdown pipeline (lib/markdown/), so a change to how
+ * posts are rendered re-renders them instead of reusing the cached HTML.
+ */
+function rendererSource() {
+  const dir = path.join(process.cwd(), "lib", "markdown")
+  return fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith(".ts"))
+    .sort()
+    .map((file) => fs.readFileSync(path.join(dir, file), "utf-8"))
+    .join()
+}
+
 async function syncAll(context: LoaderContext, root: string) {
   const { store, logger } = context
+  const renderer = context.generateDigest(rendererSource())
   const files = fs
     .readdirSync(root, { recursive: true, encoding: "utf-8" })
     .filter((file) => file.endsWith(".md"))
@@ -39,7 +54,7 @@ async function syncAll(context: LoaderContext, root: string) {
   const seen = new Set<string>()
   for (const file of files) {
     try {
-      const id = await syncPost(context, file)
+      const id = await syncPost(context, file, renderer)
       seen.add(id)
     } catch (error) {
       logger.error(`Failed to load ${path.relative(root, file)}`)
@@ -52,7 +67,7 @@ async function syncAll(context: LoaderContext, root: string) {
   }
 }
 
-async function syncPost(context: LoaderContext, file: string) {
+async function syncPost(context: LoaderContext, file: string, renderer: string) {
   const { store, parseData, generateDigest } = context
   const slug = path.basename(file, ".md")
   let markdown = fs.readFileSync(file, "utf-8")
@@ -72,7 +87,7 @@ async function syncPost(context: LoaderContext, file: string) {
   markdown = markdown.replaceAll(`${slug}_files/figure-commonmark/`, `/figures/${slug}/`)
 
   // Figures are inlined into the HTML, so they are part of the digest
-  const digest = generateDigest(markdown + figures.join())
+  const digest = generateDigest(markdown + figures.join() + renderer)
   if (store.get(slug)?.digest === digest) return slug
 
   const { data: frontmatter, content } = matter(markdown)

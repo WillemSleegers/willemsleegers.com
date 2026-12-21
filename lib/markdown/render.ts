@@ -212,9 +212,10 @@ function codeBlock(pre: ElementContent[], language: string) {
 
 /**
  * Quarto's code-fold <details> keeps its native behaviour, so folded code is
- * in the HTML and opening it needs no JavaScript. Any other <details> is
- * dropped, as on the Next site; no post has one (Dec 2026). Render it here
- * before a post uses one, or its content disappears.
+ * in the HTML and opening it needs no JavaScript; code-fold.ts animates it.
+ * Any other <details> is dropped, as on the Next site; no post has one
+ * (Dec 2026). Render it here before a post uses one, or its content
+ * disappears.
  */
 async function transformDetails(node: Element) {
   if (!classOf(node).includes("code-fold")) return null
@@ -229,6 +230,7 @@ async function transformDetails(node: Element) {
     "summary",
     {
       className: [
+        "focus-pad",
         "flex",
         "w-fit",
         "cursor-pointer",
@@ -247,7 +249,7 @@ async function transformDetails(node: Element) {
         icon("triangle", {
           size: 10,
           class:
-            "transition-transform duration-200 fill-primary stroke-primary rotate-90 group-open/fold:rotate-180",
+            "transition-transform duration-200 fill-primary stroke-primary rotate-90 group-[[open]:not([data-closing])]/fold:rotate-180",
         })
       ),
       el("span", {}, [{ type: "text", value: "Code" }]),
@@ -259,8 +261,10 @@ async function transformDetails(node: Element) {
     {
       className: ["group/fold", "not-prose", "my-4"],
       open: node.properties.open ? true : undefined,
+      dataCodeFold: "",
     },
-    [summary, el("div", { className: ["mt-2"] }, content)]
+    // Padding, not margin, so code-fold.ts can animate the whole gap
+    [summary, el("div", { className: ["pt-2"], dataFoldContent: "" }, content)]
   )
 }
 

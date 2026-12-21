@@ -73,7 +73,10 @@ function row(result: Result, index: number, tokens: string[]) {
   body.className = "min-w-0 flex-1"
   const title = document.createElement("span")
   title.className = "flex items-center gap-1 font-medium"
-  title.append(highlighted(item.title, tokens))
+  // One flex item for the text, or the gap would split it around each <mark>
+  const titleText = document.createElement("span")
+  titleText.append(highlighted(item.title, tokens))
+  title.append(titleText)
   if (item.external) title.append(iconNode("external"))
   body.append(title)
 

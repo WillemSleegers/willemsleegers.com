@@ -6,6 +6,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import Tag from "../../components/post/Tag.astro"
 import TableOfContents from "../../components/TableOfContents.astro"
 import CodeCopy from "../../components/CodeCopy.astro"
+import CodeFold from "../../components/CodeFold.astro"
 import PostComponents from "../../components/PostComponents.astro"
 import { getVisiblePosts, type Post } from "../../lib/posts"
 import { formatDate } from "../../../lib/utils"
@@ -84,5 +85,6 @@ const html = post.rendered?.html ?? ""
   </main>
 
   {html.includes("data-copy-button") && <CodeCopy />}
+  {html.includes("data-code-fold") && <CodeFold />}
   {html.includes("data-component=") && <PostComponents />}
 </BaseLayout>

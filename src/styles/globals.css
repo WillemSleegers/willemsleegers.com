@@ -122,7 +122,7 @@
     --destructive-foreground: 0 85.7% 97.3%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
-    --ring: 142.4 71.8% 29.2%;
+    --ring: 142.1 70.6% 45.3%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -138,6 +138,30 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Keyboard focus, in the theme's green instead of the browser's blue.
+     Outlines follow border-radius, so elements without one (text links, the
+     code-fold and TOC toggles) get the buttons' rounded-md; every focusable
+     element then has the same corners. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+
+  /* Elements without padding of their own (plain text links, and anything
+     marked focus-pad) get room between the outline and their content. The
+     negative margin cancels the padding, so nothing moves on focus. */
+  a:not([class]):focus-visible,
+  a.data-footnote-backref:focus-visible,
+  .focus-pad:focus-visible {
+    padding-inline: 0.375rem;
+    margin-inline: -0.375rem;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.25);
   }
 }
 
