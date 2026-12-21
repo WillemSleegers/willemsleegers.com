@@ -12,6 +12,9 @@ Usage: pnpm build && pnpm astro:build && python3 scripts/compare-pages.py
    order of Next's feed), five per page. Next renders /blog on request, so
    there is no Next HTML to compare with.
 4. Links: every internal href and src in dist/ points at a file in dist/.
+5. Generated files: feed, sitemap and search index are byte-identical.
+   (OG images were compared pixel by pixel once; satori's newer version
+   spaces glyphs slightly differently, so they are not byte-identical.)
 """
 
 import re
@@ -190,6 +193,12 @@ def main():
     print(f"  {'✗' if broken else '✓'} internal links")
     for href, pages in sorted(broken.items()):
         print(f"    - {href} (on {len(pages)} pages, e.g. {sorted(pages)[0]})")
+
+    print("\nGenerated files")
+    for name in ("feed.xml", "sitemap.xml", "search-index.json"):
+        same = (DIST / name).exists() and (NEXT / f"{name}.body").read_bytes() == (DIST / name).read_bytes()
+        failed |= not same
+        print(f"  {'✓' if same else '✗'} {name}")
 
     sys.exit(1 if failed else 0)
 

@@ -59,8 +59,8 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 3. Endpoints
 
-- [ ] `/feed.xml`, `/sitemap.xml`, `/search-index.json`
-- [ ] OG images with satori + resvg, reusing `lib/og-image.tsx` layout and `assets/fonts/`
+- [x] `/feed.xml`, `/sitemap.xml`, `/search-index.json` (byte-identical to Next's)
+- [x] OG images with satori + resvg (`lib/og/render.ts`, no React), same layout and `assets/fonts/`
 
 ### 4. Search
 
@@ -70,6 +70,8 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 - [ ] Script: every route from the Next build exists in `dist/`
 - [ ] `vercel.json`: `/blog?page=N` → `/blog/page/N`; old OG image paths → new `.png` paths; `cleanUrls`
+- [ ] `vercel.json`: `Content-Type: application/rss+xml; charset=utf-8` for `/feed.xml` (Next sent it; a static `.xml` file won't)
+- [ ] Decide the canonical host (Willem): the live site redirects `willemsleegers.com` → `www.willemsleegers.com`, but `siteConfig.url`, the sitemap, `og:url` and canonical links use the bare domain, so they all point at a redirect. Either change `siteConfig.url` to www or make the bare domain primary in Vercel.
 - [ ] Vercel preview deploy of this branch (framework preset Astro)
 
 ### 6. Cutover
@@ -104,3 +106,6 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Titles added where Next had none: Projects, Apps, Blog, Blog (page N), Tags, "Posts tagged X", and each project page.
   Content problems on the live site, ported as they are: tidystats page shows two markdown links as literal text and says "GitHun repository".
 - 2026-12-21: tidystats page fixed on master (`03c6b2f`: two raw markdown links, "GitHun") and merged into this branch; the Astro page has the same fix.
+- 2026-12-21: phase 3 built. Feed, sitemap and search index byte-identical to Next's; `compare-pages.py` now checks that, and finds every Next route in `dist/`. Astro build ~9 s with 26 OG images.
+  Found: satori 0.67 sizes boxes as content-box, `next/og`'s satori 0.29 as border-box; without `boxSizing: "border-box"` the title wrapped wider and the footer fell off the image. After the fix, OG images match Next's layout; glyphs sit slightly tighter (newer satori), up to 3% of pixel values differ, checked by eye on the worst case.
+  Found: the live site redirects the bare domain to www (see phase 5).
