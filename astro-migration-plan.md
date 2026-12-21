@@ -103,3 +103,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Found: Astro's compiler drops line breaks between text and tags the way JSX does, so the TSX pages converted without whitespace changes.
   Titles added where Next had none: Projects, Apps, Blog, Blog (page N), Tags, "Posts tagged X", and each project page.
   Content problems on the live site, ported as they are: tidystats page shows two markdown links as literal text and says "GitHun repository".
+- 2026-12-21: tidystats page fixed on master (`03c6b2f`: two raw markdown links, "GitHun") and merged into this branch; the Astro page has the same fix.
