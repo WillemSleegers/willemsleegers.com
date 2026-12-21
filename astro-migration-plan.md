@@ -36,8 +36,8 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Parity script (`scripts/compare-posts.py`): for every post, compares the Next and Astro article: text content, heading ids, figure ids, SVG/KaTeX/code block/table/fold counts
 - [x] Measure JS and HTML size of the Astro post page
 
-- [x] Visual check in light and dark mode (Willem, `pnpm astro:dev`)
-- [x] Dev-mode reload when Quarto re-renders a post (loader watcher)
+- [ ] Visual check in light and dark mode (Willem, `pnpm astro:dev`) (http://localhost:4321)
+- [ ] Dev-mode reload when Quarto re-renders a post (loader watcher) (http://localhost:4321)
 
 **Spike passes if** the parity script shows only expected differences, light and dark mode look right (checked by Willem in `pnpm astro:dev`), and a post page ships < 10 KB gz of JS.
 
@@ -47,7 +47,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Navbar, mobile navigation, theme toggle, logo, contact icons
 - [x] Not-found page
 - [x] Search button in the navbar (opens nothing until phase 4)
-- [x] Visual and keyboard check (Willem, `pnpm astro:dev`)
+- [ ] Visual and keyboard check (Willem, `pnpm astro:dev`) (http://localhost:4321)
 
 ### 2. Pages
 
@@ -88,8 +88,8 @@ Spike: one session. Phases 1–6: five to seven sessions.
   - Radix leaves closed code folds empty in Next's HTML (the code is only in the RSC payload). Native `<details>` puts the code in the HTML.
   - Next treats `src/pages` as a Pages Router directory, so Astro's `srcDir` is `site/` until cutover.
   - Shared files Next type-checks (`lib/markdown/render.ts`) need their types installed (`@types/hast`).
-  - Visual check and dev-mode reload after a Quarto re-render confirmed by Willem. Spike passed.
   - Not checked yet: `astro check` (no `@astrojs/check` installed; TypeScript 7 support unknown).
 - 2026-12-21: phase 1 built. Post head tags match Next apart from intended changes: a canonical link, OG image paths ending in `.png` (images come in phase 3), and apostrophe encoding. Post page JS with navbar and theme toggle: 1.5 KB gz.
   Fixed on purpose (Next got these wrong): `og:url` was the home page on every page but posts; `og:title` ignored the page title (About showed the site name); the 404 page had two `<title>` tags. Every page now has its own `og:url`, `og:title` and canonical link.
   Found: with `build.format: "file"`, `Astro.url.pathname` ends in `.html` at build time; BaseLayout strips it.
+- 2026-12-21: the spike's visual check, the dev-reload check and the phase 1 check were done on the Next dev server (port 3000), not Astro's (port 4321). All three are open again.
