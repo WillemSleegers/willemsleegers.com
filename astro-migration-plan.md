@@ -74,7 +74,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] `vercel.json`: `Content-Type: application/rss+xml; charset=utf-8` for `/feed.xml` (Next sent it; a static `.xml` file won't)
 - [x] `scripts/check-deploy.py <url>`: every Next route answers 200 with the right type, old URLs redirect, unknown URLs 404
 - [x] Canonical host: `www.willemsleegers.com` (master `7354172`); RSS guids keep the bare domain (`siteConfig.feedGuidBase`) so feed readers don't show old posts as new
-- [ ] Vercel preview deploy of this branch (`vercel.json` sets framework, build command and output; no dashboard change) passes `check-deploy.py`
+- [x] Vercel preview deploy of this branch (`vercel.json` sets framework, build command and output; no dashboard change) passes `check-deploy.py`
 
 ### 6. Cutover
 
@@ -115,3 +115,6 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Found: the live site redirects the bare domain to www (see phase 5).
 - 2026-12-21: site URL is now `https://www.willemsleegers.com` on master and here; feed guids unchanged (checked against the live feed: all 25 identical).
 - 2026-12-21: phase 4 built. Page load JS 2.4 KB gz (includes the search trigger); the search module (2.2 KB gz) and index load on first open. Search logic tested on the real index from Node.
+- 2026-12-21: phase 5 done. Preview (deployment protection bypassed with `VERCEL_BYPASS` from `.env.local`) passes `check-deploy.py`: 87 routes 200 with the right content type, 7 redirects, 3 not-found URLs; served pages byte-identical to `dist/`.
+  Found: Vercel keeps the query string on redirects, so `/blog?page=2` lands on `/blog/page/2?page=2` (harmless; the page ignores it). A redirect for `?page=1` would therefore loop, so there is none: `/blog?page=1` serves `/blog`.
+  Found: the Vercel CLI here (44.4.3) predates Vercel's 2026 login flow; `brew upgrade vercel-cli` before using it.
