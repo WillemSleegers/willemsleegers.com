@@ -64,7 +64,8 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 4. Search
 
-- [ ] Port the search dialog to a `<dialog>` + plain TS module, loaded on open
+- [x] Port the search dialog to a `<dialog>` + plain TS module, loaded on open (search logic moved unchanged into `lib/search.ts`)
+- [ ] Check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists only in Astro): button and ⌘K open it, typing shows results with highlights, ↑/↓ and Enter, Esc and backdrop click close it, an app result opens in a new tab
 
 ### 5. URL parity and Vercel
 
@@ -76,6 +77,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 6. Cutover
 
+- [ ] TODO.md: the `pnpm lint` failure in `components/search/search-dialog.tsx` goes away with that file
 - [ ] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
 - [ ] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
 - [ ] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
@@ -110,3 +112,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Found: satori 0.67 sizes boxes as content-box, `next/og`'s satori 0.29 as border-box; without `boxSizing: "border-box"` the title wrapped wider and the footer fell off the image. After the fix, OG images match Next's layout; glyphs sit slightly tighter (newer satori), up to 3% of pixel values differ, checked by eye on the worst case.
   Found: the live site redirects the bare domain to www (see phase 5).
 - 2026-12-21: site URL is now `https://www.willemsleegers.com` on master and here; feed guids unchanged (checked against the live feed: all 25 identical).
+- 2026-12-21: phase 4 built. Page load JS 2.4 KB gz (includes the search trigger); the search module (2.2 KB gz) and index load on first open. Search logic tested on the real index from Node.

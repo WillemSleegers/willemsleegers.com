@@ -1,0 +1,55 @@
+---
+import { icon } from "../../../lib/icons"
+
+const message = "px-4 py-8 text-center text-sm text-muted-foreground"
+---
+
+<!-- Filled and opened by scripts/search.ts. Esc closes the native dialog; a
+     click on the backdrop closes it too. -->
+<dialog
+  id="search-dialog"
+  aria-label="Search the site"
+  class="mx-auto mt-[10vh] mb-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-lg border bg-popover p-0 text-popover-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+>
+  <div class="flex items-center gap-2 border-b px-4">
+    <Fragment set:html={icon("search", { class: "size-4 shrink-0 text-muted-foreground" })} />
+    <input
+      type="text"
+      data-search-input
+      placeholder="Search posts, projects, and apps…"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="search-results"
+      autocomplete="off"
+      spellcheck="false"
+      class="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
+    />
+    <kbd class="hidden sm:inline-flex rounded border bg-muted px-1.5 font-mono text-[0.7rem] text-muted-foreground">
+      Esc
+    </kbd>
+  </div>
+
+  <div class="max-h-[60vh] overflow-y-auto overscroll-contain" data-search-body>
+    <p data-search-state="error" hidden class={message}>The search index could not be loaded.</p>
+    <p data-search-state="loading" hidden class="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+      <Fragment set:html={icon("loaderCircle", { class: "size-4 animate-spin" })} />
+      Loading…
+    </p>
+    <p data-search-state="empty" class={message}>Type to search the full text of every post.</p>
+    <p data-search-state="none" hidden class={message}>No results for “<span data-search-query></span>”.</p>
+    <div id="search-results" role="listbox" data-search-state="results" hidden class="p-2"></div>
+  </div>
+
+  <template data-search-icon="post">
+    <Fragment set:html={icon("fileText", { class: "mt-0.5 size-4 shrink-0 text-muted-foreground" })} />
+  </template>
+  <template data-search-icon="project">
+    <Fragment set:html={icon("folderOpen", { class: "mt-0.5 size-4 shrink-0 text-muted-foreground" })} />
+  </template>
+  <template data-search-icon="app">
+    <Fragment set:html={icon("appWindow", { class: "mt-0.5 size-4 shrink-0 text-muted-foreground" })} />
+  </template>
+  <template data-search-icon="external">
+    <Fragment set:html={icon("arrowUpRight", { class: "size-3.5 shrink-0 text-muted-foreground" })} />
+  </template>
+</dialog>

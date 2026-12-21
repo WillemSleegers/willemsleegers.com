@@ -1,11 +1,32 @@
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Mail, Moon, Search, Sun, Triangle } from "lucide-static"
+import {
+  AppWindow,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  FileText,
+  FolderOpen,
+  LoaderCircle,
+  Mail,
+  Moon,
+  Search,
+  Sun,
+  Triangle,
+} from "lucide-static"
 
 const icons = {
+  appWindow: AppWindow,
+  arrowUpRight: ArrowUpRight,
   check: Check,
   chevronDown: ChevronDown,
   chevronLeft: ChevronLeft,
   chevronRight: ChevronRight,
   copy: Copy,
+  fileText: FileText,
+  folderOpen: FolderOpen,
+  loaderCircle: LoaderCircle,
   mail: Mail,
   moon: Moon,
   search: Search,
