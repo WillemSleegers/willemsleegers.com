@@ -83,7 +83,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
 - [x] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
 - [x] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
-- [ ] Preview of the cut-over branch passes `check-deploy.py`
+- [x] Preview of the cut-over branch passes `check-deploy.py`
 - [ ] Merge to master (Willem's go-ahead), then `check-deploy.py` against https://www.willemsleegers.com
 
 ## Estimate
