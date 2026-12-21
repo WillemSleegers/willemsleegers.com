@@ -46,3 +46,8 @@ content/posts/**/*_files/
 content/posts/**/.gitignore
 content/posts/**/.quarto/
 _rendered/**/*_files/
+
+# astro
+/dist/
+.astro/
+__pycache__/

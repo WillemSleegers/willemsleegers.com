@@ -1,0 +1,142 @@
+---
+import type { TocItem } from "../../lib/markdown/quarto"
+import { icon } from "../../lib/icons"
+
+interface Props {
+  items: TocItem[]
+  /** Collapsed behind an "On this page" button (narrow screens) */
+  collapsible?: boolean
+}
+
+const { items, collapsible = false } = Astro.props
+const listId = "toc-list"
+---
+
+{
+  items.length > 0 && (
+    <nav
+      data-toc
+      class:list={[
+        "group/toc border rounded-lg bg-muted/50",
+        !collapsible && "xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)] xl:overflow-auto p-4",
+      ]}
+    >
+      {collapsible ? (
+        <>
+          <button
+            type="button"
+            aria-expanded="false"
+            aria-controls={listId}
+            data-toc-toggle
+            class="flex w-full items-center justify-between p-4 font-semibold text-sm"
+          >
+            On this page
+            <Fragment
+              set:html={icon("chevronDown", {
+                class: "h-4 w-4 transition-transform duration-300 group-data-open/toc:rotate-180",
+              })}
+            />
+          </button>
+          <div
+            id={listId}
+            inert
+            class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none group-data-open/toc:grid-rows-[1fr]"
+          >
+            <div class="overflow-hidden">
+              <div class="px-4 pb-4">
+                <ul class="space-y-2 text-sm">
+                  {items.map((item) => (
+                    <li class:list={[item.level === 3 && "ml-4"]}>
+                      <a
+                        href={`#${item.id}`}
+                        data-toc-link={item.id}
+                        class="block transition-colors hover:text-primary text-muted-foreground data-active:text-primary data-active:font-medium"
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="font-semibold text-sm mb-4">On this page</div>
+          <ul class="space-y-2 text-sm">
+            {items.map((item) => (
+              <li class:list={[item.level === 3 && "ml-4"]}>
+                <a
+                  href={`#${item.id}`}
+                  data-toc-link={item.id}
+                  class="block transition-colors hover:text-primary text-muted-foreground data-active:text-primary data-active:font-medium"
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </nav>
+  )
+}
+
+<script>
+  // The active section is the last heading that has scrolled past a line near
+  // the top of the viewport. At the very bottom of the page the last heading
+  // wins, since short final sections may never reach that line.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")]
+  const ids = [...new Set(links.map((link) => link.dataset.tocLink!))]
+  const headings = ids
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null)
+
+  let frame = 0
+  const update = () => {
+    frame = 0
+    const offset = window.innerHeight * 0.25
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+
+    let current = ""
+    if (atBottom) {
+      current = headings[headings.length - 1]?.id ?? ""
+    } else {
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > offset) break
+        current = heading.id
+      }
+    }
+    for (const link of links) link.toggleAttribute("data-active", link.dataset.tocLink === current)
+  }
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+
+  if (headings.length > 0) {
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+  }
+
+  for (const link of links) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault()
+      document
+        .getElementById(link.dataset.tocLink!)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
+  }
+
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>("[data-toc-toggle]")) {
+    toggle.addEventListener("click", () => {
+      const nav = toggle.closest("[data-toc]")!
+      const open = !nav.hasAttribute("data-open")
+      nav.toggleAttribute("data-open", open)
+      toggle.setAttribute("aria-expanded", String(open))
+      document.getElementById(toggle.getAttribute("aria-controls")!)!.inert = !open
+    })
+  }
+</script>

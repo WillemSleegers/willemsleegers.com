@@ -1,0 +1,89 @@
+# Astro migration plan
+
+Branch: `astro-migration` (an exception to committing straight to master, so the live site keeps building from Next until cutover).
+
+## Why
+
+- **Client JS.** A post page on Next ships 12 scripts, 750 KB raw / 237 KB gzipped (measured 2026-12-21 on `4-understanding-regression-part-4`). About 150 KB gz is React + the Next runtime, which every App Router page carries. The article is also sent twice (HTML plus inline RSC payload): 303 KB HTML, of which 120 KB is the page itself.
+- **Simpler stack.** Drop Velite, react-markdown, Radix, next-themes.
+- **Reliability.** Velite has one maintainer; last release June 2026, 1.0 in alpha for a year. Astro releases a minor about monthly (7.5.2 now).
+
+Not a reason: build speed. A cold Next build takes 9.5 s.
+
+## Constraints
+
+- Stay on Vercel. A static Astro build needs no adapter.
+- URLs must not change: every route in the Next build exists in the Astro build, or redirects.
+
+## Decisions
+
+- **Astro lives next to Next on this branch**: `astro.config.mjs` and `site/` at the root (Astro's `srcDir`; Next treats `src/pages` as its own, so this moves to `src/` at cutover), built with `pnpm astro:build` into `dist/`. Next keeps working until cutover, so the two builds can be compared. `site/` is excluded from Next's `tsconfig.json`.
+- **Markdown is rendered once, at build time, to an HTML string** by a unified pipeline (`lib/markdown/render.ts`). It replaces react-markdown's component mapping with rehype plugins. It does not depend on Astro.
+- **The Quarto glue moves over unchanged**: `lib/markdown/quarto.ts`, `heading-ids.ts`, `inline-svg.ts`.
+- **Interactivity is plain JS, not React islands.** One React island costs ~60 KB gz of React. Theme toggle, mobile nav, TOC scroll tracking, copy button and counter become small `<script>` modules; code folds use native `<details>` with no JS. Search loads its code only when the dialog opens.
+- **Post components** (`<div data-component="counter">`) get mounted by a script that looks up a registry, as now.
+- **Theme** keeps next-themes' `localStorage.theme` key, so readers' choices carry over.
+- **Build format** `file` with `trailingSlash: "never"`, matching Next's URLs (`/blog/slug`, no trailing slash).
+
+## Phases
+
+### 0. Spike: one post page (prove the hard part)
+
+- [x] Astro installed alongside Next; `astro:dev` / `astro:build` scripts
+- [x] Content collection with a custom loader reading `_rendered/content/posts/**/*.md` (copies figures, rewrites paths, Quarto clean-up, drafts hidden in production)
+- [x] `lib/markdown/render.ts`: gfm, math, raw HTML, heading ids, KaTeX, Shiki (dual themes + colour replacements), figures, inline svglite SVGs, code folds, code blocks with copy button, table wrapper, `data-component`
+- [x] `/blog/[slug]` with header, tags, TOC (sticky + collapsible, scroll tracking), theme init script, Inter, `globals.css`
+- [x] Parity script (`scripts/compare-posts.py`): for every post, compares the Next and Astro article: text content, heading ids, figure ids, SVG/KaTeX/code block/table/fold counts
+- [x] Measure JS and HTML size of the Astro post page
+
+- [ ] Visual check in light and dark mode (Willem, `pnpm astro:dev`)
+- [ ] Dev-mode reload when Quarto re-renders a post (loader watcher; written, not yet tried)
+
+**Spike passes if** the parity script shows only expected differences, light and dark mode look right (checked by Willem in `pnpm astro:dev`), and a post page ships < 10 KB gz of JS.
+
+### 1. Shell
+
+- [ ] Base layout: metadata/OG/Twitter tags, RSS link, favicon
+- [ ] Navbar, mobile navigation, theme toggle, logo, contact icons
+- [ ] Not-found page
+
+### 2. Pages
+
+- [ ] `/`, `/about`, `/cv` (reads `assets/data/cv.*`), `/projects` + three project pages, `/apps`
+- [ ] `/blog` + `/blog/page/N`; `/tags`, `/tags/[tag]`
+- [ ] Images via `astro:assets` (hero, about)
+
+### 3. Endpoints
+
+- [ ] `/feed.xml`, `/sitemap.xml`, `/search-index.json`
+- [ ] OG images with satori + resvg, reusing `lib/og-image.tsx` layout and `assets/fonts/`
+
+### 4. Search
+
+- [ ] Port the search dialog to a `<dialog>` + plain TS module, loaded on open
+
+### 5. URL parity and Vercel
+
+- [ ] Script: every route from the Next build exists in `dist/`
+- [ ] `vercel.json`: `/blog?page=N` → `/blog/page/N`; old OG image paths → new `.png` paths; `cleanUrls`
+- [ ] Vercel preview deploy of this branch (framework preset Astro)
+
+### 6. Cutover
+
+- [ ] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
+- [ ] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
+- [ ] Merge to master
+
+## Estimate
+
+Spike: one session. Phases 1–6: five to seven sessions.
+
+## Log
+
+- 2026-12-21: branch created, plan written, spike started.
+- 2026-12-21: spike built. All 25 posts match Next on text, heading and figure ids, and counts of plots, math, code blocks, tables, folds and post components (`python3 scripts/compare-posts.py`; a negative control catches a one-word change). Post page JS: 863 B gz (Next: 237 KB gz); HTML 158 KB (Next: 303 KB). Astro build ~5 s from clean.
+  Findings:
+  - Radix leaves closed code folds empty in Next's HTML (the code is only in the RSC payload). Native `<details>` puts the code in the HTML.
+  - Next treats `src/pages` as a Pages Router directory, so Astro's `srcDir` is `site/` until cutover.
+  - Shared files Next type-checks (`lib/markdown/render.ts`) need their types installed (`@types/hast`).
+  - Not checked yet: `astro check` (no `@astrojs/check` installed; TypeScript 7 support unknown).

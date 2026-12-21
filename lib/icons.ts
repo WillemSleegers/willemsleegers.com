@@ -1,0 +1,19 @@
+import { Check, ChevronDown, Copy, Triangle } from "lucide-static"
+
+const icons = { check: Check, chevronDown: ChevronDown, copy: Copy, triangle: Triangle }
+
+export type IconName = keyof typeof icons
+
+/**
+ * A Lucide icon as an SVG string, for pages that render HTML without React.
+ */
+export function icon(name: IconName, options: { class?: string; size?: number } = {}) {
+  const size = options.size ?? 24
+  return icons[name]
+    .trim()
+    .replace(/class="([^"]*)"/, (_, base) => `class="${base} ${options.class ?? ""}"`.replace(/ "$/, '"'))
+    .replace(/width="24"/, `width="${size}"`)
+    .replace(/height="24"/, `height="${size}"`)
+    .replace("<svg", '<svg aria-hidden="true"')
+    .replace(/\n\s*/g, " ")
+}

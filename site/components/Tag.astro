@@ -1,0 +1,19 @@
+---
+import { slug } from "github-slugger"
+import { badgeVariants } from "../lib/badge"
+
+interface Props {
+  tag: string
+  current?: boolean
+  count?: number
+}
+
+const { tag, current, count } = Astro.props
+---
+
+<a
+  class={badgeVariants({ variant: current ? "default" : "secondary", className: "no-underline rounded-md" })}
+  href={`/tags/${slug(tag)}`}
+>
+  <span>{tag} {count ? `(${count})` : null}</span>
+</a>

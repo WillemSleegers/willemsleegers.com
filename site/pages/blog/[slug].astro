@@ -1,0 +1,82 @@
+---
+import "katex/dist/katex.min.css"
+
+import { render } from "astro:content"
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import Tag from "../../components/Tag.astro"
+import TableOfContents from "../../components/TableOfContents.astro"
+import CodeCopy from "../../components/CodeCopy.astro"
+import PostComponents from "../../components/PostComponents.astro"
+import { getVisiblePosts, type Post } from "../../lib/posts"
+import { formatDate } from "../../../lib/utils"
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts()
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props as { post: Post }
+const { title, description, date, updated, tags, toc, tocItems } = post.data
+const { Content } = await render(post)
+const showToc = toc !== false && tocItems.length > 0
+const html = post.rendered?.html ?? ""
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="px-6 pt-6 pb-[20vh] lg:pt-10">
+    <div
+      class="mx-auto max-w-prose xl:max-w-none flex flex-col xl:flex-row xl:gap-8 xl:justify-center"
+    >
+      {
+        showToc && (
+          <div class="hidden xl:block xl:w-64 xl:flex-shrink-0 xl:order-2">
+            <TableOfContents items={tocItems} />
+          </div>
+        )
+      }
+      <div class="xl:max-w-3xl">
+        <article class="prose dark:prose-invert prose-headings:scroll-mt-6 [&>header+*]:mt-0">
+          <header class="not-prose mb-10">
+            <div class="text-sm text-muted-foreground">
+              <time datetime={date}>{formatDate(date)}</time>
+              {
+                updated && (
+                  <span>
+                    {" "}(updated <time datetime={updated}>{formatDate(updated)}</time>)
+                  </span>
+                )
+              }
+            </div>
+
+            <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-foreground">{title}</h1>
+
+            {description && <p class="mt-4 text-base leading-7 text-muted-foreground">{description}</p>}
+
+            {
+              tags && tags.length > 0 && (
+                <div class="mt-4 flex flex-row flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <Tag tag={tag} />
+                  ))}
+                </div>
+              )
+            }
+
+            {
+              showToc && (
+                <div class="mt-6 xl:hidden">
+                  <TableOfContents items={tocItems} collapsible />
+                </div>
+              )
+            }
+          </header>
+
+          <Content />
+        </article>
+      </div>
+    </div>
+  </main>
+
+  {html.includes("data-copy-button") && <CodeCopy />}
+  {html.includes("data-component=") && <PostComponents />}
+</BaseLayout>

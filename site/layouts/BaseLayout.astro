@@ -1,0 +1,41 @@
+---
+import "@fontsource-variable/inter"
+import "../../app/globals.css"
+
+import { siteConfig } from "../../config/site"
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const { title, description = siteConfig.description } = Astro.props
+const pageTitle = title ?? "WillemSleegers.com"
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author} />
+    <link rel="alternate" type="application/rss+xml" title="WillemSleegers.com" href="/feed.xml" />
+    <slot name="head" />
+    <!-- Set the theme before the first paint. Same storage key and values as
+         next-themes, so readers' choices carry over from the Next site. -->
+    <script is:inline>
+      ;(() => {
+        const stored = localStorage.getItem("theme")
+        const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        const theme = stored === "light" || stored === "dark" ? stored : system
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        document.documentElement.style.colorScheme = theme
+      })()
+    </script>
+  </head>
+  <body class="font-['Inter_Variable',sans-serif] antialiased flex flex-col min-h-dvh">
+    <div class="grow"><slot /></div>
+  </body>
+</html>
