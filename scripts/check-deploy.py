@@ -71,8 +71,8 @@ def main():
     problems = []
 
     status, headers, body = get(base, "/")
-    if status in (401, 403):
-        sys.exit(f"{base} answers {status}: deployment protection? Set VERCEL_BYPASS.")
+    if status in (401, 403) or "/sso-api" in headers.get("location", ""):
+        sys.exit(f"{base} is behind deployment protection ({status}). Set VERCEL_BYPASS.")
 
     checked = 0
     for path, kind in routes():
