@@ -1,6 +1,6 @@
 /**
- * Clean-up of Quarto's GFM output so react-markdown can render it. Runs once
- * per post in the Velite loader (velite.config.ts), not on every page render.
+ * Clean-up of Quarto's GFM output before it is rendered (render.ts). Runs
+ * once per post in the content loader (src/lib/quarto-loader.ts).
  */
 
 export interface TocItem {

@@ -3,7 +3,7 @@ Checks a deployment against the routes the Next build serves. Migration
 tool: run against the preview before merging, and against production after.
 
 Usage: python3 scripts/check-deploy.py https://<deployment-url>
-       (needs a Next build in .next/ for the list of routes)
+       (routes come from scripts/next-routes.tsv, saved from the Next build)
 
 If the deployment is behind Vercel's deployment protection, set
 VERCEL_BYPASS to a protection bypass secret.
@@ -22,7 +22,6 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NEXT = ROOT / ".next/server/app"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -46,24 +45,9 @@ def get(base: str, path: str):
 
 
 def routes() -> list[tuple[str, str]]:
-    """(path, expected content type) for everything Next prerendered."""
-    out = []
-    for file in sorted(NEXT.rglob("*")):
-        rel = str(file.relative_to(NEXT))
-        if rel.startswith("_") or not file.is_file():
-            continue
-        if rel.endswith(".html"):
-            path = "/" + rel.removesuffix(".html")
-            out.append(("/" if path == "/index" else path, "text/html"))
-        elif rel.endswith("opengraph-image.body"):
-            out.append(("/" + rel.removesuffix(".body") + ".png", "image/png"))
-        elif rel.endswith(".body"):
-            path = "/" + rel.removesuffix(".body")
-            kind = {"feed.xml": "application/rss+xml", "sitemap.xml": "xml", "search-index.json": "application/json"}
-            out.append((path, kind[path.lstrip("/")]))
-    # Rendered on request by Next, so not in .next/
-    out.append(("/blog", "text/html"))
-    return out
+    """(path, expected content type) for every route the Next site served."""
+    lines = (ROOT / "scripts/next-routes.tsv").read_text().splitlines()
+    return [tuple(line.split("\t")) for line in lines if line and not line.startswith("#")]
 
 
 def main():

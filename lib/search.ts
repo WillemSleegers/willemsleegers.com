@@ -53,8 +53,7 @@ export function normalize(text: string): string {
     .toLowerCase()
 }
 
-// Search over the index, shared by the search dialog (moved from
-// components/search/search-dialog.tsx unchanged)
+// Search over the index (src/scripts/search.ts runs it in the browser)
 
 export type PreparedItem = SearchItem & {
   n: { title: string; description: string; tags: string; body: string }

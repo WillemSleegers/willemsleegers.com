@@ -78,12 +78,13 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 6. Cutover
 
-- [ ] TODO.md: the `pnpm lint` failure in `components/search/search-dialog.tsx` goes away with that file
-- [ ] `vercel.json`: `buildCommand` back to `pnpm build` once `build` runs Astro
-- [ ] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
-- [ ] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
-- [ ] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
-- [ ] Merge to master
+- [x] TODO.md: the `pnpm lint` failure in `components/search/search-dialog.tsx` goes away with that file
+- [x] `vercel.json`: `buildCommand` back to `pnpm build` once `build` runs Astro
+- [x] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
+- [x] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
+- [x] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
+- [ ] Preview of the cut-over branch passes `check-deploy.py`
+- [ ] Merge to master (Willem's go-ahead), then `check-deploy.py` against https://www.willemsleegers.com
 
 ## Estimate
 
@@ -118,3 +119,7 @@ Spike: one session. Phases 1–6: five to seven sessions.
 - 2026-12-21: phase 5 done. Preview (deployment protection bypassed with `VERCEL_BYPASS` from `.env.local`) passes `check-deploy.py`: 87 routes 200 with the right content type, 7 redirects, 3 not-found URLs; served pages byte-identical to `dist/`.
   Found: Vercel keeps the query string on redirects, so `/blog?page=2` lands on `/blog/page/2?page=2` (harmless; the page ignores it). A redirect for `?page=1` would therefore loop, so there is none: `/blog?page=1` serves `/blog`.
   Found: the Vercel CLI here (44.4.3) predates Vercel's 2026 login flow; `brew upgrade vercel-cli` before using it.
+- 2026-12-21: phase 6 (cutover) on the branch. Final Next-vs-Astro comparison passed (25 posts, 99 page checks) before removing Next; `compare-*.py` removed with it, and the Next route list saved to `scripts/next-routes.tsv` for `check-deploy.py`. `site/` is now `src/`; `pnpm dev`/`build` run Astro. The new build is identical to the pre-cutover one except `about.html` (new wording) and the CSS file name (Radix animation removed).
+  TypeScript 7 → 6.0.3: `astro check` doesn't support 7, and nothing needs 7 now that Next is gone. `pnpm check` is clean (0 errors, warnings, hints).
+  sharp override removed (only Velite pinned the old version; Astro asks for ^0.35.4).
+  Restart local dev servers: the Next server on port 3000 has nothing left to serve, and Astro's must be restarted with `pnpm dev` because `site/` moved to `src/`.

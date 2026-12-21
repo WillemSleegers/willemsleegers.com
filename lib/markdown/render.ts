@@ -1,7 +1,7 @@
 /**
  * Renders a post's markdown (after the Quarto clean-up in quarto.ts) to an
- * HTML string, once, at build time. Site-specific markup that react-markdown
- * used to add through component mappings is added by rehypeSiteElements.
+ * HTML string, once, at build time. Site-specific markup (figures, code
+ * blocks, folds, tables, post components) is added by rehypeSiteElements.
  * Interactivity (copy button, post components) is attached by small client
  * scripts that look for the data-* attributes set here.
  */
@@ -140,7 +140,7 @@ async function transformImg(node: Element) {
     src,
     alt: alt ?? "",
     className: ["rounded", "mx-auto"],
-    // As next/image did; with height: auto this caps the width at 800px
+    // With height: auto from Tailwind, this caps the width at 800px
     width: IMAGE_DEFAULTS.POST_WIDTH,
     height: IMAGE_DEFAULTS.POST_HEIGHT,
     loading: "lazy",
@@ -212,8 +212,9 @@ function codeBlock(pre: ElementContent[], language: string) {
 
 /**
  * Quarto's code-fold <details> keeps its native behaviour, so folded code is
- * in the HTML and opening it needs no JavaScript. Other <details> are dropped,
- * as on the Next site.
+ * in the HTML and opening it needs no JavaScript. Any other <details> is
+ * dropped, as on the Next site; no post has one (Dec 2026). Render it here
+ * before a post uses one, or its content disappears.
  */
 async function transformDetails(node: Element) {
   if (!classOf(node).includes("code-fold")) return null

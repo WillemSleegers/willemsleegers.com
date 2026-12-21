@@ -15,9 +15,9 @@ into the page so they follow the site's font, size and light/dark theme.
 - `lib/markdown/inline-svg.ts` inlines svglite SVGs (detected by `class='svglite'`).
   It strips R's font (text inherits the page's Inter), maps hex colours to theme
   variables via `COLOR_MAP`, and sets the SVG's pixel size equal to its viewBox.
-- The `Img` component in `app/blog/[slug]/page.tsx` renders the inlined SVG in a
-  horizontally scrollable wrapper. Non-svglite images (older Cairo SVGs, PNGs)
-  fall back to `<img>`.
+- `transformImg` in `lib/markdown/render.ts` puts the inlined SVG in a
+  horizontally scrollable wrapper when the post is rendered at build time.
+  Non-svglite images (older Cairo SVGs, PNGs) fall back to `<img>`.
 
 ## Things that aren't obvious
 
@@ -38,9 +38,9 @@ into the page so they follow the site's font, size and light/dark theme.
 - **ggplot2 4.0 theme gotcha.** Tick-label margins live on `axis.text.x.bottom`
   and `axis.text.y.left`; setting them on `axis.text.x` / `axis.text.y` has no
   effect.
-- After re-rendering a post, run `pnpm exec velite build` (or let the user's dev
-  server do it) to copy figures into `public/figures/[slug]/`. Velite never
-  deletes old figures, so remove stale ones there by hand.
+- After re-rendering a post, run `pnpm build` (or let the user's `pnpm dev`
+  server do it) to copy figures into `public/figures/[slug]/`. The content
+  loader never deletes old figures, so remove stale ones there by hand.
 
 ## Post conventions
 

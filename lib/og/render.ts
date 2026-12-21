@@ -1,7 +1,7 @@
 /**
  * Open Graph images (link previews in Slack, Bluesky, etc.), rendered to PNG
- * at build time with satori (layout to SVG) and resvg (SVG to PNG): the same
- * two steps next/og's ImageResponse took on the Next site (lib/og-image.tsx).
+ * at build time with satori (layout to SVG) and resvg (SVG to PNG), the two
+ * steps next/og's ImageResponse took on the Next site.
  * The layout is written as plain objects, so it doesn't need React.
  */
 
@@ -12,7 +12,7 @@ import { Resvg } from "@resvg/resvg-js"
 
 export const ogImageSize = { width: 1200, height: 630 }
 
-// Site dark theme colors (see app/globals.css)
+// Site dark theme colors (see src/styles/globals.css)
 const colors = {
   background: "#0c0a09",
   foreground: "#f2f2f2",
