@@ -84,7 +84,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
 - [x] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
 - [x] Preview of the cut-over branch passes `check-deploy.py`
-- [ ] Merge to master (Willem's go-ahead), then `check-deploy.py` against https://www.willemsleegers.com
+- [x] Merge to master (Willem's go-ahead), then `check-deploy.py` against https://www.willemsleegers.com
 
 ## Estimate
 
@@ -123,3 +123,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
   TypeScript 7 → 6.0.3: `astro check` doesn't support 7, and nothing needs 7 now that Next is gone. `pnpm check` is clean (0 errors, warnings, hints).
   sharp override removed (only Velite pinned the old version; Astro asks for ^0.35.4).
   Restart local dev servers: the Next server on port 3000 has nothing left to serve, and Astro's must be restarted with `pnpm dev` because `site/` moved to `src/`.
+- 2026-12-21: merged (master fast-forwarded to `957926e`) and live. Production passes `check-deploy.py` (87 routes, 7 redirects, 3 not-found). A live post page loads 1 script, 2.4 KB gzipped (Next: 12 scripts, 237 KB gzipped); HTML 177 KB (Next: 303 KB), now with the folded code in it.
