@@ -47,7 +47,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Navbar, mobile navigation, theme toggle, logo, contact icons
 - [x] Not-found page
 - [x] Search button in the navbar (opens nothing until phase 4)
-- [ ] Visual and keyboard check (Willem, `pnpm astro:dev`)
+- [x] Visual and keyboard check (Willem, `pnpm astro:dev`)
 
 ### 2. Pages
 
