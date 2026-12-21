@@ -22,7 +22,13 @@ const showToc = toc !== false && tocItems.length > 0
 const html = post.rendered?.html ?? ""
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout
+  title={title}
+  description={description}
+  image={`/blog/${post.id}/opengraph-image.png`}
+  imageAlt="Blog post by Willem Sleegers"
+  article={{ publishedTime: date, modifiedTime: updated, tags }}
+>
   <main class="px-6 pt-6 pb-[20vh] lg:pt-10">
     <div
       class="mx-auto max-w-prose xl:max-w-none flex flex-col xl:flex-row xl:gap-8 xl:justify-center"

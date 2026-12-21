@@ -1,0 +1,63 @@
+---
+import Logo from "./Logo.astro"
+import Nav from "./Nav.astro"
+import SearchButton from "./SearchButton.astro"
+import ThemeToggle from "./ThemeToggle.astro"
+import { buttonVariants } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+const bar = "block h-0.5 w-5 rounded-sm bg-foreground transition-all duration-300 ease-out"
+---
+
+<header class="group/header w-full bg-background" data-navbar>
+  <div class="container flex h-14 max-w-6xl items-center px-8">
+    <div class="flex gap-8 items-baseline">
+      <Logo />
+      <div class="hidden md:flex">
+        <Nav />
+      </div>
+    </div>
+    <div class="flex flex-1 items-center justify-end space-x-2">
+      <SearchButton />
+      <ThemeToggle />
+    </div>
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      data-mobile-nav-toggle
+      class={cn(buttonVariants({ variant: "ghost", size: "sm" }), "flex md:hidden")}
+    >
+      <div class="flex flex-col items-center justify-center">
+        <span class={cn(bar, "-translate-y-0.5 group-data-open/header:translate-y-1 group-data-open/header:rotate-45")}
+        ></span>
+        <span class={cn(bar, "my-0.5 opacity-100 group-data-open/header:opacity-0")}></span>
+        <span
+          class={cn(bar, "translate-y-0.5 group-data-open/header:-translate-y-1 group-data-open/header:-rotate-45")}
+        ></span>
+        <span class="sr-only">Toggle navigation</span>
+      </div>
+    </button>
+  </div>
+
+  <div
+    id="mobile-nav"
+    inert
+    class="flex justify-center md:hidden overflow-hidden transition-all h-0 group-data-open/header:h-9"
+  >
+    <Nav />
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-navbar]")!
+  const toggle = header.querySelector<HTMLButtonElement>("[data-mobile-nav-toggle]")!
+  const mobileNav = header.querySelector<HTMLElement>("#mobile-nav")!
+
+  toggle.addEventListener("click", () => {
+    const open = !header.hasAttribute("data-open")
+    header.toggleAttribute("data-open", open)
+    toggle.setAttribute("aria-expanded", String(open))
+    mobileNav.inert = !open
+  })
+</script>

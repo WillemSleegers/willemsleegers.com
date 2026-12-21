@@ -1,0 +1,25 @@
+---
+import { navLinkClass } from "../../lib/variants"
+
+const links = [
+  { title: "About", href: "/about" },
+  { title: "Blog", href: "/blog" },
+  { title: "Projects", href: "/projects" },
+  { title: "Apps", href: "/apps" },
+  { title: "CV", href: "/cv" },
+]
+---
+
+<nav aria-label="Main" class="relative flex max-w-max flex-1 items-center justify-center">
+  <ul class="group flex flex-1 list-none items-center justify-center gap-1">
+    {
+      links.map((link) => (
+        <li class="relative">
+          <a class={navLinkClass} href={link.href}>
+            {link.title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

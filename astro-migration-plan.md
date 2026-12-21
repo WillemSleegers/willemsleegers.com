@@ -43,9 +43,11 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 1. Shell
 
-- [ ] Base layout: metadata/OG/Twitter tags, RSS link, favicon
-- [ ] Navbar, mobile navigation, theme toggle, logo, contact icons
-- [ ] Not-found page
+- [x] Base layout: metadata/OG/Twitter tags, RSS link (the site has no favicon)
+- [x] Navbar, mobile navigation, theme toggle, logo, contact icons
+- [x] Not-found page
+- [x] Search button in the navbar (opens nothing until phase 4)
+- [ ] Visual and keyboard check (Willem, `pnpm astro:dev`)
 
 ### 2. Pages
 
@@ -88,3 +90,6 @@ Spike: one session. Phases 1–6: five to seven sessions.
   - Shared files Next type-checks (`lib/markdown/render.ts`) need their types installed (`@types/hast`).
   - Visual check and dev-mode reload after a Quarto re-render confirmed by Willem. Spike passed.
   - Not checked yet: `astro check` (no `@astrojs/check` installed; TypeScript 7 support unknown).
+- 2026-12-21: phase 1 built. Post head tags match Next apart from intended changes: a canonical link, OG image paths ending in `.png` (images come in phase 3), and apostrophe encoding. Post page JS with navbar and theme toggle: 1.5 KB gz.
+  Fixed on purpose (Next got these wrong): `og:url` was the home page on every page but posts; `og:title` ignored the page title (About showed the site name); the 404 page had two `<title>` tags. Every page now has its own `og:url`, `og:title` and canonical link.
+  Found: with `build.format: "file"`, `Astro.url.pathname` ends in `.html` at build time; BaseLayout strips it.

@@ -1,0 +1,107 @@
+---
+import { icon } from "../../../lib/icons"
+import { buttonVariants, menuItemClass } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+const options = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+]
+---
+
+<div class="relative" data-theme-menu>
+  <button
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="theme-menu"
+    data-theme-trigger
+    class={cn(
+      buttonVariants({ variant: "outline", size: "icon" }),
+      "border-none text-muted-foreground hover:text-foreground"
+    )}
+  >
+    <Fragment
+      set:html={icon("sun", {
+        class: "h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0",
+      })}
+    />
+    <Fragment
+      set:html={icon("moon", {
+        class:
+          "absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100",
+      })}
+    />
+    <span class="sr-only">Toggle theme</span>
+  </button>
+  <div
+    id="theme-menu"
+    role="menu"
+    hidden
+    class="bg-popover text-popover-foreground absolute right-0 top-full z-50 mt-1 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-md"
+  >
+    {
+      options.map((option) => (
+        <button type="button" role="menuitem" tabindex="-1" data-theme-value={option.value} class={menuItemClass}>
+          {option.label}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { setTheme, type Theme } from "../../scripts/theme"
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-theme-menu]")) {
+    const trigger = root.querySelector<HTMLButtonElement>("[data-theme-trigger]")!
+    const menu = root.querySelector<HTMLElement>("[role=menu]")!
+    const items = [...menu.querySelectorAll<HTMLButtonElement>("[role=menuitem]")]
+
+    const open = (index: number) => {
+      menu.hidden = false
+      trigger.setAttribute("aria-expanded", "true")
+      items.at(index)?.focus()
+    }
+    const close = (refocus: boolean) => {
+      menu.hidden = true
+      trigger.setAttribute("aria-expanded", "false")
+      if (refocus) trigger.focus()
+    }
+
+    trigger.addEventListener("click", () => (menu.hidden ? open(0) : close(false)))
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") open(0)
+      else if (event.key === "ArrowUp") open(-1)
+      else return
+      event.preventDefault()
+    })
+
+    menu.addEventListener("keydown", (event) => {
+      const current = items.indexOf(document.activeElement as HTMLButtonElement)
+      const keys: Record<string, () => void> = {
+        ArrowDown: () => items[(current + 1) % items.length].focus(),
+        ArrowUp: () => items.at(current - 1)?.focus(),
+        Home: () => items[0].focus(),
+        End: () => items.at(-1)?.focus(),
+        Escape: () => close(true),
+        Tab: () => close(false),
+      }
+      if (!keys[event.key]) return
+      if (event.key !== "Tab") event.preventDefault()
+      keys[event.key]()
+    })
+
+    for (const item of items) {
+      item.addEventListener("click", () => {
+        setTheme(item.dataset.themeValue as Theme)
+        close(true)
+      })
+    }
+
+    document.addEventListener("click", (event) => {
+      if (!menu.hidden && !root.contains(event.target as Node)) close(false)
+    })
+  }
+</script>

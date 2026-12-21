@@ -1,6 +1,15 @@
-import { Check, ChevronDown, Copy, Triangle } from "lucide-static"
+import { Check, ChevronDown, Copy, Mail, Moon, Search, Sun, Triangle } from "lucide-static"
 
-const icons = { check: Check, chevronDown: ChevronDown, copy: Copy, triangle: Triangle }
+const icons = {
+  check: Check,
+  chevronDown: ChevronDown,
+  copy: Copy,
+  mail: Mail,
+  moon: Moon,
+  search: Search,
+  sun: Sun,
+  triangle: Triangle,
+}
 
 export type IconName = keyof typeof icons
 

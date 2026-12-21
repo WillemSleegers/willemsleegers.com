@@ -2,15 +2,41 @@
 import "@fontsource-variable/inter"
 import "../../app/globals.css"
 
+import Navbar from "../components/navigation/Navbar.astro"
 import { siteConfig } from "../../config/site"
 
+const SITE_NAME = "WillemSleegers.com"
+
 interface Props {
+  /** Page title; the site name when left out */
   title?: string
   description?: string
+  /** Open Graph image path (generated in phase 3) */
+  image?: string
+  imageAlt?: string
+  /** Set for blog posts */
+  article?: {
+    publishedTime: string
+    modifiedTime?: string
+    tags?: string[]
+  }
+  noindex?: boolean
 }
 
-const { title, description = siteConfig.description } = Astro.props
-const pageTitle = title ?? "WillemSleegers.com"
+const {
+  title,
+  description = siteConfig.description,
+  image = "/opengraph-image.png",
+  imageAlt = siteConfig.author,
+  article,
+  noindex = false,
+} = Astro.props
+
+const pageTitle = title ?? SITE_NAME
+// With build.format "file", the pathname of /blog/x is /blog/x.html at build time
+const pathname = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "")
+const url = siteConfig.url + pathname
+const imageUrl = new URL(image, siteConfig.url).href
 ---
 
 <!doctype html>
@@ -20,11 +46,45 @@ const pageTitle = title ?? "WillemSleegers.com"
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={siteConfig.author} />
-    <link rel="alternate" type="application/rss+xml" title="WillemSleegers.com" href="/feed.xml" />
+    {article && <meta name="author" content={siteConfig.author} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={url} />}
+    <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={`${siteConfig.url}/feed.xml`} />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.publishedTime} />
+          {article.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
+          <meta property="article:author" content={siteConfig.author} />
+          {article.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="twitter:image:type" content="image/png" />
+    <meta name="twitter:image:width" content="1200" />
+    <meta name="twitter:image:height" content="630" />
+
     <slot name="head" />
+
     <!-- Set the theme before the first paint. Same storage key and values as
-         next-themes, so readers' choices carry over from the Next site. -->
+         next-themes, so readers' choices carry over from the Next site.
+         scripts/theme.ts keeps it in step afterwards. -->
     <script is:inline>
       ;(() => {
         const stored = localStorage.getItem("theme")
@@ -36,6 +96,7 @@ const pageTitle = title ?? "WillemSleegers.com"
     </script>
   </head>
   <body class="font-['Inter_Variable',sans-serif] antialiased flex flex-col min-h-dvh">
+    <Navbar />
     <div class="grow"><slot /></div>
   </body>
 </html>
