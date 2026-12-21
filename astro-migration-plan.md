@@ -69,15 +69,17 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 5. URL parity and Vercel
 
-- [ ] Script: every route from the Next build exists in `dist/`
-- [ ] `vercel.json`: `/blog?page=N` → `/blog/page/N`; old OG image paths → new `.png` paths; `cleanUrls`
-- [ ] `vercel.json`: `Content-Type: application/rss+xml; charset=utf-8` for `/feed.xml` (Next sent it; a static `.xml` file won't)
+- [x] Script: every route from the Next build exists in `dist/` (`compare-pages.py`)
+- [x] `vercel.json`: `/blog?page=N` → `/blog/page/N`; old OG image paths → new `.png` paths; `cleanUrls`
+- [x] `vercel.json`: `Content-Type: application/rss+xml; charset=utf-8` for `/feed.xml` (Next sent it; a static `.xml` file won't)
+- [x] `scripts/check-deploy.py <url>`: every Next route answers 200 with the right type, old URLs redirect, unknown URLs 404
 - [x] Canonical host: `www.willemsleegers.com` (master `7354172`); RSS guids keep the bare domain (`siteConfig.feedGuidBase`) so feed readers don't show old posts as new
-- [ ] Vercel preview deploy of this branch (framework preset Astro)
+- [ ] Vercel preview deploy of this branch (`vercel.json` sets framework, build command and output; no dashboard change) passes `check-deploy.py`
 
 ### 6. Cutover
 
 - [ ] TODO.md: the `pnpm lint` failure in `components/search/search-dialog.tsx` goes away with that file
+- [ ] `vercel.json`: `buildCommand` back to `pnpm build` once `build` runs Astro
 - [ ] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
 - [ ] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
 - [ ] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`

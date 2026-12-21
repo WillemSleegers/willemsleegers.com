@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "pnpm astro:build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/blog",
+      "has": [{ "type": "query", "key": "page", "value": "(?<page>[2-9]|[1-9][0-9]+)" }],
+      "destination": "/blog/page/:page",
+      "permanent": true
+    },
+    {
+      "source": "/opengraph-image",
+      "destination": "/opengraph-image.png",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:slug/opengraph-image",
+      "destination": "/blog/:slug/opengraph-image.png",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/feed.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" }]
+    }
+  ]
+}
