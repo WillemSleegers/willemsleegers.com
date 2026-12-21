@@ -21,6 +21,7 @@ export function GET() {
   const items = posts
     .map((post) => {
       const url = `${siteConfig.url}/blog/${post.slug}`
+      const guid = `${siteConfig.feedGuidBase}/blog/${post.slug}`
       const categories = (post.tags ?? [])
         .map((tag) => `      <category>${escapeXml(tag)}</category>`)
         .join("\n")
@@ -28,7 +29,7 @@ export function GET() {
         "    <item>",
         `      <title>${escapeXml(post.title)}</title>`,
         `      <link>${url}</link>`,
-        `      <guid isPermaLink="true">${url}</guid>`,
+        `      <guid isPermaLink="true">${guid}</guid>`,
         `      <pubDate>${new Date(post.date).toUTCString()}</pubDate>`,
         post.description
           ? `      <description>${escapeXml(post.description)}</description>`

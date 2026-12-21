@@ -1,5 +1,8 @@
 export const siteConfig = {
-  url: "https://willemsleegers.com",
+  url: "https://www.willemsleegers.com",
+  // RSS item guids were built from this address before the site moved to
+  // www. They must not change, or feed readers show old posts as new.
+  feedGuidBase: "https://willemsleegers.com",
   description: "My personal website.",
   author: "Willem Sleegers",
   job: "Senior behavioral scientist",
