@@ -36,8 +36,8 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Parity script (`scripts/compare-posts.py`): for every post, compares the Next and Astro article: text content, heading ids, figure ids, SVG/KaTeX/code block/table/fold counts
 - [x] Measure JS and HTML size of the Astro post page
 
-- [ ] Visual check in light and dark mode (Willem, `pnpm astro:dev`)
-- [ ] Dev-mode reload when Quarto re-renders a post (loader watcher; written, not yet tried)
+- [x] Visual check in light and dark mode (Willem, `pnpm astro:dev`)
+- [x] Dev-mode reload when Quarto re-renders a post (loader watcher)
 
 **Spike passes if** the parity script shows only expected differences, light and dark mode look right (checked by Willem in `pnpm astro:dev`), and a post page ships < 10 KB gz of JS.
 
@@ -86,4 +86,5 @@ Spike: one session. Phases 1–6: five to seven sessions.
   - Radix leaves closed code folds empty in Next's HTML (the code is only in the RSC payload). Native `<details>` puts the code in the HTML.
   - Next treats `src/pages` as a Pages Router directory, so Astro's `srcDir` is `site/` until cutover.
   - Shared files Next type-checks (`lib/markdown/render.ts`) need their types installed (`@types/hast`).
+  - Visual check and dev-mode reload after a Quarto re-render confirmed by Willem. Spike passed.
   - Not checked yet: `astro check` (no `@astrojs/check` installed; TypeScript 7 support unknown).
