@@ -65,7 +65,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 ### 4. Search
 
 - [x] Port the search dialog to a `<dialog>` + plain TS module, loaded on open (search logic moved unchanged into `lib/search.ts`)
-- [ ] Check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists only in Astro): button and ⌘K open it, typing shows results with highlights, ↑/↓ and Enter, Esc and backdrop click close it, an app result opens in a new tab
+- [x] Check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists only in Astro): button and ⌘K open it, typing shows results with highlights, ↑/↓ and Enter, Esc and backdrop click close it, an app result opens in a new tab
 
 ### 5. URL parity and Vercel
 
