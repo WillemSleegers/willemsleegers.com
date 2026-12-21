@@ -37,7 +37,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] Measure JS and HTML size of the Astro post page
 
 - [x] Visual check in light and dark mode (Willem, `pnpm astro:dev`) (http://localhost:4321)
-- [ ] Dev-mode reload when Quarto re-renders a post (loader watcher) (http://localhost:4321)
+- [x] Dev-mode reload when Quarto re-renders a post (loader watcher) (http://localhost:4321)
 
 **Spike passes if** the parity script shows only expected differences, light and dark mode look right (checked by Willem in `pnpm astro:dev`), and a post page ships < 10 KB gz of JS.
 
@@ -94,3 +94,4 @@ Spike: one session. Phases 1–6: five to seven sessions.
   Found: with `build.format: "file"`, `Astro.url.pathname` ends in `.html` at build time; BaseLayout strips it.
 - 2026-12-21: the spike's visual check, the dev-reload check and the phase 1 check were done on the Next dev server (port 3000), not Astro's (port 4321). All three are open again.
 - 2026-12-21: visual checks of the spike and phase 1 redone on Astro (port 4321, confirmed running). Dev reload still to check: no post re-rendered while Astro dev was running.
+- 2026-12-21: dev reload confirmed on Astro (Part 5 re-rendered at 10:53:23 while the dev server, started 10:53:10, kept running). Spike and phase 1 fully checked.
