@@ -1,0 +1,13 @@
+---
+import { Image } from "astro:assets"
+import avatar from "../../../assets/images/avatar.png"
+---
+
+<Image class="rounded-full m-auto mb-(--fluid-sm)" src={avatar} alt="Avatar" width={150} densities={[1, 2]} />
+<h1 class="text-[length:var(--fluid-title)] font-black text-balance">
+  <span class="text-primary">dr.</span> Willem Sleegers
+</h1>
+<div class="mx-auto text-muted-foreground text-base sm:text-lg text-balance">
+  <div>Methodologist at Statistics Netherlands</div>
+  <div>Affiliated Researcher at Tilburg University</div>
+</div>

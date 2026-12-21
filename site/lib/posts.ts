@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content"
+import { slug } from "github-slugger"
 
 export type Post = CollectionEntry<"posts">
 
@@ -10,4 +11,23 @@ export type Post = CollectionEntry<"posts">
 export async function getVisiblePosts(): Promise<Post[]> {
   const posts = await getCollection("posts", (post) => import.meta.env.DEV || !post.data.draft)
   return posts.sort((a, b) => (a.data.date < b.data.date ? 1 : a.data.date > b.data.date ? -1 : 0))
+}
+
+/** Tag names mapped to how many posts have them */
+export type TagCounts = Record<string, number>
+
+export function getAllTags(posts: Post[]): TagCounts {
+  const tags: TagCounts = {}
+  for (const post of posts) {
+    for (const tag of post.data.tags ?? []) tags[tag] = (tags[tag] ?? 0) + 1
+  }
+  return tags
+}
+
+export function sortTagsByCount(tags: TagCounts): string[] {
+  return Object.keys(tags).sort((a, b) => tags[b] - tags[a])
+}
+
+export function getPostsByTagSlug(posts: Post[], tag: string) {
+  return posts.filter((post) => post.data.tags?.some((name) => slug(name) === tag))
 }

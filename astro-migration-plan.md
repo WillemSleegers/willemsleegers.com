@@ -51,9 +51,11 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 
 ### 2. Pages
 
-- [ ] `/`, `/about`, `/cv` (reads `assets/data/cv.*`), `/projects` + three project pages, `/apps`
-- [ ] `/blog` + `/blog/page/N`; `/tags`, `/tags/[tag]`
-- [ ] Images via `astro:assets` (hero, about)
+- [x] `/`, `/about`, `/cv` (reads `assets/data/cv.json`), `/projects` + three project pages, `/apps`
+- [x] `/blog` + `/blog/page/N`; `/tags`, `/tags/[tag]`
+- [x] Images via `astro:assets` (hero, about)
+- [x] `scripts/compare-pages.py`: routes, page text, blog index order, internal links
+- [ ] Visual check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists, Next has no such page)
 
 ### 3. Endpoints
 
@@ -73,6 +75,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 ### 6. Cutover
 
 - [ ] Remove Next, Velite, react-markdown, Radix, next-themes, `app/`, `components/`, `velite.config.ts`
+- [ ] About page: "created using Next.js, shadcn/ui, velite, and Quarto" needs new wording
 - [ ] Update `CLAUDE.md` pipeline, the `site-figures` skill, `package.json` scripts, `README.md`
 - [ ] Merge to master
 
@@ -95,3 +98,8 @@ Spike: one session. Phases 1–6: five to seven sessions.
 - 2026-12-21: the spike's visual check, the dev-reload check and the phase 1 check were done on the Next dev server (port 3000), not Astro's (port 4321). All three are open again.
 - 2026-12-21: visual checks of the spike and phase 1 redone on Astro (port 4321, confirmed running). Dev reload still to check: no post re-rendered while Astro dev was running.
 - 2026-12-21: dev reload confirmed on Astro (Part 5 re-rendered at 10:53:23 while the dev server, started 10:53:10, kept running). Spike and phase 1 fully checked.
+- 2026-12-21: phase 2 built: 63 pages. `compare-pages.py` finds every Next route in `dist/` except the 29 phase 3 adds (feed, sitemap, search index, 26 OG images); page text identical on every page; blog index lists all 25 posts in feed order, five per page; no broken internal links.
+  Found: both comparison scripts joined text fragments with a space, which hid whitespace differences next to inline elements (a missing space after a link). Fixed; negative controls now catch a one-space change in a page and in a post.
+  Found: Astro's compiler drops line breaks between text and tags the way JSX does, so the TSX pages converted without whitespace changes.
+  Titles added where Next had none: Projects, Apps, Blog, Blog (page N), Tags, "Posts tagged X", and each project page.
+  Content problems on the live site, ported as they are: tidystats page shows two markdown links as literal text and says "GitHun repository".

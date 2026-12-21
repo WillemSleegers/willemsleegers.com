@@ -1,0 +1,47 @@
+---
+import { siGithub } from "simple-icons"
+import { apps } from "../../config/site"
+import { buttonVariants } from "../lib/variants"
+import { cn } from "../../lib/utils"
+
+interface Props {
+  limit?: number
+}
+
+const { limit } = Astro.props
+const displayedApps = limit ? apps.slice(0, limit) : apps
+---
+
+<ul class="flex flex-col space-y-(--fluid-ml)">
+  {
+    displayedApps.map((app) => (
+      <li class="flex flex-col gap-3">
+        <h2 class="text-2xl font-bold">{app.title}</h2>
+        <p class="text-muted-foreground">{app.description}</p>
+        <div class="flex items-center gap-4">
+          <a href={app.url} target="_blank" rel="noopener noreferrer" class="text-sm text-primary hover:underline">
+            Visit app
+          </a>
+          <a
+            href={app.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View on GitHub"
+            class="flex items-center hover:opacity-70"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 fill-current">
+              <path d={siGithub.path} />
+            </svg>
+          </a>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+{
+  limit && (
+    <a href="/apps" class={cn(buttonVariants(), "w-fit mx-auto mt-(--fluid-sm)")}>
+      All apps
+    </a>
+  )
+}

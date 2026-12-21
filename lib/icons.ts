@@ -1,8 +1,10 @@
-import { Check, ChevronDown, Copy, Mail, Moon, Search, Sun, Triangle } from "lucide-static"
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Mail, Moon, Search, Sun, Triangle } from "lucide-static"
 
 const icons = {
   check: Check,
   chevronDown: ChevronDown,
+  chevronLeft: ChevronLeft,
+  chevronRight: ChevronRight,
   copy: Copy,
   mail: Mail,
   moon: Moon,

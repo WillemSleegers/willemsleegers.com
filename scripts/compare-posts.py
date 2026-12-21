@@ -24,6 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 NEXT_DIR = ROOT / ".next/server/app/blog"
 ASTRO_DIR = ROOT / "dist/blog"
 
+# Text from neighbouring inline elements joins as the HTML has it, so a missing
+# or extra space next to a link shows up. Block elements are separated by a
+# space, since the builds differ in whitespace between blocks.
+BLOCK = {"address", "article", "aside", "blockquote", "br", "dd", "details", "div", "dl", "dt",
+         "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr",
+         "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td",
+         "tfoot", "th", "thead", "tr", "ul"}
+
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -45,6 +53,8 @@ class Article(HTMLParser):
         return any(skip for _, skip in self.stack)
 
     def handle_starttag(self, tag, attrs):
+        if tag in BLOCK:
+            self.text.append(" ")
         a = dict(attrs)
         cls = a.get("class") or ""
         if tag == "article":
@@ -92,6 +102,8 @@ class Article(HTMLParser):
             self.stack.append((tag, skip))
 
     def handle_endtag(self, tag):
+        if tag in BLOCK:
+            self.text.append(" ")
         if not self.in_article:
             return
         if tag == "article":
@@ -124,7 +136,7 @@ def parse(path: Path) -> Article:
 
 
 def words(article: Article) -> list[str]:
-    text = " ".join(article.text)
+    text = "".join(article.text)
     # Counter starts at 0 in both, but Next renders it client-side
     return text.split()
 

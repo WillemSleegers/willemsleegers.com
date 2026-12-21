@@ -1,0 +1,63 @@
+---
+import { icon } from "../../../lib/icons"
+import { buttonVariants } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+interface Props {
+  currentPage: number
+  totalPages: number
+  class?: string
+}
+
+const { currentPage, totalPages, class: className } = Astro.props
+
+// Page 1 is /blog; later pages are /blog/page/N (the Next site used ?page=N)
+const pageUrl = (page: number) => (page === 1 ? "/blog" : `/blog/page/${page}`)
+const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
+---
+
+<nav role="navigation" aria-label="pagination" class={cn("mx-auto flex w-full justify-center", className)}>
+  <ul class="flex flex-row items-center gap-1">
+    {
+      currentPage > 1 && (
+        <li>
+          <a
+            href={pageUrl(currentPage - 1)}
+            aria-label="Go to previous page"
+            class={cn(buttonVariants({ variant: "ghost", size: "default" }), "gap-1 px-2.5 sm:pl-2.5")}
+          >
+            <Fragment set:html={icon("chevronLeft")} />
+            <span class="hidden sm:block">Previous</span>
+          </a>
+        </li>
+      )
+    }
+    {
+      pages.map((page) => (
+        <li class="hidden sm:inline-block">
+          <a
+            href={pageUrl(page)}
+            aria-current={page === currentPage ? "page" : undefined}
+            class={buttonVariants({ variant: page === currentPage ? "outline" : "ghost", size: "icon" })}
+          >
+            {page}
+          </a>
+        </li>
+      ))
+    }
+    {
+      currentPage < totalPages && (
+        <li>
+          <a
+            href={pageUrl(currentPage + 1)}
+            aria-label="Go to next page"
+            class={cn(buttonVariants({ variant: "ghost", size: "default" }), "gap-1 px-2.5 sm:pr-2.5")}
+          >
+            <span class="hidden sm:block">Next</span>
+            <Fragment set:html={icon("chevronRight")} />
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</nav>

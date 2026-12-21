@@ -1,0 +1,16 @@
+---
+interface Props {
+  title: string
+  description?: string
+  class?: string
+}
+
+const { title, description, class: className } = Astro.props
+---
+
+<div class:list={["flex flex-col items-start gap-4 md:flex-row md:justify-between md:gap-8", className]}>
+  <div class="flex-1 space-y-4">
+    <h1 class="inline-block font-black text-4xl lg:text-5xl">{title}</h1>
+    {description && <p class="text-xl text-muted-foreground">{description}</p>}
+  </div>
+</div>

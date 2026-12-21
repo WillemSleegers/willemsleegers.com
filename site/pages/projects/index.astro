@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro"
+import PageHeader from "../../components/layout/PageHeader.astro"
+import ProjectsList from "../../components/ProjectsList.astro"
+import { LAYOUT_CLASSES } from "../../../lib/constants"
+---
+
+<BaseLayout title="Projects">
+  <div class={LAYOUT_CLASSES.CONTAINER}>
+    <PageHeader
+      title="Projects"
+      description="Various projects I'm involved in, including academic projects and software tools."
+    />
+    <div class="mt-(--fluid-md)">
+      <ProjectsList />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Hero from "../components/layout/Hero.astro"
+import ProjectsList from "../components/ProjectsList.astro"
+import AppsList from "../components/AppsList.astro"
+import PostList from "../components/post/PostList.astro"
+import { buttonVariants } from "../lib/variants"
+import { getVisiblePosts } from "../lib/posts"
+import { cn } from "../../lib/utils"
+
+const latestPosts = (await getVisiblePosts()).slice(0, 3)
+const heading = "text-(length:--fluid-heading) font-black text-center"
+const section = "container max-w-3xl flex flex-col space-y-(--fluid-sm)"
+---
+
+<BaseLayout>
+  <main class="space-y-(--fluid-lg) my-(--fluid-lg) p-2">
+    <section class="space-y-(--fluid-sm) text-center">
+      <Hero />
+    </section>
+
+    <section class={section}>
+      <h2 class={heading}>Projects</h2>
+      <ProjectsList />
+    </section>
+
+    <section class={section}>
+      <h2 class={heading}>Latest Apps</h2>
+      <AppsList limit={3} />
+    </section>
+
+    <section class={section}>
+      <h2 class={heading}>Latest Posts</h2>
+      <PostList posts={latestPosts} />
+      <a href="/blog" class={cn(buttonVariants(), "w-fit mx-auto mt-(--fluid-sm)")}>All posts</a>
+    </section>
+  </main>
+</BaseLayout>
