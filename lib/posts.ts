@@ -1,25 +1,36 @@
 import { slug } from "github-slugger"
 import type { Post, TagCounts } from "@/lib/types"
 
+import { posts } from "#site/content"
+
+/**
+ * Posts that should exist on the site, newest first. Drafts are included in
+ * development only, so they never get a page, OG image, tag or feed entry in
+ * production.
+ */
+export function getVisiblePosts(): Post[] {
+  const isDev = process.env.NODE_ENV === "development"
+  return sortPosts(posts.filter((post) => isDev || !post.draft))
+}
+
+export function getVisiblePost(postSlug: string): Post | undefined {
+  return getVisiblePosts().find((post) => post.slug === postSlug)
+}
+
 export function sortPosts(posts: Array<Post>) {
-  return posts.sort((a, b) => {
+  return [...posts].sort((a, b) => {
     if (a.date > b.date) return -1
     if (a.date < b.date) return 1
     return 0
   })
 }
 
-export function getAllTags(
-  posts: Array<Post>,
-  includeDrafts = false
-): TagCounts {
+export function getAllTags(posts: Array<Post>): TagCounts {
   const tags: TagCounts = {}
   posts.forEach((post) => {
-    if (includeDrafts || !post.draft) {
-      post.tags?.forEach((tag) => {
-        tags[tag] = (tags[tag] ?? 0) + 1
-      })
-    }
+    post.tags?.forEach((tag) => {
+      tags[tag] = (tags[tag] ?? 0) + 1
+    })
   })
 
   return tags

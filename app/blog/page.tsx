@@ -3,9 +3,7 @@ import { PostsPagination } from "@/components/post/posts-pagination"
 import { TagSidebar } from "@/components/post/tag-sidebar"
 import { PageHeader } from "@/components/layout/page-header"
 import { POSTS_PER_PAGE, LAYOUT_CLASSES } from "@/lib/constants"
-import { getAllTags, sortPosts } from "@/lib/posts"
-
-import { posts } from "#site/content"
+import { getAllTags, getVisiblePosts } from "@/lib/posts"
 
 interface BlogPageProps {
   searchParams: Promise<{
@@ -16,11 +14,7 @@ interface BlogPageProps {
 export default async function BlogPage(props: BlogPageProps) {
   const searchParams = await props.searchParams
   const currentPage = Number(searchParams?.page) || 1
-  const sortedPosts = sortPosts(
-    posts.filter((post) =>
-      process.env.NODE_ENV === "development" || !post.draft
-    )
-  )
+  const sortedPosts = getVisiblePosts()
   const totalPages = Math.ceil(sortedPosts.length / POSTS_PER_PAGE)
 
   const displayPosts = sortedPosts.slice(
@@ -28,8 +22,7 @@ export default async function BlogPage(props: BlogPageProps) {
     POSTS_PER_PAGE * currentPage
   )
 
-  const isDev = process.env.NODE_ENV === "development"
-  const tags = getAllTags(posts, isDev)
+  const tags = getAllTags(sortedPosts)
 
   return (
     <div className={LAYOUT_CLASSES.CONTAINER}>

@@ -4,8 +4,7 @@ import { PostItem } from "@/components/post/post-item"
 import { TagSidebar } from "@/components/post/tag-sidebar"
 import { PageHeader } from "@/components/layout/page-header"
 import { LAYOUT_CLASSES } from "@/lib/constants"
-import { getAllTags, getPostsByTagSlug } from "@/lib/posts"
-import { posts } from "#site/content"
+import { getAllTags, getPostsByTagSlug, getVisiblePosts } from "@/lib/posts"
 
 interface TagPageProps {
   params: Promise<{
@@ -13,8 +12,11 @@ interface TagPageProps {
   }>
 }
 
+// Unknown tags 404 instead of rendering an empty page
+export const dynamicParams = false
+
 export const generateStaticParams = () => {
-  const tags = getAllTags(posts, process.env.NODE_ENV === "development")
+  const tags = getAllTags(getVisiblePosts())
   const paths = Object.keys(tags).map((tag) => ({ tag: slug(tag) }))
   return paths
 }
@@ -23,11 +25,9 @@ export default async function TagPage(props: TagPageProps) {
   const params = await props.params;
   const { tag } = params
 
-  const allPosts = getPostsByTagSlug(posts, tag)
-  const displayPosts = allPosts.filter((post) =>
-    process.env.NODE_ENV === "development" || !post.draft
-  )
-  const tags = getAllTags(posts, process.env.NODE_ENV === "development")
+  const posts = getVisiblePosts()
+  const displayPosts = getPostsByTagSlug(posts, tag)
+  const tags = getAllTags(posts)
 
   return (
     <div className={LAYOUT_CLASSES.CONTAINER}>

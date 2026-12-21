@@ -3,27 +3,14 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PostItem } from "@/components/post/post-item"
 
-import { posts } from "#site/content"
+import { getVisiblePosts } from "@/lib/posts"
 
 export const LatestPosts = () => {
   return (
     <>
       <ul className="flex flex-col space-y-(--fluid-ml)">
-        {posts
-          .filter((post) => {
-            if (
-              !process.env.NODE_ENV ||
-              process.env.NODE_ENV === "development"
-            ) {
-              return post
-            } else {
-              return !post.draft
-            }
-          })
-          .sort(function (a, b) {
-            return new Date(b.date).valueOf() - new Date(a.date).valueOf()
-          })
-          .filter((post, i) => i < 3)
+        {getVisiblePosts()
+          .slice(0, 3)
           .map((post) => {
             const { slug, date, title, description, tags } = post
             return (

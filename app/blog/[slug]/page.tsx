@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { notFound } from "next/navigation"
 import { MarkdownAsync } from "react-markdown"
 import rehypeRaw from "rehype-raw"
 import rehypeKatex from "rehype-katex"
@@ -18,23 +19,25 @@ import { renderInteractiveComponent } from "@/components/interactive/registry"
 
 import { SHIKI_CONFIG, IMAGE_DEFAULTS } from "@/lib/constants"
 import { formatDate } from "@/lib/utils"
-import { extractQuartoToc } from "@/lib/markdown/transforms"
+import { getVisiblePost, getVisiblePosts } from "@/lib/posts"
 import { rehypeHeadingIds } from "@/lib/markdown/heading-ids"
 import { loadInlineSvg } from "@/lib/markdown/inline-svg"
 
-import { posts } from "#site/content"
 import { siteConfig } from "@/config/site"
 import type { Metadata } from "next"
 
+// Unknown slugs (and drafts, in production) 404 instead of crashing
+export const dynamicParams = false
+
 export const generateStaticParams = async () => {
-  return posts.map((post) => ({ slug: post.slug, title: post.title }))
+  return getVisiblePosts().map((post) => ({ slug: post.slug }))
 }
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await props.params
-  const post = posts.find((post) => post.slug == slug)
+  const post = getVisiblePost(slug)
   if (!post) return {}
 
   return {
@@ -65,46 +68,11 @@ export default async function Page(props0: {
 }) {
   const params = await props0.params
   const slug = params.slug
-  const post = posts.find((post) => post.slug == slug)!
+  const post = getVisiblePost(slug)
+  if (!post) notFound()
 
-  // Extract Quarto's TOC and remove it from content
-  const { toc, content: contentWithoutToc } = extractQuartoToc(post.content)
-
-  // Strip Quarto's <math> wrapper tags — remark-math handles $...$ and $$...$$ natively
-  const content = contentWithoutToc
-    .replaceAll("/<math>", "</math>") // fix typo in source first
-    .replace(/<math>\s*/g, "")
-    .replace(/\s*<\/math>/g, "")
-    // Ensure $$ display math starts on its own line (Quarto's text wrapping can merge it with text)
-    .replace(/^(.+?)\s*(\$\$)\s*$/gm, (match, prefix, dollars) => {
-      if (prefix.trim().startsWith("$$")) return match
-      return prefix + "\n" + dollars
-    })
-    // Convert Quarto figure divs to semantic <figure>/<figcaption> HTML.
-    // Blank lines inside the div cause CommonMark to split it into multiple
-    // HTML blocks, which makes rehype-raw produce duplicate elements.
-    .replace(
-      /<div id="(fig-[^"]+)">([\s\S]*?)<\/div>/g,
-      (_, id, inner) => {
-        // Convert markdown images to HTML
-        let processed = inner.replace(
-          /!\[([^\]]*)\]\(([^)]+)\)/g,
-          '<img src="$2" alt="$1" />'
-        )
-        // Extract img tag (handles multi-line <img\nsrc="..."\n/>)
-        const imgMatch = processed.match(/<img[\s\S]*?\/>/)
-        const imgTag = imgMatch ? imgMatch[0].replace(/\s+/g, " ") : ""
-        // Caption is the remaining non-HTML text
-        const afterImg = processed.slice(
-          (imgMatch?.index ?? 0) + (imgMatch?.[0].length ?? 0)
-        )
-        const caption = afterImg.replace(/<[^>]*>/g, "").trim()
-
-        return caption
-          ? `<figure id="${id}">${imgTag}<figcaption>${caption}</figcaption></figure>`
-          : `<figure id="${id}">${imgTag}</figure>`
-      }
-    )
+  // TOC extraction and Quarto clean-up happen in the Velite loader
+  const toc = post.tocItems
 
   return (
     <main className="px-6 pt-6 pb-[20vh] lg:pt-10">
@@ -168,7 +136,7 @@ export default async function Page(props0: {
             table: Table,
           }}
         >
-          {content}
+          {post.content}
         </MarkdownAsync>
           </article>
         </div>

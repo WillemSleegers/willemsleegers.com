@@ -4,18 +4,6 @@
 export const POSTS_PER_PAGE = 5
 
 /**
- * Route paths
- */
-export const ROUTES = {
-  HOME: "/",
-  BLOG: "/blog",
-  TAGS: "/tags",
-  PROJECTS: "/projects",
-  ABOUT: "/about",
-  CV: "/cv",
-} as const
-
-/**
  * Syntax highlighting configuration (Shiki)
  */
 export const SHIKI_CONFIG = {

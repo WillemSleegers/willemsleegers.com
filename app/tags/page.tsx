@@ -1,11 +1,9 @@
 import { Tag } from "@/components/post/tag"
 import { LAYOUT_CLASSES } from "@/lib/constants"
-import { getAllTags, sortTagsByCount } from "@/lib/posts"
-
-import { posts } from "#site/content"
+import { getAllTags, getVisiblePosts, sortTagsByCount } from "@/lib/posts"
 
 export default async function TagsPage() {
-  const tags = getAllTags(posts, process.env.NODE_ENV === "development")
+  const tags = getAllTags(getVisiblePosts())
   const sortedTags = sortTagsByCount(tags)
 
   return (
