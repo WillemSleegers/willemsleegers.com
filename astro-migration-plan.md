@@ -55,7 +55,7 @@ Not a reason: build speed. A cold Next build takes 9.5 s.
 - [x] `/blog` + `/blog/page/N`; `/tags`, `/tags/[tag]`
 - [x] Images via `astro:assets` (hero, about)
 - [x] `scripts/compare-pages.py`: routes, page text, blog index order, internal links
-- [ ] Visual check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists, Next has no such page)
+- [x] Visual check (Willem, http://localhost:4321; tell: http://localhost:4321/blog/page/2 exists, Next has no such page)
 
 ### 3. Endpoints
 
