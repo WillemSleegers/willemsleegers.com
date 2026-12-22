@@ -2,17 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Hero from "../components/layout/Hero.astro"
 import SectionHeader from "../components/home/SectionHeader.astro"
-import CardGrid from "../components/home/CardGrid.astro"
-import LatestPosts from "../components/home/LatestPosts.astro"
+import CardGrid from "../components/CardGrid.astro"
+import PostRows from "../components/post/PostRows.astro"
 import { getVisiblePosts } from "../lib/posts"
-import { apps, projects } from "../../config/site"
+import { appCards, projectCards } from "../lib/cards"
 
 const latestPosts = (await getVisiblePosts()).slice(0, 3)
-const projectCards = projects.map(({ title, description, url }) => ({ title, description, href: `/${url}` }))
-// The app's source code is linked from the apps page
-const appCards = apps
-  .slice(0, 3)
-  .map(({ title, description, url }) => ({ title, description, href: url, external: true }))
 ---
 
 <BaseLayout>
@@ -21,17 +16,17 @@ const appCards = apps
 
     <section class="flex flex-col gap-5">
       <SectionHeader title="Selected projects" href="/projects" linkText="All projects" />
-      <CardGrid items={projectCards} />
+      <CardGrid items={projectCards} heading="h3" />
     </section>
 
     <section class="flex flex-col gap-5">
       <SectionHeader title="Latest writing" href="/blog" linkText="All posts" />
-      <LatestPosts posts={latestPosts} />
+      <PostRows posts={latestPosts} heading="h3" />
     </section>
 
     <section class="flex flex-col gap-5">
       <SectionHeader title="Selected apps" href="/apps" linkText="All apps" />
-      <CardGrid items={appCards} />
+      <CardGrid items={appCards.slice(0, 3)} heading="h3" />
     </section>
   </main>
 </BaseLayout>

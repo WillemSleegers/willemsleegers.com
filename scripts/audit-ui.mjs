@@ -1,10 +1,11 @@
-// Checks that every keyboard focus outline on the built site looks the same.
+// Checks that the built site's focus outlines and panels look the same
+// everywhere.
 //
 // Renders each page in dist/ in headless Chrome, focuses every visible link,
-// button, input and summary, and fails when an element's outline breaks the
-// rules below. Run `pnpm build` first, then `pnpm audit:focus`.
+// button, input and summary, measures every panel, and fails when something
+// breaks the rules below. Run `pnpm build` first, then `pnpm audit:ui`.
 //
-// The rules (see the focus styles in src/styles/globals.css):
+// The focus rules (see the focus styles in src/styles/globals.css):
 // - the outline is solid, 2px wide, 2px from the element, in the ring colour
 // - corners are 8px (rounded-md) or 16px (rounded-2xl, the cards); text links
 //   (focus-pad, and links in post text) have 4px, because their outlines are
@@ -20,7 +21,14 @@
 // - a link that wraps a heading (a project card, a post row) has the same
 //   padding on all four sides, so its outline is as far from the content at
 //   the sides as above and below
-// Pages are checked at a 1280px-wide window, so rules that only hold on wider
+// The panel rule: every panel (a box with rounded corners of 10px or more
+// and a border, a background or a shadow, such as the landing page's cards,
+// the blog's tag box and a post's table of contents) has the same background,
+// border, corners, shadow and padding on every page (use panelClass from
+// src/lib/variants.ts). Rounded images and pills are not panels.
+// The overflow rule: at a phone's width no page is wider than the screen, so nothing is cut off or scrolls sideways (code blocks and tables
+// that scroll inside their own box are fine).
+// Other pages are checked at a 1280px-wide window, so rules that only hold on wider
 // screens (the post rows have less padding on phones) are checked there.
 // Elements that opt out with outline-none / outline-hidden (menu items,
 // search results, the search input) are skipped: they show a background
@@ -38,6 +46,8 @@ const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 const CONTROL_RADII = new Set(["8px", "16px"])
 const TEXT_LINK_RADIUS = "4px"
 const CONCURRENCY = 6
+// Headless Chrome's narrowest window; phones are 360-430px wide
+const PHONE_WIDTH = 500
 // Outline heights and paddings may differ by this much (sub-pixel rounding)
 const TOLERANCE = 1
 
@@ -51,7 +61,7 @@ const probe = () => {
     el.remove()
     return color
   })()
-  // Baseline of an element's first visible text. The text's box is measured,
+  // Baseline of an element's first visible line of text. The line's box is measured,
   // and the baseline found from where the font puts it within that box, which
   // a zero-size inline-block (it sits on the baseline) shows.
   const ratios = new Map()
@@ -75,8 +85,9 @@ const probe = () => {
       if (node.parentElement.closest(".sr-only")) continue // read out, not shown
       const range = document.createRange()
       range.selectNodeContents(node)
-      const rect = range.getBoundingClientRect()
-      if (rect.width < 2) continue
+      // The first line only: a wrapped title's box covers all its lines
+      const rect = [...range.getClientRects()].find((r) => r.width >= 2)
+      if (!rect) continue
       return rect.bottom - baselineRatio(getComputedStyle(node.parentElement).fontFamily) * rect.height
     }
     return null
@@ -126,9 +137,34 @@ const probe = () => {
     })
     el.blur()
   }
+  const panels = []
+  for (const el of document.body.querySelectorAll("*")) {
+    if (el.closest("[inert],[hidden],dialog:not([open])") || el.tagName === "IMG") continue
+    const box = el.getBoundingClientRect()
+    if (box.width < 120 || box.height < 48) continue
+    const style = getComputedStyle(el)
+    const radius = parseFloat(style.borderTopLeftRadius)
+    if (radius < 10 || radius >= box.height / 2) continue // square, or a pill or circle
+    const bordered = ["Top", "Right", "Bottom", "Left"].every((side) => parseFloat(style[`border${side}Width`]) > 0)
+    const filled = style.backgroundColor !== "rgba(0, 0, 0, 0)"
+    const shadowed = style.boxShadow !== "none"
+    if (!bordered && !filled && !shadowed) continue
+    panels.push({
+      text: (el.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40),
+      tag: el.tagName.toLowerCase(),
+      cls: typeof el.className === "string" ? el.className : "",
+      signature: [
+        `background ${style.backgroundColor}`,
+        `border ${bordered ? `${style.borderTopWidth} ${style.borderTopColor}` : "none"}`,
+        `corners ${style.borderRadius}`,
+        `shadow ${style.boxShadow}`,
+        `padding ${style.padding}`,
+      ].join(", "),
+    })
+  }
   const out = document.createElement("pre")
   out.id = "focus-audit"
-  out.textContent = JSON.stringify(results)
+  out.textContent = JSON.stringify({ results, panels })
   document.body.append(out)
 }
 
@@ -184,6 +220,39 @@ function lineProblems(results) {
   return found
 }
 
+// Runs in the page at phone width: lists elements that stick out past the
+// right edge of the screen (the outermost ones; their children stick out too)
+const overflowProbe = () => {
+  const width = document.documentElement.clientWidth
+  // Clipped by an ancestor that scrolls or hides its overflow (a code block)
+  const clipped = (el) => {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflowX !== "visible") return a.getBoundingClientRect().right <= width + 1
+    }
+    return false
+  }
+  const out = document.createElement("pre")
+  out.id = "focus-audit"
+  const wide = []
+  if (document.documentElement.scrollWidth > width) {
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.getBoundingClientRect().right <= width + 1) continue
+      if (wide.some((w) => w.contains(el)) || clipped(el)) continue
+      wide.push(el)
+    }
+  }
+  out.textContent = JSON.stringify(
+    wide.map((el) => ({
+      tag: el.tagName.toLowerCase(),
+      cls: typeof el.className === "string" ? el.className : "",
+      text: (el.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40),
+      right: Math.round(el.getBoundingClientRect().right),
+      width,
+    })),
+  )
+  document.body.append(out)
+}
+
 function pages(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
@@ -192,12 +261,13 @@ function pages(dir) {
   })
 }
 
-function render(file) {
+function render(file, size = "1280,900") {
   return new Promise((resolve) => {
     const chrome = spawn(CHROME, [
       "--headless=new",
       "--disable-gpu",
-      "--window-size=1280,900",
+      "--hide-scrollbars",
+      `--window-size=${size}`,
       "--virtual-time-budget=3000",
       "--dump-dom",
       `file://${file}`,
@@ -221,6 +291,7 @@ try {
 
   const files = pages(DIST)
   const failures = []
+  const allPanels = []
   let checked = 0
   const queue = [...files]
   const worker = async () => {
@@ -239,19 +310,35 @@ try {
         failures.push({ page, text: "", tag: "page", cls: "", found: ["could not be audited"] })
         continue
       }
-      const results = JSON.parse(unescape(match[1]))
+      const { results, panels } = JSON.parse(unescape(match[1]))
+      for (const p of panels) allPanels.push({ page, ...p })
       for (const r of results) {
         checked++
         const found = problems(r)
         if (found.length) failures.push({ page, ...r, found })
       }
       for (const f of lineProblems(results)) failures.push({ page, ...f })
+
+      writeFileSync(copy, html.replace(probe.toString(), overflowProbe.toString()))
+      const phone = (await render(copy, `${PHONE_WIDTH},900`))?.match(/<pre id="focus-audit">([\s\S]*?)<\/pre>/)
+      if (!phone) failures.push({ page, text: "", tag: "page", cls: "", found: ["could not be audited at phone width"] })
+      else
+        for (const o of JSON.parse(unescape(phone[1])))
+          failures.push({ page, ...o, found: [`wider than a ${o.width}px phone screen (right edge at ${o.right}px)`] })
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker))
 
+  // Panels: every look other than the most common one is a problem
+  const looks = Map.groupBy(allPanels, (p) => p.signature)
+  const common = [...looks.keys()].sort((a, b) => looks.get(b).length - looks.get(a).length)[0]
+  for (const [signature, panels] of looks) {
+    if (signature === common) continue
+    for (const p of panels) failures.push({ ...p, found: [`panel differs from the others (${common}): ${signature}`] })
+  }
+
   if (failures.length === 0) {
-    console.log(`Focus outlines consistent: ${checked} elements on ${files.length} pages.`)
+    console.log(`Focus outlines and panels consistent: ${checked} focusable elements and ${allPanels.length} panels on ${files.length} pages.`)
   } else {
     // Group identical problems on the same kind of element across pages
     const groups = new Map()
@@ -261,7 +348,7 @@ try {
       groups.get(key).count++
       groups.get(key).pages.add(f.page)
     }
-    console.log(`${failures.length} focus-outline problems (${groups.size} kinds) among ${checked} elements:\n`)
+    console.log(`${failures.length} problems (${groups.size} kinds) among ${checked} focusable elements and ${allPanels.length} panels:\n`)
     for (const g of groups.values()) {
       const pages = [...g.pages]
       console.log(`- ${g.found.join("; ")}`)

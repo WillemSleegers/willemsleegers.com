@@ -24,8 +24,9 @@ export function getAllTags(posts: Post[]): TagCounts {
   return tags
 }
 
+// Most used first; tags used equally often in alphabetical order
 export function sortTagsByCount(tags: TagCounts): string[] {
-  return Object.keys(tags).sort((a, b) => tags[b] - tags[a])
+  return Object.keys(tags).sort((a, b) => tags[b] - tags[a] || a.localeCompare(b, "en", { sensitivity: "base" }))
 }
 
 export function getPostsByTagSlug(posts: Post[], tag: string) {

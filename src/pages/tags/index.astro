@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Tag from "../../components/post/Tag.astro"
+import TagList from "../../components/post/TagList.astro"
 import { LAYOUT_CLASSES } from "../../../lib/constants"
-import { getAllTags, getVisiblePosts, sortTagsByCount } from "../../lib/posts"
+import { getAllTags, getVisiblePosts } from "../../lib/posts"
 
 const tags = getAllTags(await getVisiblePosts())
 ---
@@ -15,8 +15,6 @@ const tags = getAllTags(await getVisiblePosts())
       </div>
     </div>
     <hr class="my-4" />
-    <div class="flex flex-wrap gap-2">
-      {sortTagsByCount(tags).map((tag) => <Tag tag={tag} count={tags[tag]} />)}
-    </div>
+    <TagList tags={tags} class="block columns-2 gap-x-12 sm:columns-3" />
   </div>
 </BaseLayout>

@@ -1,5 +1,5 @@
 ---
-import PostItem from "./PostItem.astro"
+import PostRows from "./PostRows.astro"
 import type { Post } from "../../lib/posts"
 
 interface Props {
@@ -9,14 +9,4 @@ interface Props {
 const { posts } = Astro.props
 ---
 
-{
-  posts.length > 0 ? (
-    <ul class="flex flex-col space-y-(--fluid-ml)">
-      {posts.map((post) => (
-        <PostItem post={post} />
-      ))}
-    </ul>
-  ) : (
-    <p>Nothing to see here yet</p>
-  )
-}
+{posts.length > 0 ? <PostRows posts={posts} /> : <p>Nothing to see here yet</p>}

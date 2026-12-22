@@ -25,7 +25,7 @@ const posts = await getVisiblePosts()
         <PostList posts={getPostsByTagSlug(posts, tag)} />
       </div>
       <aside class={LAYOUT_CLASSES.GRID_SIDEBAR}>
-        <TagSidebar tags={getAllTags(posts)} currentTag={tag} variant="plain" />
+        <TagSidebar tags={getAllTags(posts)} currentTag={tag} />
       </aside>
     </div>
   </div>

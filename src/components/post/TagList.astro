@@ -1,0 +1,40 @@
+---
+// Tags as plain text links with their post counts, most used first
+import { slug } from "github-slugger"
+import { sortTagsByCount, type TagCounts } from "../../lib/posts"
+import { linkVariants } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+interface Props {
+  tags: TagCounts
+  /** Slug of the tag whose page this is */
+  currentTag?: string
+  class?: string
+}
+
+const { tags, currentTag, class: className } = Astro.props
+---
+
+<ul class={cn("flex flex-col text-sm", className)}>
+  {
+    sortTagsByCount(tags).map((tag) => {
+      const current = currentTag === slug(tag)
+      return (
+        <li class="break-inside-avoid">
+          <a
+            href={`/tags/${slug(tag)}`}
+            aria-current={current ? "page" : undefined}
+            class={cn(
+              linkVariants({ tone: current ? "primary" : "muted" }),
+              "flex justify-between gap-4 py-1",
+              current && "font-medium",
+            )}
+          >
+            <span>{tag}</span>
+            <span class="tabular-nums">{tags[tag]}</span>
+          </a>
+        </li>
+      )
+    })
+  }
+</ul>

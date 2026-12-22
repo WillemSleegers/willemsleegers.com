@@ -56,6 +56,11 @@ export const linkVariants = cva("focus-pad inline-block underline-offset-4 hover
   defaultVariants: { tone: "primary" },
 })
 
+// A bordered panel: the landing page's cards, the blog's tag box, a post's
+// table of contents. No background or shadow, so in light and dark mode it
+// has the page's own background, like every other panel.
+export const panelClass = "rounded-2xl border p-6"
+
 // A dropdown menu item (theme toggle)
 export const menuItemClass =
   "focus:bg-accent focus:text-accent-foreground hover:bg-accent hover:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none"

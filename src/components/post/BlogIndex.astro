@@ -22,7 +22,7 @@ const displayPosts = posts.slice(POSTS_PER_PAGE * (page - 1), POSTS_PER_PAGE * p
   <div class="grid grid-cols-12 gap-6 mt-8">
     <div class={LAYOUT_CLASSES.GRID_MAIN}>
       <PostList posts={displayPosts} />
-      <PostsPagination currentPage={page} totalPages={totalPages} class="justify-end mt-4" />
+      <PostsPagination currentPage={page} totalPages={totalPages} class="justify-end mt-8" />
     </div>
     <aside class={LAYOUT_CLASSES.GRID_SIDEBAR}>
       <TagSidebar tags={getAllTags(posts)} />

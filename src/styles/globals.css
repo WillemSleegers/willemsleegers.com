@@ -149,6 +149,9 @@
 
   body {
     @apply bg-background text-foreground;
+    /* A word longer than the line (a URL in a post) breaks instead of making
+       the page wider than a phone's screen */
+    overflow-wrap: break-word;
   }
 
   /* Keyboard focus, in the theme's green instead of the browser's blue.
@@ -194,4 +197,12 @@ html.dark .shiki span {
 
 #refs>div {
   display: list-item
+}
+/* Headings in post text sit closer to the text below them than paragraphs sit
+   to each other (the typography plugin puts about as much space under an h2
+   as between paragraphs, so the heading seems to float between sections).
+   Both levels end up about 18px from their text, against 28px between
+   paragraphs. Outside a layer, so it wins over the plugin's styles. */
+.prose :where(h2, h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  margin-bottom: 0.5em;
 }

@@ -1,0 +1,51 @@
+---
+// Projects and apps as cards, on the landing page and the projects and apps
+// pages. Each card is one link with a title and a description.
+import { cn } from "../../lib/utils"
+import { panelClass } from "../lib/variants"
+
+interface Props {
+  items: {
+    title: string
+    description: string
+    href: string
+    /** Opens in a new tab (the apps) */
+    external?: boolean
+  }[]
+  /** h3 under a section heading (landing page), h2 under the page title */
+  heading?: "h2" | "h3"
+  /** Wider cards, for longer descriptions (the apps page: two per row) */
+  wide?: boolean
+}
+
+const { items, heading: Heading = "h2", wide = false } = Astro.props
+---
+
+<!-- min(…, 100%) lets a card shrink below its minimum on a narrow phone -->
+<ul
+  class:list={[
+    "grid gap-4",
+    wide
+      ? "grid-cols-[repeat(auto-fit,minmax(min(22rem,100%),1fr))]"
+      : "grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))]",
+  ]}
+>
+  {
+    items.map((item) => (
+      <li class="flex">
+        <a
+          href={item.href}
+          class={cn(
+            panelClass,
+            "flex w-full flex-col gap-2 transition-colors hover:border-foreground/30 hover:bg-accent/50",
+          )}
+          {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
+        >
+          <Heading class="text-lg font-semibold">{item.title}</Heading>
+          <p class="text-[0.9375rem] leading-relaxed text-muted-foreground">{item.description}</p>
+          {item.external && <span class="sr-only">(opens in a new tab)</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
