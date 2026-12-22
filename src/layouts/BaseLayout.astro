@@ -3,6 +3,7 @@ import "@fontsource-variable/inter"
 import "../styles/globals.css"
 
 import Navbar from "../components/navigation/Navbar.astro"
+import Footer from "../components/layout/Footer.astro"
 import { siteConfig } from "../../config/site"
 
 const SITE_NAME = "WillemSleegers.com"
@@ -98,5 +99,6 @@ const imageUrl = new URL(image, siteConfig.url).href
   <body class="font-['Inter_Variable',sans-serif] antialiased flex flex-col min-h-dvh">
     <Navbar />
     <div class="grow"><slot /></div>
+    <Footer />
   </body>
 </html>

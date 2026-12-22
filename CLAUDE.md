@@ -16,4 +16,6 @@ Quarto runs locally only — Vercel can't render `.qmd` files. Always commit the
 
 **Debugging**: Ask clarifying questions before diving into code inspection. A quick "what exactly do you see?" saves time.
 
+**Focus outlines**: Focus styles live only in `src/styles/globals.css`; components never set their own outline or focus classes. Standalone text links use `linkVariants`, buttons and links in a row of buttons use `buttonVariants` (both in `src/lib/variants.ts`). After UI changes, run `pnpm build` and then `pnpm audit:focus`; it fails on any outline that breaks the rules listed at the top of `scripts/audit-focus.mjs`.
+
 **Writing style**: Follow `/Users/willem/Documents/Vault/10 - Personal/Preferences/Writing Style.md`. It is the single source of truth for writing rules; read it before drafting or reviewing a post.

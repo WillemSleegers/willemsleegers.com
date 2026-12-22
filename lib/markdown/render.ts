@@ -164,7 +164,7 @@ async function transformPre(node: Element) {
   if (!language) {
     return el(
       "pre",
-      { className: ["not-prose", "bg-muted", "rounded", "p-4", "overflow-x-auto", "my-4", "text-sm"] },
+      { className: ["not-prose", "bg-muted", "rounded-md", "p-4", "overflow-x-auto", "my-4", "text-sm"] },
       [el("code", {}, [{ type: "text", value: text }])]
     )
   }

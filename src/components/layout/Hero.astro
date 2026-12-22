@@ -1,13 +1,48 @@
 ---
 import { Image } from "astro:assets"
 import avatar from "../../../assets/images/avatar.png"
+import { buttonVariants } from "../../lib/variants"
+import { siteConfig } from "../../../config/site"
+
+const external = { target: "_blank", rel: "noopener noreferrer" }
+const profiles = [
+  { title: "LinkedIn", href: "https://www.linkedin.com/in/willem-sleegers-262a0350/" },
+  { title: "Bluesky", href: "https://bsky.app/profile/willemsleegers.bsky.social" },
+  { title: "GitHub", href: siteConfig.links.github },
+]
 ---
 
-<Image class="rounded-full m-auto mb-(--fluid-sm)" src={avatar} alt="Avatar" width={150} densities={[1, 2]} />
-<h1 class="text-[length:var(--fluid-title)] font-black text-balance">
-  <span class="text-primary">dr.</span> Willem Sleegers
-</h1>
-<div class="mx-auto text-muted-foreground text-base sm:text-lg text-balance">
-  <div>Methodologist at Statistics Netherlands</div>
-  <div>Affiliated Researcher at Tilburg University</div>
-</div>
+<!-- Text and portrait side by side; wrap-reverse puts the portrait above the
+     text once they no longer fit next to each other. -->
+<section class="flex flex-wrap-reverse items-center gap-x-16 gap-y-10">
+  <div class="flex flex-[999_1_30rem] flex-col gap-5">
+    <h1 class="text-5xl font-extrabold leading-[1.05] tracking-[-0.03em] md:text-[3.5rem]">Willem Sleegers</h1>
+    <p class="max-w-xl text-lg leading-relaxed text-foreground/80 md:text-xl">
+      I'm a methodologist at Statistics Netherlands, where I design and evaluate surveys, and an affiliated
+      researcher at Tilburg University. I write about statistics, research methods and AI.
+    </p>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <a href="/cv" class={buttonVariants({ size: "lg" })}>View CV</a>
+      <a href="mailto:w.sleegers@me.com" class={buttonVariants({ variant: "outline", size: "lg" })}>Email</a>
+      <ul class="flex flex-wrap">
+        {
+          profiles.map((profile) => (
+            <li>
+              <a href={profile.href} class={buttonVariants({ variant: "plain", size: "lg" })} {...external}>
+                {profile.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <Image
+    src={avatar}
+    alt="Portrait of Willem Sleegers"
+    class="size-40 shrink-0 rounded-full md:size-56"
+    widths={[160, 224, 320, 448]}
+    sizes="(min-width: 768px) 224px, 160px"
+    loading="eager"
+  />
+</section>

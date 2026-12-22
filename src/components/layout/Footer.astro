@@ -1,0 +1,35 @@
+---
+import { siteConfig } from "../../../config/site"
+import { linkVariants } from "../../lib/variants"
+
+const external = { target: "_blank", rel: "noopener noreferrer" }
+const links = [
+  { title: "Email", href: "mailto:w.sleegers@me.com" },
+  { title: "LinkedIn", href: "https://www.linkedin.com/in/willem-sleegers-262a0350/", ...external },
+  { title: "Bluesky", href: "https://bsky.app/profile/willemsleegers.bsky.social", ...external },
+  { title: "GitHub", href: siteConfig.links.github, ...external },
+  { title: "RSS", href: "/feed.xml" },
+]
+---
+
+<!-- Same width and padding as the navbar -->
+<footer>
+  <div
+    class="container flex max-w-6xl flex-wrap justify-between gap-4 px-8 pt-8 pb-12 text-sm text-muted-foreground"
+  >
+    <p>© {new Date().getFullYear()} {siteConfig.author}</p>
+    <nav aria-label="Elsewhere">
+      <ul class="flex flex-wrap gap-5">
+        {
+          links.map(({ title, ...attributes }) => (
+            <li>
+              <a class={linkVariants({ tone: "muted" })} {...attributes}>
+                {title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

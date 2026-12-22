@@ -1,6 +1,7 @@
 ---
 import Tag from "./Tag.astro"
-import { formatDate } from "../../../lib/utils"
+import { cn, formatDate } from "../../../lib/utils"
+import { linkVariants } from "../../lib/variants"
 import type { Post } from "../../lib/posts"
 
 interface Props {
@@ -27,6 +28,6 @@ const href = `/blog/${post.id}`
         <time datetime={date}>{formatDate(date)}</time>
       </dd>
     </dl>
-    <a href={href} class="focus-pad text-sm text-primary hover:underline">Read more</a>
+    <a href={href} class={cn(linkVariants(), "text-sm")}>Read more</a>
   </div>
 </li>
