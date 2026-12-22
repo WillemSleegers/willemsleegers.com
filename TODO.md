@@ -20,6 +20,8 @@
 
 ## UI
 
+- [ ] **Remaining inconsistencies**: page titles in four styles; content at five different left edges (landing `max-w-5xl`, other pages `max-w-4xl`); post text in the typography plugin's grey instead of zinc; three date formats; icon-only contact links on About and CV; tag pills on post pages
+- [ ] **Rewrite the landing page bio** (currently a placeholder)
 - [ ] **Mobile navigation**: replace the custom hamburger menu with a shadcn Sheet (shadcn components need React now: a React island)
 - [ ] **Audit custom components** (hero, projects list, contact icons) for shadcn equivalents (same caveat)
 - [ ] **View transitions** between pages
