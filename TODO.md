@@ -5,9 +5,8 @@
 - [ ] **Image lightbox/zoom** for figures (native `<dialog>`, as in search)
 - [ ] **More Quarto TOC settings**: `toc-depth`, `toc-title`, `toc-location`
 
-## SEO and analytics
+## Analytics
 
-- [ ] **Structured data**: JSON-LD `BlogPosting` in `src/pages/blog/[slug].astro`
 - [ ] **Privacy-focused analytics** (Plausible or Umami) in `src/layouts/BaseLayout.astro`
 
 ## Accessibility

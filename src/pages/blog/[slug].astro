@@ -14,6 +14,7 @@ import PostComponents from "../../components/PostComponents.astro"
 import { getVisiblePosts, type Post } from "../../lib/posts"
 import { pageClass } from "../../lib/variants"
 import { cn, formatDate } from "../../../lib/utils"
+import { siteConfig } from "../../../config/site"
 
 export async function getStaticPaths() {
   const posts = await getVisiblePosts()
@@ -25,6 +26,26 @@ const { title, description, date, updated, tags, toc, tocItems } = post.data
 const { Content } = await render(post)
 const showToc = toc !== false && tocItems.length > 0
 const html = post.rendered?.html ?? ""
+
+// Tells search engines what the page is (schema.org); fields without a value
+// are left out by JSON.stringify
+const url = `${siteConfig.url}/blog/${post.id}`
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description,
+  datePublished: date,
+  dateModified: updated ?? date,
+  author: { "@type": "Person", name: siteConfig.author, url: `${siteConfig.url}/about` },
+  image: `${url}/opengraph-image.png`,
+  url,
+  mainEntityOfPage: url,
+  keywords: tags,
+  inLanguage: "en",
+}
+// A "</script>" in a title or description would end the script element
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c")
 ---
 
 <BaseLayout
@@ -34,6 +55,7 @@ const html = post.rendered?.html ?? ""
   imageAlt="Blog post by Willem Sleegers"
   article={{ publishedTime: date, modifiedTime: updated, tags }}
 >
+  <script is:inline slot="head" type="application/ld+json" set:html={structuredDataJson} />
   <main class={cn(pageClass, "pb-[20vh] lg:flex lg:pb-[20vh] lg:justify-between lg:gap-8")}>
     {
       showToc && (
