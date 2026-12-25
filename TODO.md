@@ -1,9 +1,5 @@
 # Website TODOs
 
-## Next up
-
-- [ ] **Add `src/pages/robots.txt.ts`** that points crawlers to `/sitemap.xml`
-
 ## Blog posts
 
 - [ ] **Post series navigation**
@@ -17,11 +13,6 @@
 
 - [ ] **Structured data**: JSON-LD `BlogPosting` in `src/pages/blog/[slug].astro`
 - [ ] **Privacy-focused analytics** (Plausible or Umami) in `src/layouts/BaseLayout.astro`
-
-## UI
-
-- [ ] **Audit custom components** (hero, projects list, contact icons) for shadcn equivalents (same caveat)
-- [ ] **View transitions** between pages
 
 ## Accessibility
 
