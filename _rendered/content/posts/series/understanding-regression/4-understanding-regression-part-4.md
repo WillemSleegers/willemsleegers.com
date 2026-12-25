@@ -5,7 +5,7 @@ description: >-
   much the estimate of μ would vary from sample to sample, which leads to the
   standard error.
 date: 2026-04-27T00:00:00.000Z
-updated: 2026-11-02T00:00:00.000Z
+updated: 2026-12-25T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -293,8 +293,7 @@ ggplot(se_by_n, aes(x = n)) +
   geom_line(
     aes(y = formula_se),
     linetype = "dashed",
-    linewidth = 1,
-    color = "#15803D"
+    linewidth = 1
   ) +
   geom_point(aes(y = simulated_se), size = 3, color = primary) +
   labs(
@@ -393,7 +392,8 @@ is 0.41 cm, which is what `lm()` reports in the “Std. Error” column of
 the intercept.
 
 That leaves a loose end: both the simulation and the formula used our
-estimate of σ in place of σ itself. That’s where Part 5 picks up.
+estimate of σ in place of σ itself. That’s where [Part
+5](../../../../blog/5-understanding-regression-part-5) picks up.
 
 [^1]: This also holds approximately when the data don’t come from a
     normal distribution. You may recognize the idea from Part 2, where

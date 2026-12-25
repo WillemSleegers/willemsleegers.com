@@ -32,7 +32,7 @@ into the page so they follow the site's font, size and light/dark theme.
   14 for tick labels. Wider figures scroll horizontally on narrow screens
   rather than shrinking.
 - **New colours need mapping.** Only the colours in `COLOR_MAP` adapt to dark
-  mode (white, black, grey30 `#4D4D4D`, grey92 `#EBEBEB`, primary `#16A34A`).
+  mode (white, black, grey10 `#1A1A1A`, grey30 `#4D4D4D`, grey92 `#EBEBEB`, primary `#16A34A`).
   Any other colour stays fixed: add it to the map with a suitable theme
   variable.
 - **ggplot2 4.0 theme gotcha.** Tick-label margins live on `axis.text.x.bottom`

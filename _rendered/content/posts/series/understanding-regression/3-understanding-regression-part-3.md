@@ -5,7 +5,7 @@ description: >-
   we estimate its parameters using maximum likelihood and find those estimates
   in the lm() output.
 date: 2026-04-26T00:00:00.000Z
-updated: 2026-11-02T00:00:00.000Z
+updated: 2026-12-24T00:00:00.000Z
 categories:
   - statistics
   - tutorial
@@ -259,7 +259,7 @@ Two other parts of the output follow from this. The **Residuals** block
 at the top summarizes these residuals: the smallest, the largest, and
 the quartiles in between. And the “351 degrees of freedom” next to the
 residual standard error is that n − 1: our 352 observations minus one.
-We’ll see what they’re for in Part 5.
+We’ll see what degrees of freedom are in Part 5.
 
 The remaining columns of the coefficient table (Std. Error, t value and
 Pr(\>\|t\|)) are about how much to trust the intercept. We’ll cover the

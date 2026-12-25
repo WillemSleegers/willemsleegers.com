@@ -6,6 +6,7 @@ import path from "path"
 const COLOR_MAP: Record<string, string> = {
   "#FFFFFF": "hsl(var(--background))",
   "#000000": "hsl(var(--foreground))",
+  "#1A1A1A": "hsl(var(--foreground))", // facet labels (grey10)
   "#4D4D4D": "hsl(var(--muted-foreground))", // axis text (grey30)
   "#EBEBEB": "hsl(var(--border))", // grid lines (grey92)
   "#16A34A": "hsl(var(--primary))",

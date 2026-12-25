@@ -96,24 +96,24 @@ Order of work: do the housekeeping first, then the published posts (1–4, small
   - Removed the "What about σ?" section; the summary now ends on the loose end (we used our estimate of σ) that Part 5 picks up.
   - Cross-ref: t value and Pr(>|t|) → Part 6.
   - `updated: 2026-11-02`.
-- [ ] Link Part 4's last line to Part 5 once Part 5 is published.
+- [x] Link Part 4's last line to Part 5 once Part 5 is published. (2026-12-25)
 
 ## 5. New Part 5: uncertainty in σ (rewritten 2026-11-04)
 
 Decision (2026-11-04, supersedes 2026-11-02): the t-distribution moves to Part 6. Two attempts to motivate it in Part 5 ("judge a distance", "95% of means within 2 SEs") failed for the same reason: its use (checking a proposed value of μ) only arrives with testing. Cut material is in `understanding-regression-part6-t-material.md`. See NOTES.md, "Series structure and goals".
 
-Structure: recap + Part 4's loose end → our estimate of σ varies too (n = 5 / 50 / 352, zero-floor skew) → how uncertain is our estimate of σ? (SE(σ) figure, σ/√(2(n − 1)), exact formula in footnote) → degrees of freedom (bias explanation) → what this does to the SE (uncertain by the same proportion) → back to lm() → summary.
+Structure (rewritten 2026-12-25 around the ideas instead of the formula): recap + Part 4's loose end → our estimate of σ varies too (n = 5 / 50 / 352) → a sample looks less spread out around its own mean than around μ, so we divide by n − 1; degrees of freedom get their name there (new figure `fig-two-centers`) → how uncertain is our estimate of σ (SE(σ) figure and formula, relies on normality) → what this means for the standard error of μ → back to lm() → summary.
 
 - [x] **5.1 Restored SE(σ)** (from the pre-2026-11-02 Part 5): simulated dots vs formula, 0.29 cm / 4% for our data, 35% at n = 5.
 - [x] **5.2 Skew.** Zero floor (unchanged).
 - [x] **5.3 Degrees of freedom via bias**, following the n − 1 post. "Free to vary" only in a footnote as the name's origin, flagged as not an explanation. μ's SE has n because the sample mean needs no stand-in.
 - [x] **5.4 Writing review** (2026-11-04): parameter vs estimate ("σ varies" → "our estimate of σ varies"), one name per quantity, no rhetorical setups, description in the series pattern. Checks added to the post-review checklist.
 - [x] **5.5 Stale figures.** Removed `fig-known-vs-estimated` and `fig-t-convergence` from `public/figures/`.
-- [ ] **5.6 Closing bridge.** One or two sentences at the end: we know how much the estimates vary, not yet which values of μ are plausible; Part 6 turns the question around.
-- [ ] **5.7 Part 3 cross-reference** (published): "We'll see what they're for in Part 5" about the degrees of freedom. Part 5 now explains where n − 1 comes from; their use in the t-distribution is Part 6. Decide whether to adjust.
+- [x] **5.6 Closing bridge.** (2026-12-24) One or two sentences at the end: we know how much the estimates vary, not yet which values of μ are plausible; Part 6 turns the question around.
+- [x] **5.7 Part 3 cross-reference** (2026-12-24): now reads "We'll see what degrees of freedom are in Part 5", since their use in the t-distribution is Part 6.
 - [ ] **5.8 Files.** Old Part 6's file is the base for new Part 6. Old Part 7's p-value content merges into new Part 6; the `7-…` file becomes the CI post.
-- [ ] **5.9 Set a real date on publish**, and link Part 4 → Part 5.
-- [ ] **5.10 Part 4 figure colour.** The SE figure's dashed line uses `#15803D`, which isn't in `COLOR_MAP`, so it doesn't adapt to dark mode. Part 5 uses black.
+- [x] **5.9 Set a real date on publish** (2026-12-25), and link Part 4 → Part 5.
+- [x] **5.10 Part 4 figure colour** (2026-12-24): dropped the hardcoded `#15803D`; the dashed line is now black, as in Part 5.
 
 ## 6. New Part 6: testing and the p-value
 

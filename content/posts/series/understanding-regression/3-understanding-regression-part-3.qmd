@@ -2,7 +2,7 @@
 title: "Understanding Regression (Part 3): Estimating Parameters"
 description: "In Part 2, we chose the normal distribution to describe heights. In this post, we estimate its parameters using maximum likelihood and find those estimates in the lm() output."
 date: 2026-04-26
-updated: 2026-11-02
+updated: 2026-12-24
 categories:
   - statistics
   - tutorial
@@ -171,7 +171,7 @@ They're identical. When there are no predictors, the intercept equals the sample
 
 The name *residual standard error* comes from how it's computed. A **residual** is the difference between an observed value and the model's prediction. For our intercept-only model, the model's prediction is the mean, so each residual is just a height minus the mean. The residual standard error then squares those residuals, sums them, divides by n − 1, and takes the square root. That's exactly how the sample standard deviation is calculated: take each value, subtract the mean, square the differences, sum them, divide by n − 1, and take the square root. They're the same computation.
 
-Two other parts of the output follow from this. The **Residuals** block at the top summarizes these residuals: the smallest, the largest, and the quartiles in between. And the "`r df.residual(model)` degrees of freedom" next to the residual standard error is that n − 1: our 352 observations minus one. We'll see what they're for in Part 5.
+Two other parts of the output follow from this. The **Residuals** block at the top summarizes these residuals: the smallest, the largest, and the quartiles in between. And the "`r df.residual(model)` degrees of freedom" next to the residual standard error is that n − 1: our 352 observations minus one. We'll see what degrees of freedom are in Part 5.
 
 The remaining columns of the coefficient table (Std. Error, t value and Pr(>|t|)) are about how much to trust the intercept. We'll cover the standard error in Part 4, and the t value and p-value in Part 6.
 

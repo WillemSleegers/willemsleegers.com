@@ -7,7 +7,27 @@
 
 - **No "true" values.** Avoid language like "the true mean" or "the true parameter." We are working with models and estimates, not asserting the existence of a ground truth.
 
-- **n − 1 is a bias correction, not "information".** Explain degrees of freedom as in the n − 1 post (`content/posts/individual/4-why-divide-by-n-1`): we measure spread from the sample mean as a stand-in for μ; the sample mean sits where squared differences are smallest (Part 3), so they miss its own variance around μ (σ²/n per observation) and sum, on average, to (n − 1)σ². μ's SE has n because the sample mean needs no stand-in. "Free to vary" appears only as the origin of the name, flagged as not an explanation. The bias argument covers the average; that the squared differences also *vary* like n − 1 of them (chi-squared) is stated, not derived.
+- **n − 1 is a bias correction, not "information".** Explain degrees of freedom as in the n − 1 post (`content/posts/individual/4-why-divide-by-n-1`): we measure spread from the sample mean as a stand-in for μ; the sample mean sits where squared differences are smallest (Part 3), so they miss its own variance around μ (σ²/n per observation) and sum, on average, to (n − 1)σ². μ's SE has n because the sample mean needs no stand-in. "Free to vary" appears only as the origin of the name, flagged as not an explanation. σ's SE has n − 1 because the correction scales up every estimate, and with it the spread between estimates from different samples.
+
+## Writing procedure (follow for every draft and every edit)
+
+**The goal is to explain, and to write well.** After a post, a reader who has run regressions for years should understand something they had only been taking on trust, well enough to explain it to a colleague without the formula. The writing should carry them there: each paragraph raises or answers a question they actually have, and the whole reads as one person thinking something through with them.
+
+Everything below serves that goal and can't replace it. A text can pass every check and still explain nothing.
+
+- **Before writing,** say the idea in two or three plain sentences, as if to a colleague. If that isn't possible, the problem is the understanding, not the prose. Build the post around those sentences, not around a formula or the lm() output.
+- **After writing,** read it from start to finish as that reader. Do they now understand the idea? Would they want to keep reading? If not, rewrite; don't patch.
+
+The rules are in the vault's Writing Style note. These steps apply them. Do every step before Willem sees the text.
+
+1. **Requirements.** Collect them from the Writing Style note, this file, the post's items in `understanding-regression-revisions.md`, and the previous part (how it phrased and measured the same kind of thing). Readers are behavioral scientists who run regressions: explain without math, but don't simplify or spell out arithmetic.
+2. **Paragraph plan.** One line per paragraph: what it adds that no earlier paragraph has said. Two paragraphs that add the same thing become one. For a new post or section, Willem approves this plan before any prose.
+3. **Reasoning.** Per paragraph: what we calculate, where the problem enters, in which direction it goes wrong, what the fix does, what follows. Consequences come last. Keep a calculation and the argument that relies on it in one paragraph. Simulate any causal claim that isn't certain.
+4. **Draft** the section as a whole.
+5. **Cut.** Check every paragraph against its line in the plan, every number for what the reader does with it, and every "because", "so" and "that's why" for a reason that isn't the claim in other words. Derivations go in footnotes, but the body always gives the reason in words. Never tell the reader that something "takes some math": that asks them to take it on trust. Delete what fails.
+6. **Fresh reader** on the final text, as in the Writing Style note. Repeat this if the explanation changes afterwards.
+
+When Willem flags a sentence, find out which step above failed and redo the paragraph from there. Don't add a sentence next to it, and leave passages that aren't affected alone.
 
 ## Series structure and goals (decided 2026-11-04)
 

@@ -2,7 +2,7 @@
 title: "Understanding Regression (Part 4): Uncertainty and the Standard Error"
 description: "In Part 3, we estimated μ and σ from one sample. In this post, we simulate how much the estimate of μ would vary from sample to sample, which leads to the standard error."
 date: 2026-04-27
-updated: 2026-11-02
+updated: 2026-12-25
 categories:
   - statistics
   - tutorial
@@ -223,8 +223,7 @@ ggplot(se_by_n, aes(x = n)) +
   geom_line(
     aes(y = formula_se),
     linetype = "dashed",
-    linewidth = 1,
-    color = "#15803D"
+    linewidth = 1
   ) +
   geom_point(aes(y = simulated_se), size = 3, color = primary) +
   labs(
@@ -265,4 +264,4 @@ Our estimates of μ and σ are based on one sample, and a different sample would
 
 The standard error depends on two things: how variable the data are (σ) and how many observations we have (n). It equals σ/√n, so it shrinks with more data, but with diminishing returns, because each additional person contributes less to the mean. For our heights data, the SE of μ is `r round(sample_sd / sqrt(n), 2)` cm, which is what `lm()` reports in the "Std. Error" column of the intercept.
 
-That leaves a loose end: both the simulation and the formula used our estimate of σ in place of σ itself. That's where Part 5 picks up.
+That leaves a loose end: both the simulation and the formula used our estimate of σ in place of σ itself. That's where [Part 5](/blog/5-understanding-regression-part-5) picks up.
