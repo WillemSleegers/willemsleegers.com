@@ -389,7 +389,8 @@ ggplot(data, aes(x = year_month, y = count)) +
 
 </details>
 
-![](16-animals-slaughtered-netherlands_files/figure-commonmark/plot-monthly-data-1.svg)
+<img src="16-animals-slaughtered-netherlands_files/figure-commonmark/plot-monthly-data-1.svg"
+data-fig-alt="Line graphs of the number of animals slaughtered per month in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2022. The numbers fluctuate a lot from month to month. Sheep peak every year, and so do goats from 2007 on." />
 
 The monthly numbers seem to fluctuate quite a bit, so let’s plot annual
 data instead.
@@ -405,7 +406,8 @@ ggplot(data_annual, aes(x = year, y = count)) +
 
 </details>
 
-![](16-animals-slaughtered-netherlands_files/figure-commonmark/plot-annual-data-1.svg)
+<img src="16-animals-slaughtered-netherlands_files/figure-commonmark/plot-annual-data-1.svg"
+data-fig-alt="Line graphs of the number of animals slaughtered per year in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2021. Cattle and pigs drop sharply around 2000 and then partly recover. Goats, broilers and other chickens increase after that, although broilers fall again after 2019. Turkeys drop to almost zero in 2006." />
 
 That’s clearer.
 

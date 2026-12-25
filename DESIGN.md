@@ -21,13 +21,13 @@
 
 ## Status
 
-`pnpm audit:ui` covers rules 4 and 10, and focus outlines and page width from rule 7 (not contrast). It also checks that panels, page titles, dates, tag links and running text look the same everywhere (part of rules 1 and 2), and that the phone navigation fits and is easy to tap. It opens every page at 1280, 1024, 768 and 320px.
+`pnpm audit:ui` covers rules 4 and 10, and rule 7: focus outlines, page width, and contrast and other accessibility problems (with axe, in light and dark mode). It also checks that panels, page titles, dates, tag links and running text look the same everywhere (part of rules 1 and 2), and that the phone navigation fits and is easy to tap. It opens every page at 1280, 1024, 768 and 320px.
 
 Still to implement:
 
 - **Automatic runs:** the audit doesn't run unless someone starts it (rule 8). Run it before every push with a git hook.
 - **Missing states and contexts (rule 9):**
-  - dark mode
+  - dark mode, other than contrast
   - hover states other than those of cards, navigation and the table of contents
   - the open search dialog
 - **One-off values (rule 3):** a check that flags arbitrary values such as `pt-[1.5px]` or `text-[0.9375rem]` outside the shared variants.

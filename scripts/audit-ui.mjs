@@ -55,6 +55,10 @@
 // The overflow rule: at the same narrower widths no page is wider than the screen, so
 // nothing is cut off or scrolls sideways (code blocks and tables that scroll
 // inside their own box are fine).
+// The accessibility rule: axe finds no violations on any page, in light and
+// dark mode, and on a phone, where tables and plots scroll sideways. Axe can't
+// judge everything, such as the contrast of text inside a plot; what it is
+// unsure about is not reported.
 // Focus outlines, panels and hover are checked in a 1280px-wide window.
 // Elements that opt out with outline-none / outline-hidden (menu items,
 // search results, the search input) are skipped: they show a background
@@ -65,11 +69,13 @@
 import { spawn } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs"
 import { createServer } from "node:http"
+import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { extname, join, relative } from "node:path"
 import { POSTS_PER_PAGE } from "../lib/constants.ts"
 
 const DIST = "dist"
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8")
 const LANDING = "index.html"
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 const CONTROL_RADII = new Set(["8px", "16px"])
@@ -388,6 +394,37 @@ const skipLinkShown = () => {
   return el.getBoundingClientRect().bottom > 0
 }
 
+// Runs in the page once axe is loaded. The theme is switched as theme.ts does it,
+// without colour transitions, so no colour is measured halfway. Only colours
+// depend on the theme, and highlighted code (thousands of coloured words) has
+// the same colours at every width, so neither is checked twice.
+const axeProbe = async ({ dark = false, phone = false }) => {
+  const still = document.createElement("style")
+  still.textContent = "*,*::before,*::after{transition:none!important}"
+  document.head.append(still)
+  document.documentElement.classList.toggle("dark", dark)
+  document.documentElement.style.colorScheme = dark ? "dark" : "light"
+  const { violations } = await axe.run(
+    { include: [["html"]], exclude: phone ? [[".shiki code"]] : [] },
+    { resultTypes: ["violations"], ...(dark && { runOnly: ["color-contrast"] }) }
+  )
+  document.documentElement.classList.remove("dark")
+  document.documentElement.style.colorScheme = "light"
+  getComputedStyle(document.body).getPropertyValue("color")
+  still.remove()
+  return violations.flatMap(({ id, help, nodes }) =>
+    nodes.map(({ target, any, all, none }) => {
+      const el = document.querySelector(target.at(-1))
+      return {
+        tag: el?.tagName.toLowerCase() ?? "?",
+        cls: el?.getAttribute("class") ?? "",
+        text: (el?.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40),
+        problem: `axe ${id}: ${help} (${[...any, ...all, ...none][0]?.message ?? ""})`,
+      }
+    })
+  )
+}
+
 // Presses the keys a keyboard user would, on a page nothing has focus on yet
 async function skipLinkProblems(tab) {
   const shown = await tab.run(skipLinkShown)
@@ -565,6 +602,10 @@ async function launch(profile) {
         await call("Input.dispatchKeyEvent", { type: "keyDown", ...event })
         await call("Input.dispatchKeyEvent", { type: "keyUp", ...event })
       },
+      axe: async (options) => {
+        await call("Runtime.evaluate", { expression: AXE })
+        return run(axeProbe, options)
+      },
       moveMouse: (x, y) => call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }),
       async open(url, width) {
         await call("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false })
@@ -636,6 +677,9 @@ try {
           else if (after.color === before.color) failures.push({ page, ...after, found: ["doesn't change on hover"] })
         }
 
+        for (const dark of [false, true])
+          for (const { problem, ...el } of await tab.axe({ dark })) failures.push({ page, ...el, found: [`${problem} (${dark ? "dark" : "light"})`] })
+
         for (const width of NARROWER_WIDTHS) {
           await tab.open(url, width)
           measured.push({ page, width, ...(await tab.run(pageProbe)) })
@@ -643,6 +687,7 @@ try {
             failures.push({ page, ...o, found: [`wider than a ${o.width}px screen (right edge at ${o.right}px)`] })
         }
         // The last of the widths is the phone's
+        for (const { problem, ...el } of await tab.axe({ phone: true })) failures.push({ page, ...el, found: [`${problem} (at ${PHONE_WIDTH}px)`] })
         for (const problem of await tab.run(navProbe))
           failures.push({ page, text: "", tag: "nav", cls: "", found: [`phone navigation: ${problem}`] })
         for (const problem of await skipLinkProblems(tab))

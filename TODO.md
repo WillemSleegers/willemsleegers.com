@@ -12,6 +12,5 @@
 
 ## Accessibility
 
-- [ ] **Alt text for the 30 figures without a caption**: `fig-alt` in the `.qmd`, and the same text in the rendered `.md`
-  - Understanding Regression Part 1 (1), animals slaughtered (2), Bayesian tutorials (20), metalog distribution (4), voting behavior (3)
-- [ ] **Run axe in `pnpm audit:ui`**, so contrast and ARIA are checked on every page (needs `axe-core` as a dev dependency)
+- [ ] **Alt text for the 27 figures without a caption**: `fig-alt` in the `.qmd`, and the same text in the rendered `.md`
+  - Bayesian tutorials (20), metalog distribution (4), voting behavior (3)

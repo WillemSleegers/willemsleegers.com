@@ -113,19 +113,23 @@ async function transformElement(
   return node
 }
 
+/** Quarto writes a figure's fig-alt as data-fig-alt. */
+const altText = ({ properties: { alt, dataFigAlt } }: Element) =>
+  [alt, dataFigAlt].find((text): text is string => typeof text === "string" && text !== "")
+
 /** An image without alt text of its own is named by its figure's caption. */
 function nameImageByCaption(figure: Element) {
   const child = (tagName: string) =>
     figure.children.find((node): node is Element => node.type === "element" && node.tagName === tagName)
   const image = child("img")
   const caption = child("figcaption")
-  if (image && caption && !image.properties.alt) image.properties.alt = toString(caption).replace(/\s+/g, " ").trim()
+  if (image && caption && !altText(image)) image.properties.alt = toString(caption).replace(/\s+/g, " ").trim()
 }
 
 async function transformImg(node: Element) {
   const src = node.properties?.src
   if (typeof src !== "string" || src === "") return null
-  const alt = typeof node.properties.alt === "string" ? node.properties.alt : undefined
+  const alt = altText(node)
 
   // svglite plots are inlined so their colours and font follow the site theme
   const svg = await loadInlineSvg(src, alt)

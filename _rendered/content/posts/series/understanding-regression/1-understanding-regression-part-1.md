@@ -100,7 +100,8 @@ ggplot(data, aes(x = height)) +
 
 </details>
 
-![](1-understanding-regression-part-1_files/figure-commonmark/histogram-1.svg)
+<img src="1-understanding-regression-part-1_files/figure-commonmark/histogram-1.svg"
+data-fig-alt="Histogram of adult heights. Most heights are between 140 and 170 cm, with a peak around 150 cm and only a few people shorter or taller than that." />
 
 Let’s run a regression right away. The simplest model we can run is one
 in which we regress heights onto… nothing; this is called an

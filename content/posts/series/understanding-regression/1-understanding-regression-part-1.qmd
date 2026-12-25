@@ -68,6 +68,7 @@ And here's a histogram of the heights of all `r nrow(data)` adults:
 
 ```{r}
 #| label: histogram
+#| fig-alt: "Histogram of adult heights. Most heights are between 140 and 170 cm, with a peak around 150 cm and only a few people shorter or taller than that."
 ggplot(data, aes(x = height)) +
   geom_histogram(binwidth = 5) +
   labs(x = "Height (cm)", y = "Count") +
