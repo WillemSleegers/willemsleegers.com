@@ -35,6 +35,7 @@
 //   landing page is the exception
 // - post text and other running text has one size and colour
 // - the title is also in the browser tab's title
+// - on a phone, the portrait starts at the left edge
 // - the blog and tag pages list at most POSTS_PER_PAGE posts; beside a full
 //   list, the tag box ends where the last post ends
 // - every date is written like "Jan 5, 2026" (use formatDate)
@@ -42,7 +43,8 @@
 //   (use ContactLinks), and no link is only an icon
 // The hover rule: all cards (projects, apps and posts) get the same background
 // on hover, don't stick out past the list they are in, and their titles keep
-// their colour.
+// their colour. Links in the navigation and a post's table of contents darken
+// instead of turning green, which marks the current section or tag.
 // The navigation rule: on a phone, the navigation links are on one row that
 // starts in line with the logo, and each is fully visible and at least 44px
 // high.
@@ -306,6 +308,7 @@ const pageProbe = () => {
     },
     // The right edge of the header's last button
     headerEnd: Math.round(Math.max(...[...document.querySelectorAll("body > header button")].filter(visible).map((el) => el.getBoundingClientRect().right))),
+    portrait: ((el) => el && Math.round(el.getBoundingClientRect().left))(first('main img[alt*="Willem"]')),
     title: h1 && {
       ...describe(h1),
       left: Math.round(h1.getBoundingClientRect().left),
@@ -387,6 +390,25 @@ const headingLinkProbe = async (selector) => {
   }
 }
 
+// Run in the page before and after the mouse moves over a navigation link or a
+// link in a post's table of contents
+const MENU_LINKS = ["body > header nav a", "[data-toc-link]:not([data-active])"]
+const menuLinkProbe = async (selector) => {
+  const el = [...document.querySelectorAll(selector)].find((e) => e.getClientRects().length > 0 && !e.closest("[inert]"))
+  if (!el) return null
+  scrollTo(0, 0) // the card check may have scrolled the header out of view
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  await Promise.allSettled(el.getAnimations().map((a) => a.finished))
+  const box = el.getBoundingClientRect()
+  const green = document.createElement("div")
+  green.style.color = "var(--color-primary)"
+  document.body.append(green)
+  const primary = getComputedStyle(green).color
+  green.remove()
+  const { color } = getComputedStyle(el)
+  return { tag: "a", cls: el.className, text: el.innerText.trim().slice(0, 40), x: box.left + 5, y: box.top + box.height / 2, hovered: el.matches(":hover"), color, primary }
+}
+
 // The page rules, for one page at one width
 function pageProblems(p, width, landing) {
   const found = []
@@ -399,6 +421,8 @@ function pageProblems(p, width, landing) {
   if (p.headerEnd !== landing.edges.main[1]) add({}, `the header's last button ends at ${p.headerEnd}px, not at the content's right edge (${landing.edges.main[1]}px)`)
   if (!p.title) add({}, "no page title")
   else if (p.title.left !== landing.edges.main[0]) add(p.title, `page title starts at ${p.title.left}px, not at the content's left edge (${landing.edges.main[0]}px)`)
+  if (width === PHONE_WIDTH && p.portrait !== null && p.portrait !== landing.edges.main[0])
+    add({ tag: "img" }, `portrait starts at ${p.portrait}px, not at the content's left edge (${landing.edges.main[0]}px)`)
   for (const el of p.paragraphs) {
     if (el.colour !== p.textColour) add(el, `text colour ${el.colour}, not ${p.textColour}`)
     if (el.size !== "16px") add(el, `text size ${el.size}, not 16px`)
@@ -555,6 +579,17 @@ try {
           if (!after.hovered) failures.push({ page, ...after, found: ["could not be hovered"] })
           if (after.sticksOut) failures.push({ page, ...after, found: ["sticks out past the list it is in"] })
           if (after.title !== before.title) failures.push({ page, ...after, found: [`title changes colour on hover, from ${before.title} to ${after.title}`] })
+        }
+
+        for (const selector of MENU_LINKS) {
+          const before = await tab.run(menuLinkProbe, selector)
+          if (!before) continue
+          await tab.moveMouse(before.x, before.y)
+          const after = await tab.run(menuLinkProbe, selector)
+          await tab.moveMouse(0, 0)
+          if (!after.hovered) failures.push({ page, ...after, found: ["could not be hovered"] })
+          if (after.color === after.primary) failures.push({ page, ...after, found: ["turns green on hover"] })
+          else if (after.color === before.color) failures.push({ page, ...after, found: ["doesn't change on hover"] })
         }
 
         for (const width of NARROWER_WIDTHS) {

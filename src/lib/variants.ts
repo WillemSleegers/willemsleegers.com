@@ -66,5 +66,5 @@ export const menuItemClass =
 export const navLinkClass = cn(
   "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground flex flex-col gap-1 rounded-sm p-2 text-sm transition-all",
   "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-1 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground transition-colors",
-  "hover:text-primary text-foreground/60"
+  "text-foreground/60"
 )

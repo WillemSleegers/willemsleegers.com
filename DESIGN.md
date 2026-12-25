@@ -28,6 +28,6 @@ Still to implement:
 - **Automatic runs:** the audit doesn't run unless someone starts it (rule 8). Run it before every push with a git hook.
 - **Missing states and contexts (rule 9):**
   - dark mode
-  - hover states other than those of cards
+  - hover states other than those of cards, navigation and the table of contents
   - the open search dialog
 - **One-off values (rule 3):** a check that flags arbitrary values such as `pt-[1.5px]` or `text-[0.9375rem]` outside the shared variants.

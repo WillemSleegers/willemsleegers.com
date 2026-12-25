@@ -13,10 +13,10 @@ import avatar from "../../assets/images/avatar.png"
     <PageHeader title="About Me">
       <div class="mt-4"><ContactLinks /></div>
     </PageHeader>
-    <div class="flex flex-col md:flex-row gap-12 md:gap-16 lg:gap-20 items-center md:items-start">
+    <div class="flex flex-col md:flex-row gap-12 md:gap-16 lg:gap-20 items-start">
       <div class="min-w-48 max-w-48 flex flex-col gap-6">
         <Image src={avatar} alt="Avatar of Willem" class="rounded-full mb-4" widths={[192, 384]} sizes="192px" />
-        <h2 class="text-2xl font-bold text-center break-words">
+        <h2 class="text-2xl font-bold break-words">
           {siteConfig.author}
         </h2>
       </div>
