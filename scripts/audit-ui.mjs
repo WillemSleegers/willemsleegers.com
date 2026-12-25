@@ -49,6 +49,9 @@
 // The navigation rule: on a phone, the navigation links are on one row that
 // starts in line with the logo, and each is fully visible and at least 44px
 // high.
+// The skip link rule: on every page, the first press of Tab shows a link that
+// was off the screen, and following it with Enter moves past the header, so the
+// next Tab doesn't land in the navigation.
 // The overflow rule: at the same narrower widths no page is wider than the screen, so
 // nothing is cut off or scrolls sideways (code blocks and tables that scroll
 // inside their own box are fine).
@@ -367,6 +370,40 @@ const navProbe = () => {
   return found
 }
 
+// Run in the page after each key press of the skip link check: what has focus,
+// and whether it is on the screen
+const focusProbe = () => {
+  const el = document.activeElement
+  const box = el.getBoundingClientRect()
+  return {
+    tag: el.tagName.toLowerCase(),
+    text: el.innerText.trim().replace(/\s+/g, " ").slice(0, 40),
+    toContent: el.matches('a[href^="#"]') && document.querySelector(el.getAttribute("href"))?.querySelector("main") != null,
+    onScreen: box.top >= 0 && box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+    inHeader: el.closest("body > header") !== null,
+  }
+}
+const skipLinkShown = () => {
+  const el = document.querySelector("body a[href]")
+  return el.getBoundingClientRect().bottom > 0
+}
+
+// Presses the keys a keyboard user would, on a page nothing has focus on yet
+async function skipLinkProblems(tab) {
+  const shown = await tab.run(skipLinkShown)
+  await tab.press("Tab")
+  const link = await tab.run(focusProbe)
+  if (!link.toContent) return [`the first Tab lands on <${link.tag}> "${link.text}", not on a link to the content`]
+  const found = []
+  if (shown) found.push("shown before it has focus")
+  if (!link.onScreen) found.push("not on the screen when it has focus")
+  await tab.press("Enter")
+  await tab.press("Tab")
+  const next = await tab.run(focusProbe)
+  if (next.inHeader) found.push(`the Tab after following it lands in the header, on "${next.text}"`)
+  return found
+}
+
 // Run in the page before and after the mouse moves over the first card:
 // where it is, and what it and its title look like
 const HEADING_LINK = "main a:has(h2, h3)"
@@ -522,6 +559,12 @@ async function launch(profile) {
     }
     return {
       run,
+      async press(key) {
+        const code = { Tab: 9, Enter: 13 }[key]
+        const event = { key, code: key, windowsVirtualKeyCode: code, ...(key === "Enter" && { text: "\r" }) }
+        await call("Input.dispatchKeyEvent", { type: "keyDown", ...event })
+        await call("Input.dispatchKeyEvent", { type: "keyUp", ...event })
+      },
       moveMouse: (x, y) => call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }),
       async open(url, width) {
         await call("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false })
@@ -602,6 +645,8 @@ try {
         // The last of the widths is the phone's
         for (const problem of await tab.run(navProbe))
           failures.push({ page, text: "", tag: "nav", cls: "", found: [`phone navigation: ${problem}`] })
+        for (const problem of await skipLinkProblems(tab))
+          failures.push({ page, text: "", tag: "a", cls: "", found: [`skip link: ${problem}`] })
       } catch (error) {
         failures.push({ page, text: "", tag: "page", cls: "", found: [`could not be audited: ${error.message}`] })
       }

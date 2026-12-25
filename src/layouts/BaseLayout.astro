@@ -4,6 +4,8 @@ import "../styles/globals.css"
 
 import Navbar from "../components/navigation/Navbar.astro"
 import { siteConfig } from "../../config/site"
+import { cn } from "../../lib/utils"
+import { buttonVariants, pageWidthClass } from "../lib/variants"
 
 const SITE_NAME = "WillemSleegers.com"
 
@@ -96,7 +98,24 @@ const imageUrl = new URL(image, siteConfig.url).href
     </script>
   </head>
   <body class="font-['Inter_Variable',sans-serif] antialiased">
+    <!-- For keyboard users: above the screen until the first press of Tab, then
+         in the logo's place in the header, as wide as the search button so
+         the logo doesn't stick out behind it. No transition, so it doesn't
+         slide in. The wrapper takes up no height. -->
+    <div class={cn(pageWidthClass, "relative")}>
+      <a
+        href="#main-content"
+        class={cn(
+          buttonVariants({ variant: "outline" }),
+          "absolute top-2.5 z-50 w-52 -translate-y-20 transition-none focus:translate-y-0 dark:bg-background dark:hover:bg-accent"
+        )}
+      >
+        Skip to content
+      </a>
+    </div>
     <Navbar />
-    <slot />
+    <div id="main-content">
+      <slot />
+    </div>
   </body>
 </html>

@@ -14,8 +14,6 @@
 ## Accessibility
 
 - [ ] **Audit with axe DevTools**: contrast, heading hierarchy, ARIA, keyboard navigation
-- [ ] **Skip-to-content link** in `src/layouts/BaseLayout.astro`
-- [ ] **Visible focus rings** on all interactive elements
 
 ## Code quality
 
