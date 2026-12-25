@@ -1,8 +1,8 @@
-// Checks that the built site's focus outlines and panels look the same
-// everywhere.
+// Checks that the built site looks the same everywhere: focus outlines,
+// panels, page widths, titles, text, dates, tags and the phone navigation.
 //
-// Renders each page in dist/ in headless Chrome, focuses every visible link,
-// button, input and summary, measures every panel, and fails when something
+// Opens each page in dist/ in headless Chrome, focuses every visible link,
+// button, input and summary, measures the page, and fails when something
 // breaks the rules below. Run `pnpm build` first, then `pnpm audit:ui`.
 //
 // The focus rules (see the focus styles in src/styles/globals.css):
@@ -18,18 +18,38 @@
 //   buttons, pagination) have outlines of the same height and the same top
 //   edge, and their text sits on the same baseline; links in post text are
 //   left out, since they sit in running text
-// - a link that wraps a heading (a project card, a post row) has the same
-//   padding on all four sides, so its outline is as far from the content at
-//   the sides as above and below
+// - a link that wraps a heading (a card) has the same padding on all four
+//   sides, so its outline is as far from the content at the sides as above and
+//   below
 // The panel rule: every panel (a box with rounded corners of 10px or more
 // and a border, a background or a shadow, such as the landing page's cards,
 // the blog's tag box and a post's table of contents) has the same background,
 // border, corners, shadow and padding on every page (use panelClass from
 // src/lib/variants.ts). Rounded images and pills are not panels.
-// The overflow rule: at a phone's width no page is wider than the screen, so nothing is cut off or scrolls sideways (code blocks and tables
-// that scroll inside their own box are fine).
-// Other pages are checked at a 1280px-wide window, so rules that only hold on wider
-// screens (the post rows have less padding on phones) are checked there.
+// The page rules, checked at desktop, small laptop, tablet and phone width:
+// - the header and main content of every page start and end at the same
+//   place as the landing page's (use pageWidthClass); the page title
+//   starts at that left edge, and the header's last button ends at the right
+//   edge
+// - every page title looks the same (use pageTitleClass); the name on the
+//   landing page is the exception
+// - post text and other running text has one size and colour
+// - the title is also in the browser tab's title
+// - the blog and tag pages list at most POSTS_PER_PAGE posts; beside a full
+//   list, the tag box ends where the last post ends
+// - every date is written like "Jan 5, 2026" (use formatDate)
+// - every link to a tag looks the same, every contact link looks the same
+//   (use ContactLinks), and no link is only an icon
+// The hover rule: all cards (projects, apps and posts) get the same background
+// on hover, don't stick out past the list they are in, and their titles keep
+// their colour.
+// The navigation rule: on a phone, the navigation links are on one row that
+// starts in line with the logo, and each is fully visible and at least 44px
+// high.
+// The overflow rule: at the same narrower widths no page is wider than the screen, so
+// nothing is cut off or scrolls sideways (code blocks and tables that scroll
+// inside their own box are fine).
+// Focus outlines, panels and hover are checked in a 1280px-wide window.
 // Elements that opt out with outline-none / outline-hidden (menu items,
 // search results, the search input) are skipped: they show a background
 // highlight instead.
@@ -37,17 +57,25 @@
 // Uses the installed Google Chrome; set CHROME_PATH to use another browser.
 
 import { spawn } from "node:child_process"
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs"
+import { createServer } from "node:http"
 import { tmpdir } from "node:os"
-import { join, relative } from "node:path"
+import { extname, join, relative } from "node:path"
+import { POSTS_PER_PAGE } from "../lib/constants.ts"
 
 const DIST = "dist"
+const LANDING = "index.html"
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 const CONTROL_RADII = new Set(["8px", "16px"])
 const TEXT_LINK_RADIUS = "4px"
-const CONCURRENCY = 6
-// Headless Chrome's narrowest window; phones are 360-430px wide
-const PHONE_WIDTH = 500
+const TABS = 4
+const DESKTOP_WIDTH = 1280
+// The narrowest phones, and a 1280px-wide window zoomed in to 400%, which WCAG
+// asks pages to support; most phones are 360-430px wide
+const PHONE_WIDTH = 320
+// The widths where the layout changes: the table of contents beside a post and
+// the wide search button (1024px), the full navigation (768px), and a phone
+const NARROWER_WIDTHS = [1024, 768, PHONE_WIDTH]
 // Outline heights and paddings may differ by this much (sub-pixel rounding)
 const TOLERANCE = 1
 
@@ -106,7 +134,7 @@ const probe = () => {
     if (document.activeElement !== el) continue // inside a closed <details>
     const after = getComputedStyle(el)
     const focused = el.getBoundingClientRect()
-    const region = el.closest("header, footer, main, aside, dialog")
+    const region = el.closest("header, main, aside, dialog")
     results.push({
       text: (el.innerText || el.getAttribute("aria-label") || el.value || "").trim().replace(/\s+/g, " ").slice(0, 40),
       tag: el.tagName.toLowerCase(),
@@ -162,10 +190,7 @@ const probe = () => {
       ].join(", "),
     })
   }
-  const out = document.createElement("pre")
-  out.id = "focus-audit"
-  out.textContent = JSON.stringify({ results, panels })
-  document.body.append(out)
+  return { results, panels }
 }
 
 function problems(r) {
@@ -220,7 +245,7 @@ function lineProblems(results) {
   return found
 }
 
-// Runs in the page at phone width: lists elements that stick out past the
+// Runs in the page below desktop width: lists elements that stick out past the
 // right edge of the screen (the outermost ones; their children stick out too)
 const overflowProbe = () => {
   const width = document.documentElement.clientWidth
@@ -231,8 +256,6 @@ const overflowProbe = () => {
     }
     return false
   }
-  const out = document.createElement("pre")
-  out.id = "focus-audit"
   const wide = []
   if (document.documentElement.scrollWidth > width) {
     for (const el of document.body.querySelectorAll("*")) {
@@ -241,16 +264,148 @@ const overflowProbe = () => {
       wide.push(el)
     }
   }
-  out.textContent = JSON.stringify(
-    wide.map((el) => ({
-      tag: el.tagName.toLowerCase(),
-      cls: typeof el.className === "string" ? el.className : "",
-      text: (el.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40),
-      right: Math.round(el.getBoundingClientRect().right),
-      width,
-    })),
-  )
-  document.body.append(out)
+  return wide.map((el) => ({
+    tag: el.tagName.toLowerCase(),
+    cls: typeof el.className === "string" ? el.className : "",
+    text: (el.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40),
+    right: Math.round(el.getBoundingClientRect().right),
+    width,
+  }))
+}
+
+// Runs in the page, at every width: where the header and main content start
+// and end, and what the page's title, text, dates, tags and links look like
+const pageProbe = () => {
+  const visible = (el) => el.getClientRects().length > 0 && !el.closest("[inert],[hidden],dialog:not([open])")
+  const colour = (value) => {
+    const el = document.createElement("div")
+    el.style.color = value
+    document.body.append(el)
+    const computed = getComputedStyle(el).color
+    el.remove()
+    return computed
+  }
+  const describe = (el) => ({
+    tag: el.tagName.toLowerCase(),
+    cls: typeof el.className === "string" ? el.className : "",
+    text: (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 40),
+  })
+  const edges = (el) => {
+    if (!el) return null
+    const box = el.getBoundingClientRect()
+    const style = getComputedStyle(el)
+    return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)].map(Math.round)
+  }
+  const h1 = document.querySelector("h1")
+  const title = h1 && getComputedStyle(h1)
+  const first = (selector) => document.querySelector(selector)
+  return {
+    edges: {
+      header: edges(first("body > header > :first-child")),
+      main: edges(first("main")),
+    },
+    // The right edge of the header's last button
+    headerEnd: Math.round(Math.max(...[...document.querySelectorAll("body > header button")].filter(visible).map((el) => el.getBoundingClientRect().right))),
+    title: h1 && {
+      ...describe(h1),
+      left: Math.round(h1.getBoundingClientRect().left),
+      inTab: document.title.includes(h1.innerText.trim()),
+      signature: `${title.fontSize} ${title.fontWeight}, spacing ${title.letterSpacing}, line ${title.lineHeight}, ${title.textAlign}, ${title.color}`,
+    },
+    // On a blog page, where the list of posts and the tag box beside it end
+    columnEnds: (() => {
+      const cards = [...document.querySelectorAll("main li > a:has(time)")]
+      const tags = document.querySelector('main aside nav[aria-label="Tags"]')
+      if (!tags || !cards.length) return null
+      const [list, box] = [cards.at(-1).getBoundingClientRect(), tags.getBoundingClientRect()]
+      return { posts: cards.length, sideBySide: box.left >= list.right, list: Math.round(list.bottom), tags: Math.round(box.bottom) }
+    })(),
+    textColour: colour("color-mix(in oklab, var(--color-foreground) 80%, transparent)"),
+    paragraphs: [...document.querySelectorAll(".prose p")]
+      .filter((el) => visible(el) && !el.closest(".not-prose"))
+      .map((el) => ({ ...describe(el), colour: getComputedStyle(el).color, size: getComputedStyle(el).fontSize })),
+    dates: [...document.querySelectorAll("time")].filter(visible).map(describe),
+    tags: [...document.querySelectorAll('a[href^="/tags/"]:not([aria-current])')].filter((el) => visible(el) && !el.closest('nav[aria-label="pagination"]')).map((el) => {
+      const style = getComputedStyle(el)
+      return { ...describe(el), signature: `${style.fontSize} ${style.fontWeight}, ${style.color}, background ${style.backgroundColor}` }
+    }),
+    contactLinks: [...document.querySelectorAll("main a[href]")]
+      .filter((el) => visible(el) && !el.closest(".prose") && el.matches('[href^="mailto:"], [href*="linkedin.com/in/"], [href*="bsky.app/profile/"], [href="https://github.com/willemsleegers"]'))
+      .map((el) => {
+        const style = getComputedStyle(el)
+        return { ...describe(el), signature: `${style.fontSize} ${style.fontWeight}, ${style.color}, background ${style.backgroundColor}, border ${style.borderTopWidth}, padding ${style.padding}` }
+      }),
+    iconLinks: [...document.querySelectorAll("a[href]")]
+      .filter((el) => visible(el) && !el.innerText.trim() && el.querySelector("svg"))
+      .map(describe),
+  }
+}
+
+// Runs in the page at phone width: checks that every navigation link can be
+// seen and tapped
+const navProbe = () => {
+  const textLeft = (el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return Math.min(...[...range.getClientRects()].filter((rect) => rect.width >= 2).map((rect) => rect.left))
+  }
+  const links = [...document.querySelectorAll("body > header nav a")].filter((el) => el.getClientRects().length > 0 && !el.closest("[inert]"))
+  if (links.length === 0) return ["no links are shown"]
+  const found = []
+  for (const link of links) {
+    const box = link.getBoundingClientRect()
+    const name = `"${link.innerText.trim()}"`
+    if (box.left < 0 || box.right > innerWidth) found.push(`${name} is cut off`)
+    if (box.height < 44) found.push(`${name} is ${Math.round(box.height)}px high, under the 44px of a tap target`)
+  }
+  if (Math.abs(textLeft(links[0]) - textLeft(document.querySelector("body > header a"))) > 1) found.push("the first link does not line up with the logo")
+  if (new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size > 1) found.push("the links are not on one row")
+  return found
+}
+
+// Run in the page before and after the mouse moves over the first card:
+// where it is, and what it and its title look like
+const HEADING_LINK = "main a:has(h2, h3)"
+const headingLinkProbe = async (selector) => {
+  const el = document.querySelector(selector)
+  if (!el) return null
+  el.scrollIntoView({ block: "center" })
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished))
+  const box = el.getBoundingClientRect()
+  const heading = el.querySelector("h2, h3")
+  return {
+    tag: "a",
+    cls: el.className,
+    text: heading.innerText.trim().slice(0, 40),
+    x: box.left + box.width / 2,
+    y: box.top + box.height / 2,
+    hovered: el.matches(":hover"),
+    title: getComputedStyle(heading).color,
+    sticksOut: box.width > el.parentElement.getBoundingClientRect().width + 1,
+    signature: `background ${getComputedStyle(el).backgroundColor}, title ${getComputedStyle(heading).textDecorationLine}`,
+  }
+}
+
+// The page rules, for one page at one width
+function pageProblems(p, width, landing) {
+  const found = []
+  const add = (el, problem) => found.push({ tag: "page", cls: "", text: "", ...el, found: [`${problem} (at ${width}px)`] })
+  for (const part of ["header", "main"]) {
+    if (!p.edges[part]) add({}, `no ${part}`)
+    else if (String(p.edges[part]) !== String(landing.edges.main))
+      add({}, `${part} content runs from ${p.edges[part].join(" to ")}px, not ${landing.edges.main.join(" to ")}px as on the landing page`)
+  }
+  if (p.headerEnd !== landing.edges.main[1]) add({}, `the header's last button ends at ${p.headerEnd}px, not at the content's right edge (${landing.edges.main[1]}px)`)
+  if (!p.title) add({}, "no page title")
+  else if (p.title.left !== landing.edges.main[0]) add(p.title, `page title starts at ${p.title.left}px, not at the content's left edge (${landing.edges.main[0]}px)`)
+  for (const el of p.paragraphs) {
+    if (el.colour !== p.textColour) add(el, `text colour ${el.colour}, not ${p.textColour}`)
+    if (el.size !== "16px") add(el, `text size ${el.size}, not 16px`)
+  }
+  for (const el of p.dates) if (!/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(el.text)) add(el, `date not written like "Jan 5, 2026"`)
+  for (const el of p.iconLinks) add(el, "link shows only an icon")
+  return found
 }
 
 function pages(dir) {
@@ -261,84 +416,193 @@ function pages(dir) {
   })
 }
 
-function render(file, size = "1280,900") {
-  return new Promise((resolve) => {
-    const chrome = spawn(CHROME, [
-      "--headless=new",
-      "--disable-gpu",
-      "--hide-scrollbars",
-      `--window-size=${size}`,
-      "--virtual-time-budget=3000",
-      "--dump-dom",
-      `file://${file}`,
-    ])
-    let dom = ""
-    chrome.stdout.on("data", (chunk) => (dom += chunk))
-    chrome.on("error", () => resolve(null))
-    chrome.on("close", () => resolve(dom))
+// Serves dist/ the way the site is served: /blog/x is dist/blog/x.html
+const TYPES = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp", png: "image/png" }
+async function serve() {
+  const server = createServer((request, response) => {
+    const path = join(DIST, decodeURIComponent(new URL(request.url, "http://localhost").pathname))
+    const file = [path, `${path}.html`, join(path, "index.html")].find((f) => existsSync(f) && statSync(f).isFile())
+    if (!file) return response.writeHead(404).end()
+    response.writeHead(200, { "content-type": TYPES[extname(file).slice(1)] ?? "application/octet-stream" })
+    response.end(readFileSync(file))
   })
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
+  return { origin: `http://127.0.0.1:${server.address().port}`, close: () => server.closeAllConnections() ?? server.close() }
 }
 
-const unescape = (s) => s.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&")
+// One headless Chrome for the whole audit, driven over the DevTools protocol.
+// Starting a Chrome per page took minutes and kept every core busy.
+async function launch(profile) {
+  const chrome = spawn(CHROME, [
+    "--headless=new",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--no-first-run",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "about:blank",
+  ])
+  const address = await new Promise((resolve, reject) => {
+    let log = ""
+    chrome.stderr.on("data", (chunk) => {
+      log += chunk
+      const match = log.match(/DevTools listening on (ws:\S+)/)
+      if (match) resolve(match[1])
+    })
+    chrome.on("error", reject)
+    chrome.on("exit", () => reject(new Error(`Chrome stopped before the audit could start:\n${log}`)))
+  })
+  const socket = new WebSocket(address)
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve
+    socket.onerror = reject
+  })
 
-const work = mkdtempSync(join(tmpdir(), "focus-audit-"))
-try {
-  cpSync(join(DIST, "_astro"), join(work, "_astro"), { recursive: true })
-  for (const name of readdirSync(join(work, "_astro")).filter((n) => n.endsWith(".css"))) {
-    const css = join(work, "_astro", name)
-    writeFileSync(css, readFileSync(css, "utf8").replaceAll("url(/_astro/", "url(./"))
+  let id = 0
+  const calls = new Map()
+  const events = new Map() // `${sessionId} ${method}` -> resolve
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data)
+    if (message.id) {
+      const { resolve, reject } = calls.get(message.id)
+      calls.delete(message.id)
+      return message.error ? reject(new Error(message.error.message)) : resolve(message.result)
+    }
+    const key = `${message.sessionId} ${message.method}`
+    events.get(key)?.()
+    events.delete(key)
   }
+  const send = (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      calls.set(++id, { resolve, reject })
+      socket.send(JSON.stringify({ id, method, params, sessionId }))
+    })
 
+  const openTab = async () => {
+    const { targetId } = await send("Target.createTarget", { url: "about:blank" })
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true })
+    const call = (method, params) => send(method, params, sessionId)
+    await call("Page.enable")
+    // Every tab counts as the focused one, so focus styles show in all of them
+    await call("Emulation.setFocusEmulationEnabled", { enabled: true })
+    await call("Page.addScriptToEvaluateOnNewDocument", { source: 'localStorage.setItem("theme", "light")' })
+    const run = async (fn, argument) => {
+      const { result, exceptionDetails } = await call("Runtime.evaluate", {
+        expression: `(${fn.toString()})(${JSON.stringify(argument) ?? ""})`,
+        returnByValue: true,
+        awaitPromise: true,
+      })
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+      return result.value
+    }
+    return {
+      run,
+      moveMouse: (x, y) => call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }),
+      async open(url, width) {
+        await call("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false })
+        const loaded = new Promise((resolve) => events.set(`${sessionId} Page.loadEventFired`, resolve))
+        const { errorText } = await call("Page.navigate", { url })
+        if (errorText) throw new Error(errorText)
+        await loaded
+        await run(() => document.fonts.ready.then(() => true))
+      },
+    }
+  }
+  const close = async () => {
+    const exited = new Promise((resolve) => chrome.once("exit", resolve))
+    await send("Browser.close").catch(() => chrome.kill())
+    await exited
+  }
+  return { openTab, close }
+}
+
+const work = mkdtempSync(join(tmpdir(), "ui-audit-"))
+const site = await serve()
+let browser
+try {
+  browser = await launch(join(work, "profile"))
   const files = pages(DIST)
   const failures = []
   const allPanels = []
+  // Per page and width; compared once all pages are in
+  const measured = []
+  const hovers = []
   let checked = 0
   const queue = [...files]
   const worker = async () => {
+    const tab = await browser.openTab()
     while (queue.length) {
-      const file = queue.shift()
-      const page = relative(DIST, file)
-      const html = readFileSync(file, "utf8")
-        .replace(/(["\s,(])\/_astro\//g, `$1file://${work}/_astro/`)
-        .replace("<head>", '<head><script>localStorage.setItem("theme","light")</script>')
-        .replace("</body>", `<script>addEventListener("load", ${probe.toString()})</script></body>`)
-      const copy = join(work, page.replaceAll("/", "__"))
-      writeFileSync(copy, html)
-      const dom = await render(copy)
-      const match = dom?.match(/<pre id="focus-audit">([\s\S]*?)<\/pre>/)
-      if (!match) {
-        failures.push({ page, text: "", tag: "page", cls: "", found: ["could not be audited"] })
-        continue
-      }
-      const { results, panels } = JSON.parse(unescape(match[1]))
-      for (const p of panels) allPanels.push({ page, ...p })
-      for (const r of results) {
-        checked++
-        const found = problems(r)
-        if (found.length) failures.push({ page, ...r, found })
-      }
-      for (const f of lineProblems(results)) failures.push({ page, ...f })
+      const page = relative(DIST, queue.shift())
+      const url = `${site.origin}/${page}`
+      try {
+        await tab.open(url, DESKTOP_WIDTH)
+        const { results, panels } = await tab.run(probe)
+        for (const p of panels) allPanels.push({ page, ...p })
+        for (const r of results) {
+          checked++
+          const found = problems(r)
+          if (found.length) failures.push({ page, ...r, found })
+        }
+        for (const f of lineProblems(results)) failures.push({ page, ...f })
+        measured.push({ page, width: DESKTOP_WIDTH, ...(await tab.run(pageProbe)) })
 
-      writeFileSync(copy, html.replace(probe.toString(), overflowProbe.toString()))
-      const phone = (await render(copy, `${PHONE_WIDTH},900`))?.match(/<pre id="focus-audit">([\s\S]*?)<\/pre>/)
-      if (!phone) failures.push({ page, text: "", tag: "page", cls: "", found: ["could not be audited at phone width"] })
-      else
-        for (const o of JSON.parse(unescape(phone[1])))
-          failures.push({ page, ...o, found: [`wider than a ${o.width}px phone screen (right edge at ${o.right}px)`] })
+        const before = await tab.run(headingLinkProbe, HEADING_LINK)
+        if (before) {
+          await tab.moveMouse(before.x, before.y)
+          const after = await tab.run(headingLinkProbe, HEADING_LINK)
+          await tab.moveMouse(0, 0)
+          hovers.push({ page, ...after })
+          if (!after.hovered) failures.push({ page, ...after, found: ["could not be hovered"] })
+          if (after.sticksOut) failures.push({ page, ...after, found: ["sticks out past the list it is in"] })
+          if (after.title !== before.title) failures.push({ page, ...after, found: [`title changes colour on hover, from ${before.title} to ${after.title}`] })
+        }
+
+        for (const width of NARROWER_WIDTHS) {
+          await tab.open(url, width)
+          measured.push({ page, width, ...(await tab.run(pageProbe)) })
+          for (const o of await tab.run(overflowProbe))
+            failures.push({ page, ...o, found: [`wider than a ${o.width}px screen (right edge at ${o.right}px)`] })
+        }
+        // The last of the widths is the phone's
+        for (const problem of await tab.run(navProbe))
+          failures.push({ page, text: "", tag: "nav", cls: "", found: [`phone navigation: ${problem}`] })
+      } catch (error) {
+        failures.push({ page, text: "", tag: "page", cls: "", found: [`could not be audited: ${error.message}`] })
+      }
     }
   }
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker))
+  await Promise.all(Array.from({ length: TABS }, worker))
 
-  // Panels: every look other than the most common one is a problem
-  const looks = Map.groupBy(allPanels, (p) => p.signature)
-  const common = [...looks.keys()].sort((a, b) => looks.get(b).length - looks.get(a).length)[0]
-  for (const [signature, panels] of looks) {
-    if (signature === common) continue
-    for (const p of panels) failures.push({ ...p, found: [`panel differs from the others (${common}): ${signature}`] })
+  for (const width of [DESKTOP_WIDTH, ...NARROWER_WIDTHS]) {
+    const atWidth = measured.filter((m) => m.width === width)
+    const landing = atWidth.find((m) => m.page === LANDING)
+    for (const m of atWidth) for (const f of pageProblems(m, width, landing)) failures.push({ page: m.page, ...f })
+    for (const { page, title } of atWidth)
+      if (title && page !== LANDING && !title.inTab) failures.push({ page, ...title, found: ["page title is not in the browser tab's title"] })
+    // The last page of a list has fewer posts, and can be shorter than the tag box
+    for (const { page, columnEnds: c } of atWidth.filter((m) => m.columnEnds)) {
+      if (c.posts > POSTS_PER_PAGE) failures.push({ page, tag: "ul", cls: "", text: "", found: [`lists ${c.posts} posts, more than ${POSTS_PER_PAGE}`] })
+      if (c.posts >= POSTS_PER_PAGE && c.sideBySide && Math.abs(c.list - c.tags) > TOLERANCE)
+        failures.push({ page, tag: "nav", cls: "", text: "Tags", found: [`tag box ends at ${c.tags}px, the last post at ${c.list}px (at ${width}px)`] })
+    }
   }
 
+  // Every look other than the most common one is a problem
+  const oneLook = (what, elements) => {
+    const looks = Map.groupBy(elements, (e) => e.signature)
+    const common = [...looks.keys()].sort((a, b) => looks.get(b).length - looks.get(a).length)[0]
+    for (const e of elements)
+      if (e.signature !== common) failures.push({ ...e, found: [`${what} differs from the others (${common}): ${e.signature}`] })
+  }
+  oneLook("panel", allPanels)
+  // The landing page's title is a name, not a page title, and is larger
+  oneLook("page title", measured.filter((m) => m.title && m.page !== LANDING).map((m) => ({ page: m.page, ...m.title })))
+  oneLook("hovered card", hovers)
+  oneLook("contact link", measured.flatMap((m) => m.contactLinks.map((l) => ({ page: m.page, ...l }))))
+  oneLook("tag link", measured.flatMap((m) => m.tags.map((t) => ({ page: m.page, ...t }))))
+
   if (failures.length === 0) {
-    console.log(`Focus outlines and panels consistent: ${checked} focusable elements and ${allPanels.length} panels on ${files.length} pages.`)
+    console.log(`UI consistent: ${checked} focusable elements and ${allPanels.length} panels on ${files.length} pages.`)
   } else {
     // Group identical problems on the same kind of element across pages
     const groups = new Map()
@@ -358,5 +622,7 @@ try {
     process.exitCode = 1
   }
 } finally {
-  rmSync(work, { recursive: true, force: true })
+  await browser?.close()
+  site.close()
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 }

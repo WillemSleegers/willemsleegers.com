@@ -1,0 +1,38 @@
+---
+// Buttons, not text links: each one invites the reader to do something. Links
+// that only lead further into the site ("All posts", tags) are text links.
+import { contactLinks } from "../../../config/site"
+import { buttonVariants } from "../../lib/variants"
+
+interface Props {
+  /** Starts the row with the CV, as the main action (the landing page) */
+  cv?: boolean
+}
+
+const { cv = false } = Astro.props
+---
+
+<ul class="flex flex-wrap gap-2">
+  {
+    cv && (
+      <li>
+        <a href="/cv" class={buttonVariants({ size: "lg" })}>
+          View CV
+        </a>
+      </li>
+    )
+  }
+  {
+    contactLinks.map(({ title, href, external }) => (
+      <li>
+        <a
+          href={href}
+          class={buttonVariants({ variant: "outline", size: "lg" })}
+          {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+        >
+          {title}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -2,7 +2,7 @@
 // Projects and apps as cards, on the landing page and the projects and apps
 // pages. Each card is one link with a title and a description.
 import { cn } from "../../lib/utils"
-import { panelClass } from "../lib/variants"
+import { cardClass } from "../lib/variants"
 
 interface Props {
   items: {
@@ -35,10 +35,7 @@ const { items, heading: Heading = "h2", wide = false } = Astro.props
       <li class="flex">
         <a
           href={item.href}
-          class={cn(
-            panelClass,
-            "flex w-full flex-col gap-2 transition-colors hover:border-foreground/30 hover:bg-accent/50",
-          )}
+          class={cn(cardClass, "flex w-full flex-col gap-2")}
           {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
         >
           <Heading class="text-lg font-semibold">{item.title}</Heading>

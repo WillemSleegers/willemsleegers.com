@@ -29,7 +29,6 @@ export const IMAGE_DEFAULTS = {
  * Common layout class patterns
  */
 export const LAYOUT_CLASSES = {
-  CONTAINER: "container max-w-4xl py-6 lg:py-10",
   GRID_MAIN: "col-span-12 col-start-1 sm:col-span-8",
   GRID_SIDEBAR:
     "col-span-12 row-start-3 h-fit sm:col-span-4 sm:col-start-9 sm:row-start-1",

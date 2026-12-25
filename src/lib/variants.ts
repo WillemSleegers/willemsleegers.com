@@ -4,18 +4,13 @@ import { cn } from "../../lib/utils"
 // The classes of the shadcn/ui components the Next site used,
 // for the parts of them this site uses.
 
-export const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary: "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  }
-)
+// The width and side padding of every page and the header, so they all share
+// one left and one right edge
+export const pageWidthClass = "mx-auto w-full max-w-5xl px-4 sm:px-8"
+
+// The <main> of every page except the landing page, which has more room above
+// and below
+export const pageClass = cn(pageWidthClass, "pt-6 pb-16 lg:pt-10 lg:pb-24")
 
 export const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0",
@@ -26,9 +21,6 @@ export const buttonVariants = cva(
           "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        // Looks like a text link but has a button's box, for links in a row
-        // of buttons, so all focus outlines in the row are the same size
-        plain: "text-muted-foreground hover:text-foreground hover:underline underline-offset-4",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -41,7 +33,7 @@ export const buttonVariants = cva(
   }
 )
 
-// A standalone text link ("All posts", "Source code", footer links); links in
+// A standalone text link ("All posts", "Source code", tags); links in
 // post text are styled by globals.css instead. inline-block makes the focus
 // outline as tall as the line whatever the parent's layout (an inline link's
 // outline is shorter), and focus-pad gives the outline room at the sides.
@@ -60,6 +52,9 @@ export const linkVariants = cva("focus-pad inline-block underline-offset-4 hover
 // table of contents. No background or shadow, so in light and dark mode it
 // has the page's own background, like every other panel.
 export const panelClass = "rounded-2xl border p-6"
+
+// A panel that is one link: a project, an app or a post
+export const cardClass = cn(panelClass, "transition-colors hover:border-foreground/30 hover:bg-accent/50")
 
 // A dropdown menu item (theme toggle)
 export const menuItemClass =

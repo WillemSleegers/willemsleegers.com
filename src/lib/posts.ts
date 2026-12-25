@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content"
 import { slug } from "github-slugger"
+import { POSTS_PER_PAGE } from "../../lib/constants"
 
 export type Post = CollectionEntry<"posts">
 
@@ -28,6 +29,9 @@ export function getAllTags(posts: Post[]): TagCounts {
 export function sortTagsByCount(tags: TagCounts): string[] {
   return Object.keys(tags).sort((a, b) => tags[b] - tags[a] || a.localeCompare(b, "en", { sensitivity: "base" }))
 }
+
+/** How many pages a list of posts takes up on the blog and tag pages */
+export const pageCount = (posts: Post[]) => Math.ceil(posts.length / POSTS_PER_PAGE)
 
 export function getPostsByTagSlug(posts: Post[], tag: string) {
   return posts.filter((post) => post.data.tags?.some((name) => slug(name) === tag))

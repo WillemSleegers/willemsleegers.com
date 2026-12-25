@@ -3,17 +3,15 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import PageHeader from "../../components/layout/PageHeader.astro"
 import CardGrid from "../../components/CardGrid.astro"
 import { projectCards } from "../../lib/cards"
-import { LAYOUT_CLASSES } from "../../../lib/constants"
+import { pageClass } from "../../lib/variants"
 ---
 
 <BaseLayout title="Projects">
-  <div class={LAYOUT_CLASSES.CONTAINER}>
+  <main class={pageClass}>
     <PageHeader
       title="Projects"
       description="Various projects I'm involved in, including academic projects and software tools."
     />
-    <div class="mt-(--fluid-md)">
-      <CardGrid items={projectCards} />
-    </div>
-  </div>
+    <CardGrid items={projectCards} />
+  </main>
 </BaseLayout>

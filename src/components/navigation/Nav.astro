@@ -1,5 +1,14 @@
 ---
 import { navLinkClass } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+interface Props {
+  /** For the row on narrow screens: 44px high, so easy to tap, and close enough together
+      that all links fit on one row of a narrow phone */
+  phone?: boolean
+}
+
+const { phone = false } = Astro.props
 
 const links = [
   { title: "About", href: "/about" },
@@ -10,12 +19,13 @@ const links = [
 ]
 ---
 
-<nav aria-label="Main" class="relative flex max-w-max flex-1 items-center justify-center">
-  <ul class="group flex flex-1 list-none items-center justify-center gap-1">
+<nav aria-label="Main">
+  <!-- On a phone, the negative margin puts the first link in line with the logo -->
+  <ul class={cn("flex list-none items-center", phone ? "-mx-3" : "gap-1")}>
     {
       links.map((link) => (
-        <li class="relative">
-          <a class={navLinkClass} href={link.href}>
+        <li>
+          <a class={cn(navLinkClass, phone && "h-11 px-3")} href={link.href}>
             {link.title}
           </a>
         </li>

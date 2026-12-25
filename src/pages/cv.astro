@@ -1,239 +1,240 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro"
-import ContactIcons from "../components/layout/ContactIcons.astro"
+import PageHeader from "../components/layout/PageHeader.astro"
+import ContactLinks from "../components/layout/ContactLinks.astro"
+import { pageClass } from "../lib/variants"
 import data from "../../assets/data/cv.json"
 ---
 
 <BaseLayout title="CV" description="My resume">
-  <div class="container max-w-5xl py-6 lg:py-10 prose dark:prose-invert">
-    <h1 class="text-center mb-4">CV</h1>
-    <h2 class="text-center mt-0">Willem W. A. Sleegers</h2>
+  <main class={pageClass}>
+    <PageHeader title="CV" description="Willem W. A. Sleegers">
+      <div class="mt-4"><ContactLinks /></div>
+    </PageHeader>
+    <div class="prose">
+      <h2>Currently</h2>
+      <p>
+        I&apos;m a Methodologist at Statistics Netherlands. Statistics Netherlands is the national statistical office of the Netherlands,
+        responsible for collecting, processing, and publishing statistical information
+        about Dutch society. As a methodologist, I design and evaluate surveys, through desk research, qualitative research, and empirical research.
+      </p>
+      <p>
+        I maintain an affiliation with Tilburg University as an Affiliated Researcher. I continue to be involved in several
+        academic projects and still do the things that academics do (e.g., publish
+        papers, present at conferences).
+      </p>
+      <p>
+        Previously, I was a Senior Behavioral Scientist at Rethink Priorities
+        and an assistant professor in the Department of Social Psychology at
+        Tilburg University.
+      </p>
 
-    <ContactIcons />
+      <h2>Employment</h2>
+      <table>
+        <tbody>
+          {data.Employment?.default?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-    <h3>Currently</h3>
-    <p>
-      I&apos;m a Methodologist at Statistics Netherlands. Statistics Netherlands is the national statistical office of the Netherlands,
-      responsible for collecting, processing, and publishing statistical information
-      about Dutch society. As a methodologist, I design and evaluate surveys, through desk research, qualitative research, and empirical research.
-    </p>
-    <p>
-      I maintain an affiliation with Tilburg University as an Affiliated Researcher. I continue to be involved in several
-      academic projects and still do the things that academics do (e.g., publish
-      papers, present at conferences).
-    </p>
-    <p>
-      Previously, I was a Senior Behavioral Scientist at Rethink Priorities
-      and an assistant professor in the Department of Social Psychology at
-      Tilburg University.
-    </p>
+      <h2>Education</h2>
+      <table>
+        <tbody>
+          {data.Education?.default?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-    <h3>Employment</h3>
-    <table>
-      <tbody>
-        {data.Employment?.default?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h2>Skills</h2>
+
+      <h3>Research</h3>
+      <ul>
+        {data.Skills?.Research?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h3>Education</h3>
-    <table>
-      <tbody>
-        {data.Education?.default?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h3>Statistics</h3>
+      <ul>
+        {data.Skills?.Statistics?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h3>Skills</h3>
-
-    <h4>Research</h4>
-    <ul>
-      {data.Skills?.Research?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Statistics</h4>
-    <ul>
-      {data.Skills?.Statistics?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Programming</h4>
-    <ul>
-      {data.Skills?.Programming?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Tools & platforms</h4>
-    <ul>
-      {data.Skills?.["Tools & platforms"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h3>Publications</h3>
-    <h4>Preprints</h4>
-    <ul>
-      {data.Publications?.Preprints?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-    <h4>Peer-reviewed journals</h4>
-    <ul>
-      {data.Publications?.["Peer-reviewed journals"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Book chapters</h4>
-    <ul>
-      {data.Publications?.["Book chapters"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Dissertation</h4>
-    <ul>
-      {data.Publications?.Dissertation?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h4>Software</h4>
-    <ul>
-      {data.Publications?.Software?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h3>Presentations</h3>
-    <h4>Invited talks</h4>
-    <ul>
-      {data.Presentations?.["Invited talks"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-    <h4>Conference presentations</h4>
-    <ul>
-      {data.Presentations?.["Conference presentations"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-    <h4>Small meetings</h4>
-    <ul>
-      {data.Presentations?.["Small meetings"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-    <h4>Poster presentations</h4>
-    <ul>
-      {data.Presentations?.["Poster presentations"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-    <h4>Valorization presentations</h4>
-    <ul>
-      {data.Presentations?.["Valorization presentations"]?.map((d) => (
-        <li>{d.content}</li>
-      ))}
-    </ul>
-
-    <h3>Journals</h3>
-    <p>
-      I have reviewed for{" "}
-      {data.Journals?.Reviewer?.map((d, i, arr) =>
-        i == arr.length - 1 ? "and " + d.content + "." : d.content + ", "
-      )}
-    </p>
-    <p>
-      I&apos;m a consulting editor for the Psychology of Human-Animal Intergroup
-      Relations (PHAIR) journal.
-    </p>
-
-    <h3>Teaching</h3>
-
-    <h4>Courses</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.Courses?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h3>Programming</h3>
+      <ul>
+        {data.Skills?.Programming?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h4>Seminars</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.Seminars?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h3>Tools & platforms</h3>
+      <ul>
+        {data.Skills?.["Tools & platforms"]?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h4>Individual lectures</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.["Individual lectures"]?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h2>Publications</h2>
+      <h3>Preprints</h3>
+      <ul>
+        {data.Publications?.Preprints?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
-
-    <h4>Supervision</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.Supervision?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      </ul>
+      <h3>Peer-reviewed journals</h3>
+      <ul>
+        {data.Publications?.["Peer-reviewed journals"]?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h4>Coordination</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.Coordination?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h3>Book chapters</h3>
+      <ul>
+        {data.Publications?.["Book chapters"]?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
+      </ul>
 
-    <h4>Other</h4>
-    <table>
-      <tbody>
-        {data.Teaching?.Other?.map((d) => (
-          <tr>
-            <td class="w-32 whitespace-nowrap">{d.year}</td>
-            <td>{d.content}</td>
-          </tr>
+      <h3>Dissertation</h3>
+      <ul>
+        {data.Publications?.Dissertation?.map((d) => (
+          <li>{d.content}</li>
         ))}
-      </tbody>
-    </table>
-  </div>
+      </ul>
 
+      <h3>Software</h3>
+      <ul>
+        {data.Publications?.Software?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+
+      <h2>Presentations</h2>
+      <h3>Invited talks</h3>
+      <ul>
+        {data.Presentations?.["Invited talks"]?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+      <h3>Conference presentations</h3>
+      <ul>
+        {data.Presentations?.["Conference presentations"]?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+      <h3>Small meetings</h3>
+      <ul>
+        {data.Presentations?.["Small meetings"]?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+      <h3>Poster presentations</h3>
+      <ul>
+        {data.Presentations?.["Poster presentations"]?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+      <h3>Valorization presentations</h3>
+      <ul>
+        {data.Presentations?.["Valorization presentations"]?.map((d) => (
+          <li>{d.content}</li>
+        ))}
+      </ul>
+
+      <h2>Journals</h2>
+      <p>
+        I have reviewed for{" "}
+        {data.Journals?.Reviewer?.map((d, i, arr) =>
+          i == arr.length - 1 ? "and " + d.content + "." : d.content + ", "
+        )}
+      </p>
+      <p>
+        I&apos;m a consulting editor for the Psychology of Human-Animal Intergroup
+        Relations (PHAIR) journal.
+      </p>
+
+      <h2>Teaching</h2>
+
+      <h3>Courses</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.Courses?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Seminars</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.Seminars?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Individual lectures</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.["Individual lectures"]?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Supervision</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.Supervision?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Coordination</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.Coordination?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Other</h3>
+      <table>
+        <tbody>
+          {data.Teaching?.Other?.map((d) => (
+            <tr>
+              <td class="w-32 whitespace-nowrap">{d.year}</td>
+              <td>{d.content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </main>
 </BaseLayout>

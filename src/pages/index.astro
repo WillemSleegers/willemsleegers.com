@@ -3,15 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro"
 import Hero from "../components/layout/Hero.astro"
 import SectionHeader from "../components/home/SectionHeader.astro"
 import CardGrid from "../components/CardGrid.astro"
-import PostRows from "../components/post/PostRows.astro"
+import PostCards from "../components/post/PostCards.astro"
 import { getVisiblePosts } from "../lib/posts"
 import { appCards, projectCards } from "../lib/cards"
+import { pageWidthClass } from "../lib/variants"
+import { cn } from "../../lib/utils"
 
 const latestPosts = (await getVisiblePosts()).slice(0, 3)
 ---
 
 <BaseLayout>
-  <main class="mx-auto flex max-w-5xl flex-col gap-16 px-4 py-16 sm:px-8 md:gap-24 md:py-24">
+  <main class={cn(pageWidthClass, "flex flex-col gap-16 py-16 md:gap-24 md:py-24")}>
     <Hero />
 
     <section class="flex flex-col gap-5">
@@ -21,7 +23,7 @@ const latestPosts = (await getVisiblePosts()).slice(0, 3)
 
     <section class="flex flex-col gap-5">
       <SectionHeader title="Latest writing" href="/blog" linkText="All posts" />
-      <PostRows posts={latestPosts} heading="h3" />
+      <PostCards posts={latestPosts} heading="h3" />
     </section>
 
     <section class="flex flex-col gap-5">

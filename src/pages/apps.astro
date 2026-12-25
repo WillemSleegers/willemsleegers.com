@@ -3,14 +3,12 @@ import BaseLayout from "../layouts/BaseLayout.astro"
 import PageHeader from "../components/layout/PageHeader.astro"
 import CardGrid from "../components/CardGrid.astro"
 import { appCards } from "../lib/cards"
-import { LAYOUT_CLASSES } from "../../lib/constants"
+import { pageClass } from "../lib/variants"
 ---
 
 <BaseLayout title="Apps">
-  <div class={LAYOUT_CLASSES.CONTAINER}>
+  <main class={pageClass}>
     <PageHeader title="Apps" description="A collection of interactive apps I've built." />
-    <div class="mt-(--fluid-md)">
-      <CardGrid items={appCards} wide />
-    </div>
-  </div>
+    <CardGrid items={appCards} wide />
+  </main>
 </BaseLayout>

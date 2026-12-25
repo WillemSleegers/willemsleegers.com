@@ -1,32 +1,17 @@
 ---
 import { slug } from "github-slugger"
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import PageHeader from "../../components/layout/PageHeader.astro"
-import PostList from "../../components/post/PostList.astro"
-import TagSidebar from "../../components/post/TagSidebar.astro"
-import { LAYOUT_CLASSES } from "../../../lib/constants"
-import { getAllTags, getPostsByTagSlug, getVisiblePosts } from "../../lib/posts"
+import BlogIndex from "../../components/post/BlogIndex.astro"
+import { getAllTags, getVisiblePosts } from "../../lib/posts"
 
 export async function getStaticPaths() {
   const tags = Object.keys(getAllTags(await getVisiblePosts()))
   return tags.map((name) => ({ params: { tag: slug(name) }, props: { name } }))
 }
 
-const { tag } = Astro.params
 const { name } = Astro.props
-const posts = await getVisiblePosts()
 ---
 
 <BaseLayout title={`Posts tagged ${name}`}>
-  <div class={LAYOUT_CLASSES.CONTAINER}>
-    <PageHeader title="Blog" class="capitalize" />
-    <div class="grid grid-cols-12 gap-6 mt-8">
-      <div class={LAYOUT_CLASSES.GRID_MAIN}>
-        <PostList posts={getPostsByTagSlug(posts, tag)} />
-      </div>
-      <aside class={LAYOUT_CLASSES.GRID_SIDEBAR}>
-        <TagSidebar tags={getAllTags(posts)} currentTag={tag} />
-      </aside>
-    </div>
-  </div>
+  <BlogIndex tag={name} page={1} />
 </BaseLayout>

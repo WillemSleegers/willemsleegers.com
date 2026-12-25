@@ -8,12 +8,14 @@ interface Props {
   tags: TagCounts
   /** Slug of the tag whose page this is */
   currentTag?: string
+  /** As tall as the list of posts beside it, with the tags spread evenly */
+  fill?: boolean
 }
 
-const { tags, currentTag } = Astro.props
+const { tags, currentTag, fill = false } = Astro.props
 ---
 
-<nav aria-label="Tags" class={cn(panelClass, "flex flex-col gap-4")}>
+<nav aria-label="Tags" class={cn(panelClass, "flex flex-col gap-4", fill && "h-full")}>
   <div class="text-sm font-semibold">Tags</div>
-  <TagList tags={tags} currentTag={currentTag} />
+  <TagList tags={tags} currentTag={currentTag} class={fill ? "grow justify-between" : undefined} />
 </nav>

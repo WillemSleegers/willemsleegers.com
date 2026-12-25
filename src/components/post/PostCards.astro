@@ -1,0 +1,35 @@
+---
+// Posts as wide cards below each other: date, title and description, each card
+// one link. Used on the landing page, the blog and the tag pages.
+import type { Post } from "../../lib/posts"
+import { cardClass } from "../../lib/variants"
+import { cn, formatDate } from "../../../lib/utils"
+
+interface Props {
+  posts: Post[]
+  /** h3 under a section heading (landing page), h2 under the page title */
+  heading?: "h2" | "h3"
+}
+
+const { posts, heading: Heading = "h2" } = Astro.props
+---
+
+<ul class="flex flex-col gap-4">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={`/blog/${post.id}`} class={cn(cardClass, "flex flex-wrap gap-x-8 gap-y-1")}>
+          <time datetime={post.data.date} class="shrink-0 basis-30 text-sm leading-7 text-muted-foreground tabular-nums">
+            {formatDate(post.data.date)}
+          </time>
+          <!-- Under 30rem of room beside the date, this wraps below it: on the blog
+               and on phones -->
+          <div class="flex max-w-2xl flex-[1_1_30rem] flex-col gap-2">
+            <Heading class="text-lg font-semibold">{post.data.title}</Heading>
+            <p class="line-clamp-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{post.data.description}</p>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>

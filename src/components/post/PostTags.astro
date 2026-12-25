@@ -1,0 +1,23 @@
+---
+// A post's tags, as the same text links as in the tag lists
+import { slug } from "github-slugger"
+import { linkVariants } from "../../lib/variants"
+
+interface Props {
+  tags: string[]
+}
+
+const { tags } = Astro.props
+---
+
+<ul aria-label="Tags" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+  {
+    tags.map((tag) => (
+      <li>
+        <a href={`/tags/${slug(tag)}`} class={linkVariants({ tone: "muted" })}>
+          {tag}
+        </a>
+      </li>
+    ))
+  }
+</ul>

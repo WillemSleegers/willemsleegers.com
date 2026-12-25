@@ -1,31 +1,34 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro"
 import { Image } from "astro:assets"
-import ContactIcons from "../components/layout/ContactIcons.astro"
+import PageHeader from "../components/layout/PageHeader.astro"
+import ContactLinks from "../components/layout/ContactLinks.astro"
+import { pageClass } from "../lib/variants"
 import { siteConfig } from "../../config/site"
 import avatar from "../../assets/images/avatar.png"
 ---
 
 <BaseLayout title="About Me" description="Information about me">
-  <div class="container max-w-5xl py-6 lg:py-10">
-    <h1 class="font-black text-4xl lg:text-5xl mb-12">About Me</h1>
+  <main class={pageClass}>
+    <PageHeader title="About Me">
+      <div class="mt-4"><ContactLinks /></div>
+    </PageHeader>
     <div class="flex flex-col md:flex-row gap-12 md:gap-16 lg:gap-20 items-center md:items-start">
       <div class="min-w-48 max-w-48 flex flex-col gap-6">
         <Image src={avatar} alt="Avatar of Willem" class="rounded-full mb-4" widths={[192, 384]} sizes="192px" />
         <h2 class="text-2xl font-bold text-center break-words">
           {siteConfig.author}
         </h2>
-        <ContactIcons />
       </div>
-      <div class="prose dark:prose-invert max-w-full">
-        <p class="text-muted-foreground text-lg">
+      <div class="prose">
+        <p>
           I&apos;m a Methodologist at{" "}
           <a href="https://www.cbs.nl">Statistics Netherlands</a>
           . Statistics Netherlands is the national statistical office of the Netherlands,
           responsible for collecting, processing, and publishing statistical information
           about Dutch society. As a methodologist, I design and evaluate surveys, through desk research and user tests. 
         </p>
-        <p class="text-muted-foreground text-lg">
+        <p>
           I maintain an affiliation with{" "}
           <a href="https://www.tilburguniversity.edu">
             Tilburg University
@@ -33,18 +36,18 @@ import avatar from "../../assets/images/avatar.png"
           academic projects and still do the things that academics do (e.g., publish
           papers, present at conferences).
         </p>
-        <p class="text-muted-foreground text-lg">
+        <p>
           Previously, I was a Senior Behavioral Scientist at{" "}
           <a href="https://rethinkpriorities.org">Rethink Priorities</a>
           {" "}and an assistant professor in the Department of Social Psychology at
           Tilburg University.
         </p>
-        <p class="text-muted-foreground text-lg">
+        <p>
           On this website you can find information about some of the projects
           I&apos;m involved in. Besides writing about these projects, I also blog
           about various topics, including tutorials and opinion pieces.
         </p>
-        <p class="text-muted-foreground text-lg">
+        <p>
           This website&apos;s look was inspired by{" "}
           <a href="https://www.youtube.com/@JollyCoding">
             Jolly Coding
@@ -55,6 +58,5 @@ import avatar from "../../assets/images/avatar.png"
         </p>
       </div>
     </div>
-  </div>
-
+  </main>
 </BaseLayout>

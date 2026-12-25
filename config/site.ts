@@ -12,6 +12,14 @@ export const siteConfig = {
   },
 }
 
+// Shown on the landing page, About and CV
+export const contactLinks: { title: string; href: string; external?: boolean }[] = [
+  { title: "Email", href: "mailto:w.sleegers@me.com" },
+  { title: "LinkedIn", href: "https://www.linkedin.com/in/willem-sleegers-262a0350/", external: true },
+  { title: "Bluesky", href: "https://bsky.app/profile/willemsleegers.bsky.social", external: true },
+  { title: "GitHub", href: siteConfig.links.github, external: true },
+]
+
 export type SiteConfig = typeof siteConfig
 
 export const apps: {

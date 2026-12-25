@@ -1,0 +1,26 @@
+---
+import { slug } from "github-slugger"
+import BaseLayout from "../../../../layouts/BaseLayout.astro"
+import BlogIndex from "../../../../components/post/BlogIndex.astro"
+import { getAllTags, getPostsByTagSlug, getVisiblePosts, pageCount } from "../../../../lib/posts"
+
+// Pages 2 and up; page 1 is /tags/x
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts()
+  return Object.keys(getAllTags(posts)).flatMap((name) => {
+    const tag = slug(name)
+    const totalPages = pageCount(getPostsByTagSlug(posts, tag))
+    return Array.from({ length: Math.max(totalPages - 1, 0) }, (_, index) => ({
+      params: { tag, page: String(index + 2) },
+      props: { name },
+    }))
+  })
+}
+
+const { name } = Astro.props
+const page = Number(Astro.params.page)
+---
+
+<BaseLayout title={`Posts tagged ${name} (page ${page})`}>
+  <BlogIndex tag={name} page={page} />
+</BaseLayout>

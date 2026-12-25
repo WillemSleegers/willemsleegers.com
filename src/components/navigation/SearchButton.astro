@@ -13,13 +13,13 @@ import SearchDialog from "./SearchDialog.astro"
   title="Search (⌘K)"
   class={cn(
     buttonVariants({ variant: "outline", size: "icon" }),
-    "border-none font-normal text-muted-foreground hover:text-foreground md:w-52 md:justify-start md:gap-2 md:border-solid md:px-3"
+    "border-none font-normal text-muted-foreground hover:text-foreground lg:w-52 lg:justify-start lg:gap-2 lg:border-solid lg:px-3"
   )}
 >
-  <Fragment set:html={icon("search", { class: "size-[1.1rem] md:size-4" })} />
-  <span class="sr-only md:not-sr-only">Search</span>
+  <Fragment set:html={icon("search", { class: "size-[1.1rem] lg:size-4" })} />
+  <span class="sr-only lg:not-sr-only">Search</span>
   <kbd
-    class="ml-auto hidden h-6 items-center rounded border bg-muted px-2 font-sans text-[0.8125rem] md:inline-flex"
+    class="ml-auto hidden h-6 items-center rounded border bg-muted px-2 font-sans text-[0.8125rem] lg:inline-flex"
     ><span data-search-modifier>⌘</span>K</kbd
   >
 </button>

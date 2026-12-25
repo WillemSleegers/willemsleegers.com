@@ -1,12 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro"
+import PageHeader from "../components/layout/PageHeader.astro"
+import { pageClass } from "../lib/variants"
 ---
 
 <BaseLayout title="404: This page could not be found." noindex>
-  <main class="flex min-h-[70vh] items-center justify-center text-center">
-    <div class="flex items-center">
-      <h1 class="mr-5 border-r border-foreground/30 pr-6 text-2xl font-medium leading-[49px]">404</h1>
-      <p class="text-sm leading-[49px]">This page could not be found.</p>
-    </div>
+  <main class={pageClass}>
+    <PageHeader title="404" description="This page could not be found." />
   </main>
 </BaseLayout>
