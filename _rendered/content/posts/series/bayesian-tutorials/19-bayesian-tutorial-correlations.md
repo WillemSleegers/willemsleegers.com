@@ -5,6 +5,9 @@ description: >-
   focus on using brms to model a correlation.
 date: 2023-02-12T00:00:00.000Z
 updated: 2026-02-08T00:00:00.000Z
+series:
+  name: Bayesian tutorials
+  part: 3
 categories:
   - statistics
   - tutorial

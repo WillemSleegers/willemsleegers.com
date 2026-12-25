@@ -16,6 +16,8 @@ const posts = defineCollection({
     updated: isoDate.optional(),
     tags: z.array(z.string()).optional(),
     draft: z.boolean().optional(),
+    // Posts with the same series name link to the previous and next part
+    series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
     toc: z.boolean().optional().default(false),
     // Headings from Quarto's generated TOC (set by the loader)
     tocItems: z.array(z.object({ id: z.string(), text: z.string(), level: z.number() })),

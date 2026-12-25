@@ -5,6 +5,9 @@ description: >-
   sample. In this post, we do the same for our estimate of σ, which leads to
   degrees of freedom.
 date: 2026-12-25T00:00:00.000Z
+series:
+  name: Understanding Regression
+  part: 5
 categories:
   - statistics
   - tutorial

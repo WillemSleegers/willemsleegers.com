@@ -2,6 +2,9 @@
 title: "Understanding Regression (Part 7): The p-Value and Confidence Intervals"
 description: "Using the t-distribution from the previous post, we explain what the p-value in the lm() output means, and how the confidence interval follows from it as the range of values a test doesn't rule out."
 date: 2026-04-29
+series:
+  name: Understanding Regression
+  part: 7
 categories:
   - statistics
   - tutorial

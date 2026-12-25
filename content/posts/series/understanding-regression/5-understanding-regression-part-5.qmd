@@ -2,6 +2,9 @@
 title: "Understanding Regression (Part 5): Uncertainty in σ"
 description: "In Part 4, we looked at how much our estimate of μ would vary from sample to sample. In this post, we do the same for our estimate of σ, which leads to degrees of freedom."
 date: 2026-12-25
+series:
+  name: Understanding Regression
+  part: 5
 categories:
   - statistics
   - tutorial

@@ -36,3 +36,15 @@ export const pageCount = (posts: Post[]) => Math.ceil(posts.length / POSTS_PER_P
 export function getPostsByTagSlug(posts: Post[], tag: string) {
   return posts.filter((post) => post.data.tags?.some((name) => slug(name) === tag))
 }
+
+/** The parts of a post's series right before and after it, if it is in one */
+export function getSeriesNeighbours(posts: Post[], { data: { series } }: Post) {
+  if (!series) return {}
+  const parts = posts
+    .filter((post) => post.data.series?.name === series.name)
+    .sort((a, b) => a.data.series!.part - b.data.series!.part)
+  return {
+    previous: parts.findLast((post) => post.data.series!.part < series.part),
+    next: parts.find((post) => post.data.series!.part > series.part),
+  }
+}

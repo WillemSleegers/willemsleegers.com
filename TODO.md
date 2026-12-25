@@ -2,9 +2,6 @@
 
 ## Blog posts
 
-- [ ] **Post series navigation**
-  - Group multi-part posts (e.g., "Understanding Regression") with previous/next links in the post header
-  - Needs a `series` field in the content collection schema (`src/content.config.ts`)
 - [ ] **Callout/admonition components** for Quarto's `:::callout-*` blocks
 - [ ] **Image lightbox/zoom** for figures (native `<dialog>`, as in search)
 - [ ] **More Quarto TOC settings**: `toc-depth`, `toc-title`, `toc-location`

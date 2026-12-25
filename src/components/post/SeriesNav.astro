@@ -1,0 +1,48 @@
+---
+// Links to the previous and next part of a series, at the end of a post
+import { getSeriesNeighbours, getVisiblePosts, type Post } from "../../lib/posts"
+import { linkVariants } from "../../lib/variants"
+import { cn } from "../../../lib/utils"
+
+interface Props {
+  post: Post
+}
+
+const { post } = Astro.props
+const { previous, next } = getSeriesNeighbours(await getVisiblePosts(), post)
+
+// The reader knows the series by now: "Understanding Regression (Part 4): X"
+// becomes "Part 4: X"
+const shortTitle = (title: string) => title.replace(/^.*\((Part \d+)\): /, "$1: ")
+
+// Two columns from sm up, with the next part always in the right one. The
+// links fill the row's height, so their focus outlines are equally tall when
+// only one of the titles wraps.
+const itemClass = "flex flex-col items-start gap-1"
+const linkClass = cn(linkVariants(), "grow font-medium")
+---
+
+{
+  (previous || next) && (
+    <nav aria-label="Series" class="not-prose mt-16 border-t pt-6 text-sm">
+      <ul class="grid gap-6 sm:grid-cols-2">
+        {previous && (
+          <li class={itemClass}>
+            <span class="text-muted-foreground">Previous</span>
+            <a href={`/blog/${previous.id}`} rel="prev" class={linkClass}>
+              {shortTitle(previous.data.title)}
+            </a>
+          </li>
+        )}
+        {next && (
+          <li class={cn(itemClass, "sm:col-start-2 sm:items-end sm:text-right")}>
+            <span class="text-muted-foreground">Next</span>
+            <a href={`/blog/${next.id}`} rel="next" class={linkClass}>
+              {shortTitle(next.data.title)}
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}

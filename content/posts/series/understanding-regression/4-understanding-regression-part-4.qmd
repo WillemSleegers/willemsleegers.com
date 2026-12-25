@@ -3,6 +3,9 @@ title: "Understanding Regression (Part 4): Uncertainty and the Standard Error"
 description: "In Part 3, we estimated μ and σ from one sample. In this post, we simulate how much the estimate of μ would vary from sample to sample, which leads to the standard error."
 date: 2026-04-27
 updated: 2026-12-25
+series:
+  name: Understanding Regression
+  part: 4
 categories:
   - statistics
   - tutorial

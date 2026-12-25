@@ -3,6 +3,9 @@ title: "Understanding Regression (Part 3): Estimating Parameters"
 description: "In Part 2, we chose the normal distribution to describe heights. In this post, we estimate its parameters using maximum likelihood and find those estimates in the lm() output."
 date: 2026-04-26
 updated: 2026-12-24
+series:
+  name: Understanding Regression
+  part: 3
 categories:
   - statistics
   - tutorial

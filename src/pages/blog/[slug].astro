@@ -5,6 +5,7 @@ import { render } from "astro:content"
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import PageHeader from "../../components/layout/PageHeader.astro"
 import PostTags from "../../components/post/PostTags.astro"
+import SeriesNav from "../../components/post/SeriesNav.astro"
 import TableOfContents from "../../components/TableOfContents.astro"
 import CodeCopy from "../../components/CodeCopy.astro"
 import CodeFold from "../../components/CodeFold.astro"
@@ -70,6 +71,7 @@ const html = post.rendered?.html ?? ""
       </PageHeader>
 
       <Content />
+      <SeriesNav post={post} />
     </article>
   </main>
 

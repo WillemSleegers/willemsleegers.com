@@ -6,6 +6,9 @@ description: >-
   compatible an estimate is with a specific null value, and explain why it
   follows the t-distribution.
 date: 2025-01-21T00:00:00.000Z
+series:
+  name: Understanding Regression
+  part: 6
 categories:
   - statistics
   - tutorial

@@ -5,6 +5,9 @@ description: >-
   focus on using brms to model the difference between two groups.
 date: 2023-04-24T00:00:00.000Z
 updated: 2026-02-08T00:00:00.000Z
+series:
+  name: Bayesian tutorials
+  part: 4
 categories:
   - statistics
   - tutorial

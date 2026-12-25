@@ -6,6 +6,9 @@ description: >-
   perspective.
 date: 2026-04-24T00:00:00.000Z
 updated: 2026-11-01T00:00:00.000Z
+series:
+  name: Understanding Regression
+  part: 1
 categories:
   - statistics
   - tutorial

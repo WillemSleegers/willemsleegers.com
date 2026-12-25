@@ -5,6 +5,9 @@ description: >-
   that distribution to ask how likely our t-value would be if the null
   hypothesis were true — and that probability is the p-value.
 date: 2026-04-28T00:00:00.000Z
+series:
+  name: Understanding Regression
+  part: 7
 categories:
   - statistics
   - tutorial

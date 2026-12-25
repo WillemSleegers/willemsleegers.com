@@ -3,6 +3,9 @@ title: "Understanding Regression (Part 1): Getting Started"
 description: "Regression is easier to understand once you see it as proposing a distribution for your data and estimating its parameters. This first post introduces that perspective."
 date: 2026-04-24
 updated: 2026-11-01
+series:
+  name: Understanding Regression
+  part: 1
 categories:
   - statistics
   - tutorial

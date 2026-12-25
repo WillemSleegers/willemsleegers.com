@@ -2,6 +2,9 @@
 title: "Understanding Regression (Part 6): The t-Value"
 description: "Parts 4 and 5 completed the estimation goal. Here we turn to the second goal from Part 1 — hypothesis testing. We introduce the t-value as a measure of how compatible an estimate is with a specific null value, and explain why it follows the t-distribution."
 date: 2026-04-28
+series:
+  name: Understanding Regression
+  part: 6
 categories:
   - statistics
   - tutorial

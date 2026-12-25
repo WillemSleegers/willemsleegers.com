@@ -6,6 +6,9 @@ description: >-
   in the lm() output.
 date: 2026-04-26T00:00:00.000Z
 updated: 2026-12-24T00:00:00.000Z
+series:
+  name: Understanding Regression
+  part: 3
 categories:
   - statistics
   - tutorial

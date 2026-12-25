@@ -17,7 +17,8 @@
 // - focusable elements next to each other on one line (the header, a row of
 //   buttons, pagination) have outlines of the same height and the same top
 //   edge, and their text sits on the same baseline; links in post text are
-//   left out, since they sit in running text
+//   left out, since they sit in running text (navigation inside a post, such
+//   as the links to the parts of a series, is included)
 // - a link that wraps a heading (a card) has the same padding on all four
 //   sides, so its outline is as far from the content at the sides as above and
 //   below
@@ -156,7 +157,7 @@ const probe = () => {
       ring,
       // For the same-line rule
       region: region ? region.tagName.toLowerCase() + [...document.querySelectorAll(region.tagName)].indexOf(region) : "body",
-      inText: el.closest(".prose") !== null,
+      inText: el.closest(".prose") !== null && !el.closest(".prose nav"),
       top: focused.top,
       bottom: focused.bottom,
       baseline: baseline(el),

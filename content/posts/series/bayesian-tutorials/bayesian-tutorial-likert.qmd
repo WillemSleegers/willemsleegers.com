@@ -2,6 +2,9 @@
 title: "Bayesian tutorial: Likert data"
 description: "The fifth of a series of tutorial posts on Bayesian analyses. In this post I focus on using brms to model Likert data."
 date: 2023-04-24
+series:
+  name: Bayesian tutorials
+  part: 5
 categories:
   - statistics
   - tutorial

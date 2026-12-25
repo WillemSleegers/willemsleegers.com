@@ -5,6 +5,9 @@ description: >-
   focus on using brms to run a regression with a single predictor.
 date: 2023-02-02T00:00:00.000Z
 updated: 2026-02-08T00:00:00.000Z
+series:
+  name: Bayesian tutorials
+  part: 2
 categories:
   - statistics
   - tutorial

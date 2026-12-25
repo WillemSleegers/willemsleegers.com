@@ -3,6 +3,9 @@ title: "Understanding Regression (Part 2): Why the Normal Distribution?"
 description: "In Part 1, we proposed that regression is about choosing and fitting distributions to data. In this post, we explain why the normal distribution is often a good choice."
 date: 2026-04-25
 updated: 2026-11-01
+series:
+  name: Understanding Regression
+  part: 2
 categories:
   - statistics
   - tutorial
