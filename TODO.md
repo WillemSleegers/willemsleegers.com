@@ -2,7 +2,6 @@
 
 ## Blog posts
 
-- [ ] **Callout/admonition components** for Quarto's `:::callout-*` blocks
 - [ ] **Image lightbox/zoom** for figures (native `<dialog>`, as in search)
 - [ ] **More Quarto TOC settings**: `toc-depth`, `toc-title`, `toc-location`
 
@@ -13,9 +12,6 @@
 
 ## Accessibility
 
-- [ ] **Audit with axe DevTools**: contrast, heading hierarchy, ARIA, keyboard navigation
-
-## Code quality
-
-- [ ] **Extract repeated Tailwind classes** into CVA variants
-- [ ] **Doc comments** on components with non-obvious props
+- [ ] **Alt text for the 30 figures without a caption**: `fig-alt` in the `.qmd`, and the same text in the rendered `.md`
+  - Understanding Regression Part 1 (1), animals slaughtered (2), Bayesian tutorials (20), metalog distribution (4), voting behavior (3)
+- [ ] **Run axe in `pnpm audit:ui`**, so contrast and ARIA are checked on every page (needs `axe-core` as a dev dependency)

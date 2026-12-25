@@ -9,6 +9,7 @@ import SeriesNav from "../../components/post/SeriesNav.astro"
 import TableOfContents from "../../components/TableOfContents.astro"
 import CodeCopy from "../../components/CodeCopy.astro"
 import CodeFold from "../../components/CodeFold.astro"
+import ScrollFocus from "../../components/ScrollFocus.astro"
 import PostComponents from "../../components/PostComponents.astro"
 import { getVisiblePosts, type Post } from "../../lib/posts"
 import { pageClass } from "../../lib/variants"
@@ -75,6 +76,7 @@ const html = post.rendered?.html ?? ""
     </article>
   </main>
 
+  {html.includes("data-scroll-box") && <ScrollFocus />}
   {html.includes("data-copy-button") && <CodeCopy />}
   {html.includes("data-code-fold") && <CodeFold />}
   {html.includes("data-component=") && <PostComponents />}

@@ -99,6 +99,7 @@ async function transformElement(
       return node
     case "figure":
       node.properties.className = ["not-prose", "my-6"]
+      nameImageByCaption(node)
       break
     case "figcaption":
       node.properties.className = ["text-center", "text-sm", "text-muted-foreground", "mt-2"]
@@ -106,10 +107,19 @@ async function transformElement(
     case "table":
       node.properties.className = ["whitespace-nowrap", "max-w-fit", "mx-auto"]
       await transformChildren(node)
-      return el("div", { className: ["overflow-auto"] }, [node])
+      return el("div", { className: ["overflow-auto"], dataScrollBox: "Table" }, [node])
   }
   await transformChildren(node)
   return node
+}
+
+/** An image without alt text of its own is named by its figure's caption. */
+function nameImageByCaption(figure: Element) {
+  const child = (tagName: string) =>
+    figure.children.find((node): node is Element => node.type === "element" && node.tagName === tagName)
+  const image = child("img")
+  const caption = child("figcaption")
+  if (image && caption && !image.properties.alt) image.properties.alt = toString(caption).replace(/\s+/g, " ").trim()
 }
 
 async function transformImg(node: Element) {
@@ -131,6 +141,7 @@ async function transformImg(node: Element) {
           "[&_svg]:h-auto",
           "[&_text]:fill-foreground",
         ],
+        dataScrollBox: "Figure",
       },
       [raw(svg)]
     )
@@ -164,7 +175,7 @@ async function transformPre(node: Element) {
   if (!language) {
     return el(
       "pre",
-      { className: ["not-prose", "bg-muted", "rounded-md", "p-4", "overflow-x-auto", "my-4", "text-sm"] },
+      { className: ["not-prose", "bg-muted", "rounded-md", "p-4", "overflow-x-auto", "my-4", "text-sm"], dataScrollBox: "Output" },
       [el("code", {}, [{ type: "text", value: text }])]
     )
   }

@@ -11,9 +11,12 @@ export const SHIKI_CONFIG = {
     dark: "github-dark",
     light: "github-light",
   },
+  // Besides the backgrounds: the themes' comments, keywords and orange are too
+  // light (or, in dark mode, too dark) to read on them. These are the same hues
+  // with at least the 4.5:1 contrast WCAG AA asks for.
   colorReplacements: {
-    "github-dark": { "#1f1f1f": "#1f2937" },
-    "github-light": { "#fff": "#f3f4f6" },
+    "github-dark": { "#1f1f1f": "#1f2937", "#6a737d": "#8b949e" },
+    "github-light": { "#fff": "#f3f4f6", "#6a737d": "#626b75", "#d73a49": "#cf222e", "#e36209": "#b54708" },
   },
 } as const
 
