@@ -10,6 +10,8 @@ const COLOR_MAP: Record<string, string> = {
   "#4D4D4D": "hsl(var(--muted-foreground))", // axis text (grey30)
   "#EBEBEB": "hsl(var(--border))", // grid lines (grey92)
   "#16A34A": "hsl(var(--primary))",
+  "#7C3AED": "hsl(var(--plot-secondary))", // a second group beside the green
+  "#BEBEBE": "hsl(var(--muted-foreground) / 0.5)", // "gray": background points
 }
 
 /**

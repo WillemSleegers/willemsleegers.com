@@ -2,11 +2,31 @@
 title: Why divide by n - 1 to calculate the variance of a sample?
 description: In a recent tweet I asked the question why we use n - 1 to calculate the variance of a sample. Many people contributed an answer, but many of them were of the type I feared. Most consisted of some statistical jargon that confuses me more, rather than less. Other responses were very useful, though, so I recommend checking out the replies to the tweet. In this post, I will try to describe my favorite way of looking at the issue.
 date: 2020-08-05
-updated: 2024-10-06
+updated: 2026-12-26
 categories:
   - statistics
 code-fold: true
 ---
+
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank(),
+      panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5)
+    )
+)
+```
 
 Many thanks to the people who replied to my [tweet](https://twitter.com/willemsleegers/status/1290388221394849803?s=20 "tweet about n-1") about why you should divide by n - 1. Below I try to show the intuition behind why this is necessary. If you want to follow along in R, you can copy the code from each code section; beginning with some setup code.
 
@@ -25,13 +45,9 @@ my_var <- function(x, population = FALSE) {
   }
 }
 
-# Set the default ggplot theme
-theme_set(theme_minimal(base_size = 16))
+# Colors for the plots
 primary <- "#16a34a"
-secondary <- "#A3166F"
-
-# Set options
-options(knitr.kable.NA = "")
+secondary <- "#7c3aed"
 ```
 
 ## The formula
@@ -74,8 +90,7 @@ ggplot(tibble(population = population), mapping = aes(x = population)) +
   geom_bar(fill = primary) +
   labs(x = "x", y = "n") +
   scale_x_continuous(breaks = 1:10) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
-  theme(panel.grid.major.x = element_blank())
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 The variance is `r round(sigma, 2)`. Note that this is our population variance (often denoted as $\sigma^2$). We want to estimate this value using samples drawn from our population, so let's do that.
@@ -88,7 +103,7 @@ sample <- sample(population, size = 5)
 
 To start, we can draw a single sample of size `r length(sample)`. Say we do that and get the following values: `r sample`. We can then calculate the variance in two ways, using division by n and division by n - 1. In the former case, this will result in `r my_var(sample, population = TRUE)` and in the latter case it results in `r my_var(sample, population = FALSE)`.
 
-Now let's do that many many times. Below I show the results of draws from our population. I simulated drawing samples of size 2 to 10, each 1000 different times. I then plotted for each sample size the average biased variance (dividing by n) and the average unbiased variance (dividing by n - 1). Let's first look at what the draws look like without dividing by n - 1.
+Now let's do that many many times. Below I show the results of draws from our population. I simulated drawing samples of size 2 to 20, each 1000 different times. I then plotted for each sample size the average biased variance (dividing by n) and the average unbiased variance (dividing by n - 1). Let's first look at what the draws look like without dividing by n - 1.
 
 ```{r}
 #| label: fig-variance-biased
@@ -173,7 +188,8 @@ ggplot(sample1, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -197,12 +213,13 @@ ggplot(sample1, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
 
-We see that in the first graph the sum of squared deviations is much smaller than in the second graph. The sum is (8 - 9)² + (10 - 9)² = 2 in the left graph and in the right graph it's (8 - `r mean(x)`)² + (10 - `r mean(x)`)² = `r (8 - mean(x))^2 + (10 - mean(x))^2`. The sum is smaller when using the sample mean compared to using the population mean.
+We see that in the first graph the sum of squared deviations is much smaller than in the second graph. The sum is (8 - 9)² + (10 - 9)² = 2 in the first graph and in the second graph it's (8 - `r mean(x)`)² + (10 - `r mean(x)`)² = `r (8 - mean(x))^2 + (10 - mean(x))^2`. The sum is smaller when using the sample mean compared to using the population mean.
 
 This is true for any sample you draw from the population (again, except when the sample mean happens to be the same as the population mean). Let's look at one more draw where the sample mean is closer to the population mean. In this case, the deviations from the sample mean look like this:
 
@@ -248,7 +265,8 @@ ggplot(sample2, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -288,7 +306,8 @@ ggplot(sample2, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -346,10 +365,11 @@ variance_sources <- samples |>
   )
 
 ggplot(variance_sources, aes(x = n, fill = variance_source, y = variance)) +
-  geom_col() +
+  geom_col(color = "white") +
   geom_hline(yintercept = sigma, linetype = "dashed") +
   labs(x = "Sample size (n)", y = "Variance", fill = "Variance source:") +
-  scale_fill_manual(values = c(secondary, primary))
+  scale_fill_manual(values = c(secondary, primary)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 Indeed, we see that the variance of the sample and the variance of the mean of the sample together form the population variance.

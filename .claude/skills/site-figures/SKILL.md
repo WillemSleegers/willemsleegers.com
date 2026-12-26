@@ -32,7 +32,8 @@ into the page so they follow the site's font, size and light/dark theme.
   14 for tick labels. Wider figures scroll horizontally on narrow screens
   rather than shrinking.
 - **New colours need mapping.** Only the colours in `COLOR_MAP` adapt to dark
-  mode (white, black, grey10 `#1A1A1A`, grey30 `#4D4D4D`, grey92 `#EBEBEB`, primary `#16A34A`).
+  mode (white, black, grey10 `#1A1A1A`, grey30 `#4D4D4D`, grey92 `#EBEBEB`, primary `#16A34A`,
+  second group `#7C3AED`, `"gray"` `#BEBEBE`).
   Any other colour stays fixed: add it to the map with a suitable theme
   variable.
 - **ggplot2 4.0 theme gotcha.** Tick-label margins live on `axis.text.x.bottom`
@@ -54,6 +55,15 @@ into the page so they follow the site's font, size and light/dark theme.
   `scale_y_continuous(expand = expansion(mult = c(0, 0.05)))`. The 6pt
   tick-label margins in the house theme keep the x labels off the bars and
   stop the y "0" label colliding with the first x label.
+- **Gridlines only for reading values.** Plots where readers need to read values
+  off the vertical axis get faint horizontal lines and nothing else:
+  `panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5)`.
+  Plots whose shape is the point (histograms, density curves) or whose vertical
+  position means nothing get none.
+- **A second group is violet.** `secondary <- "#7c3aed"` beside
+  `primary <- "#16a34a"`; it differs clearly from the green in light and dark
+  mode, also for colour-blind readers. Keep both definitions in a visible chunk
+  if the visible plot code uses them.
 - **Line widths.** `linewidth = 1` for curves and overlays (the thing being
   shown), `0.75` for reference lines (`geom_vline`, `geom_hline`).
 

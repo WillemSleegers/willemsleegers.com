@@ -8,7 +8,7 @@ description: >-
   recommend checking out the replies to the tweet. In this post, I will try to
   describe my favorite way of looking at the issue.
 date: 2020-08-05T00:00:00.000Z
-updated: 2024-10-06T00:00:00.000Z
+updated: 2026-12-26T00:00:00.000Z
 categories:
   - statistics
 code-fold: true
@@ -37,13 +37,9 @@ my_var <- function(x, population = FALSE) {
   }
 }
 
-# Set the default ggplot theme
-theme_set(theme_minimal(base_size = 16))
+# Colors for the plots
 primary <- "#16a34a"
-secondary <- "#A3166F"
-
-# Set options
-options(knitr.kable.NA = "")
+secondary <- "#7c3aed"
 ```
 
 </details>
@@ -107,8 +103,7 @@ ggplot(tibble(population = population), mapping = aes(x = population)) +
   geom_bar(fill = primary) +
   labs(x = "x", y = "n") +
   scale_x_continuous(breaks = 1:10) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
-  theme(panel.grid.major.x = element_blank())
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>
@@ -141,7 +136,7 @@ in two ways, using division by n and division by n - 1. In the former
 case, this will result in 1.76 and in the latter case it results in 2.2.
 
 Now let’s do that many many times. Below I show the results of draws
-from our population. I simulated drawing samples of size 2 to 10, each
+from our population. I simulated drawing samples of size 2 to 20, each
 1000 different times. I then plotted for each sample size the average
 biased variance (dividing by n) and the average unbiased variance
 (dividing by n - 1). Let’s first look at what the draws look like
@@ -273,7 +268,8 @@ ggplot(sample1, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -308,7 +304,8 @@ ggplot(sample1, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -325,7 +322,7 @@ Figure 5: Deviations from the population mean (sample 1)
 
 We see that in the first graph the sum of squared deviations is much
 smaller than in the second graph. The sum is (8 - 9)² + (10 - 9)² = 2 in
-the left graph and in the right graph it’s (8 - 5.8)² + (10 - 5.8)² =
+the first graph and in the second graph it’s (8 - 5.8)² + (10 - 5.8)² =
 22.48. The sum is smaller when using the sample mean compared to using
 the population mean.
 
@@ -378,7 +375,8 @@ ggplot(sample2, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -429,7 +427,8 @@ ggplot(sample2, aes(y = index, x = value, color = sample)) +
   coord_cartesian(ylim = c(1, 10), clip = "off") +
   guides(color = "none") +
   theme(
-    axis.text.y = element_blank(),
+    axis.text.y.left = element_blank(),
+    panel.grid.major.y = element_blank(),
     plot.margin = unit(c(30, 5.5, 5.5, 5.5), "pt")
   )
 ```
@@ -522,10 +521,11 @@ variance_sources <- samples |>
   )
 
 ggplot(variance_sources, aes(x = n, fill = variance_source, y = variance)) +
-  geom_col() +
+  geom_col(color = "white") +
   geom_hline(yintercept = sigma, linetype = "dashed") +
   labs(x = "Sample size (n)", y = "Variance", fill = "Variance source:") +
-  scale_fill_manual(values = c(secondary, primary))
+  scale_fill_manual(values = c(secondary, primary)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
 </details>

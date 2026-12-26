@@ -77,6 +77,9 @@
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
     --ring: 142.1 71.8% 29.2%;
+    /* The second colour in plots. Clearly different from the green in both
+       modes, also for colour-blind readers */
+    --plot-secondary: 262.1 83.3% 57.8%;
     /* rounded-lg 10px, rounded-md 8px (buttons, focus outlines),
        rounded-sm 6px; cards use Tailwind's rounded-2xl (16px) */
     --radius: 0.625rem;
@@ -107,6 +110,7 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 142.1 70.6% 45.3%;
+    --plot-secondary: 258.3 89.5% 66.3%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
