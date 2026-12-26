@@ -1,7 +1,7 @@
 ---
-title: "Understanding Regression (Part 6): The t-Value"
-description: "Parts 4 and 5 completed the estimation goal. Here we turn to the second goal from Part 1 — hypothesis testing. We introduce the t-value as a measure of how compatible an estimate is with a specific null value, and explain why it follows the t-distribution."
-date: 2026-04-28
+title: "Understanding Regression (Part 6): Testing and the p-Value"
+description: "In Parts 4 and 5, we saw how much our estimates would vary from sample to sample, but not which values of μ are plausible. In this post, we test values of μ by checking whether our estimate fits with them, which leads to the t-value and the p-value."
+date: 2026-12-26
 series:
   name: Understanding Regression
   part: 6
@@ -11,7 +11,6 @@ categories:
   - regression
 code-fold: true
 toc: true
-draft: true
 ---
 
 ```{r}
@@ -19,6 +18,7 @@ draft: true
 #| include: false
 library(ggplot2)
 
+# Theme settings
 primary <- "#16a34a"
 
 theme_set(
@@ -41,10 +41,6 @@ update_geom_defaults(
 
 ## Recap
 
-Part 4 worked through the first two columns of the `lm()` output: the estimate of μ and its standard error, which tells us how much our estimate would vary from sample to sample. Part 5 turned to σ — reported as the residual standard error at the bottom of the output — and established that it carries its own uncertainty too. We've now captured both parameters of the normal distribution and quantified the uncertainty around each: the estimation goal from Part 1 is complete.
-
-Now we move to the second goal: hypothesis testing.
-
 ```{r}
 #| label: data
 library(tidyverse)
@@ -56,167 +52,297 @@ sample_mean <- mean(data$height)
 sample_sd <- sd(data$height)
 n <- nrow(data)
 se <- sample_sd / sqrt(n)
-
-t_vs_0 <- sample_mean / se
-t_vs_155 <- (sample_mean - 155) / se
 ```
 
-## Hypothesis testing
+In Parts 4 and 5, we looked at how much our estimates of μ and σ for adult heights would vary from sample to sample, and described that variation with a standard error for each. The standard error of μ tells us how far estimates tend to land from μ. For our heights it's only `r round(se, 2)` cm, so we wouldn't expect μ to be many centimeters away from our estimate of `r round(sample_mean, 1)` cm. But that still leaves more than one value. Our estimate could have come from a normal distribution with a μ of 154 cm, or one with a μ of 155 cm, and a single estimate can't tell us which. In this post, we turn to the second goal from Part 1, testing, and approach the problem from the other side: we propose a value for μ and check whether our estimate fits with it.
 
-We have an estimate of μ and a measure of its uncertainty. Our best guess is that μ equals  `r round(sample_mean, 2)` cm, but we also know that the estimate for μ varies from sample to sample. A different sample could have given a different number. The uncertainty means other values of μ also remain plausible.
+## Could μ be 155 cm?
 
-One question we'll often want to ask is whether μ could be 0. In our specific case our estimate is nowhere near 0, so the answer seems obvious, but estimates can vary widely, and when we add predictors later in the series, estimates will often be much closer to 0. We need a principled way to evaluate whether a certain parameter value, like 0, is plausible given an estimate and its uncertainty.
+Suppose we want to know whether μ could be 155 cm. Our estimate, `r round(sample_mean, 1)` cm, is `r round(155 - sample_mean, 1)` cm lower. That alone doesn't rule out 155 cm, because estimates vary from sample to sample. Even if μ were 155 cm, we wouldn't expect the average of `r n` people to be exactly that. What we need to know is whether `r round(155 - sample_mean, 1)` cm is more than we'd expect.
 
-One way we might try to answer this is to take our sampling distribution and read off how probable 0 is within it. But this gets the question backwards. Our sampling distribution describes the estimates we'd see if μ equaled our estimate. It tells us about variation in estimates *given* a particular value of μ. To use it to evaluate whether μ might be 0, we'd be assuming μ equals our estimate, which is the very claim we're trying to evaluate.
-
-The fix is to build the sampling distribution around the value we actually want to test. If we want to ask whether μ could be 0, we construct the sampling distribution we'd see if μ were 0, and check where our estimate falls in it. If our estimate is the kind of thing that distribution would plausibly produce, μ = 0 remains consistent with what we observed. If instead it's not, if it's very improbable, then we have grounds to reject it.
-
-Most often we set μ = 0 as our test value. If our observed estimate is the kind of thing we'd never see when μ = 0, we reject μ = 0 as a plausible value. We haven't proven μ is anything else, just ruled out one specific value. But that's often what we want to know: whether there's anything at all — whether μ differs from 0 — rather than the exact value of μ.
-
-This is the logic behind hypothesis testing as it's typically taught and as `lm()` reports it. More formally, this is called **null hypothesis significance testing**, or NHST. The proposed value is called the **null value**, and the claim that the parameter equals it is the **null hypothesis**. The word "null" reflects the most common version of this claim: that nothing is going on, that the parameter is 0, that there is no effect. Testing whether our estimate is consistent with zero is asking whether there is anything worth explaining at all.
-
-You may have noticed that the focus is on μ and not on σ. The same logic could be applied to σ — you could pick a value, build the sampling distribution of σ under that value, and check where your estimate falls. But `lm()` is built around modeling how an outcome depends on predictors, and the tests it reports are about the coefficients. σ describes how spread out the outcomes are around the model's predictions, not how the predictors relate to the outcome. If you have a specific question about σ, you'd test it separately.
-
-The null value doesn't have to be 0 — you can test any specific value worth evaluating — but 0 is by far the most common choice, and it's what `lm()` uses for every coefficient it reports. So that's the case we'll work through in the rest of this post.
-
-## The null distribution
-
-If we assume μ = 0, the sampling distribution of our estimate is fully specified: centered at 0, with a spread equal to the SE (`r round(se, 2)` cm). This is the **null distribution** — what our estimate should look like if μ really were 0. Hypothesis testing asks whether our observed estimate of `r round(sample_mean, 2)` cm fits in it.
-
-To answer that, we need to know the distribution's shape.
-
-## The t-distribution
-
-The sampling distribution of the mean is normal — that's what we built up in Part 4. So you might expect the null distribution to be normal too. It almost is, but not quite.
-
-The spread of the null distribution is the SE, and the SE depends on σ. We don't know σ; we estimated it from our data (Part 5). That estimate varies from sample to sample, which means the SE itself varies from sample to sample. If a sample produces an unusually small SD, the SE is too small and our estimate looks unusually far from the null. If the SD comes out large, the SE is too large and our estimate looks unusually close.
-
-To make this concrete: say a sample mean comes out at 5 cm with n = 5. If that sample produced a small SD of 4 cm, the SE is only `r round(4 / sqrt(5), 1)` cm and the estimate sits `r round(5 / (4 / sqrt(5)), 1)` SEs from the null — further than the data warrant. If the SD came out large at 12 cm, the SE inflates to `r round(12 / sqrt(5), 1)` cm and the same estimate sits only `r round(5 / (12 / sqrt(5)), 1)` SEs out.
-
-This extra variability in the SE gives the null distribution heavier tails than the normal. We can see it directly by simulating estimates under μ = 0, dividing each by its own estimated SE, and comparing to what we'd get with σ fixed:
+To find out, we assume that μ is 155 cm. The value we propose is called the **null value**, and the claim that μ equals it is the **null hypothesis**. Under this hypothesis, we know which estimates to expect: they follow a normal distribution centered on 155 cm, and its standard deviation is the standard error, which we estimated at `r round(se, 2)` cm.
 
 ```{r}
-#| label: fig-known-vs-estimated
-#| fig-cap: "With a fixed σ, standardized estimates follow the standard normal. With estimated σ, the tails are heavier. Small samples (n = 5) make the difference visible."
-set.seed(42)
-
-n_simulations <- 1000
-n_small <- 5
-
-compare_t <- bind_rows(
-  tibble(
-    t = replicate(n_simulations, {
-      sim <- rnorm(n_small, mean = 0, sd = sample_sd)
-      mean(sim) / (sample_sd / sqrt(n_small))
-    }),
-    sigma = "Fixed σ"
-  ),
-  tibble(
-    t = replicate(n_simulations, {
-      sim <- rnorm(n_small, mean = 0, sd = sample_sd)
-      mean(sim) / (sd(sim) / sqrt(n_small))
-    }),
-    sigma = "Estimated σ"
-  )
+#| label: fig-null-value
+#| fig-cap: "The estimates to expect if μ were 155 cm. The dashed line marks our estimate."
+#| fig-height: 4.5
+tibble(
+  estimate = seq(155 - 4 * se, 155 + 4 * se, length.out = 500),
+  density = dnorm(estimate, mean = 155, sd = se)
 ) |>
-  mutate(sigma = factor(sigma, levels = c("Fixed σ", "Estimated σ")))
-
-overlay <- bind_rows(
-  tibble(
-    x = seq(-8, 8, length.out = 500),
-    density = dnorm(x),
-    sigma = "Fixed σ"
-  ),
-  tibble(
-    x = seq(-8, 8, length.out = 500),
-    density = dt(x, df = n_small - 1),
-    sigma = "Estimated σ"
-  )
-) |>
-  mutate(sigma = factor(sigma, levels = c("Fixed σ", "Estimated σ")))
-
-ggplot(compare_t, aes(x = t)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 0.5) +
-  geom_line(
-    data = overlay,
-    aes(x = x, y = density),
-    linetype = "dashed",
-    linewidth = 0.8
-  ) +
-  facet_wrap(~sigma, ncol = 1) +
-  coord_cartesian(xlim = c(-8, 8)) +
-  labs(x = "Standardized estimate", y = "Density") +
+  ggplot(aes(x = estimate, y = density)) +
+  geom_line(linewidth = 1, color = primary) +
+  geom_vline(xintercept = sample_mean, linetype = "dashed", linewidth = 0.75) +
+  labs(x = "Estimate of μ (cm)", y = "Density") +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
-With a fixed σ, the standardized estimates match the standard normal (top panel). With estimated σ, the tails are noticeably heavier (bottom panel). The dashed curve in the bottom panel is the **t-distribution**, and it fits the simulated values well.
+Our estimate is not in the center of this distribution, but it's not far out in the tails either. If μ were 155 cm, an estimate like ours would be nothing unusual.
 
-The t-distribution was derived for exactly this purpose: to describe what happens when we standardize an estimate using an estimated SE rather than a known one.^[It was first published in 1908 by William Gosset, who wrote under the pseudonym "Student" — which is why it's often called Student's t-distribution.]
+## Measuring in standard errors
 
-## The t-value
+```{r}
+#| label: t-values
+#| include: false
+minus <- function(x, digits = 2) {
+  sub("-", "−", formatC(x, format = "f", digits = digits))
+}
+no_zero <- function(p, digits = 2) {
+  sub("^0", "", formatC(p, format = "f", digits = digits))
+}
 
-The t-distribution is a family of distributions, indexed by a single parameter — degrees of freedom (df). Each one is centered at 0 with a scale of 1. To compare our estimate against it, we put our estimate on the same scale: subtract the null value (centering at 0), divide by the SE (scaling to 1):
+t_155 <- (sample_mean - 155) / se
+t_156 <- (sample_mean - 156) / se
+p_155 <- 2 * pt(-abs(t_155), df = n - 1)
+```
 
-$$t = \frac{\text{Estimate} - \text{null value}}{\text{SE}} = \frac{`r round(sample_mean, 2)` - 0}{`r round(se, 2)`} \approx `r round(t_vs_0, 0)`$$
+Whether a difference of `r round(155 - sample_mean, 1)` cm is a lot depends on how much estimates vary. With 10 people, the standard error would be `r round(sample_sd / sqrt(10), 1)` cm, and an estimate `r round(155 - sample_mean, 1)` cm from μ would be closer than most. With 10,000 people, it would be `r round(sample_sd / sqrt(10000), 2)` cm, and we'd hardly ever see an estimate that far off. The difference in cm is the same each time, but our estimate would be in a very different place in the distribution of estimates. To get a number for that place, we divide the difference by the standard error, because the standard error tells us how far estimates typically land from μ:
 
-That standardized value is the **t-value**. It tells us where our estimate falls in the t-distribution, in units of the SE.
+t = (estimate − null value) / SE
 
-Writing the subtraction of 0 explicitly might seem redundant — `r round(sample_mean, 2)` − 0 is just `r round(sample_mean, 2)` — but it's worth keeping as a reminder that there's always a null hypothesis behind the formula, even when the null value is 0.
+The result is called the **t-value**. For our heights, t = (`r sprintf("%.2f", sample_mean)` − 155) / `r round(se, 2)` = `r minus(t_155)`. Our estimate is about one standard error below 155 cm, so it's off by about as much as estimates typically are. If we'd proposed 156 cm, the t-value would be `r minus(t_156)`, which puts our estimate far out in the tail:
 
-This standardization step had a practical purpose before computers: probabilities for the t-distribution were compiled into printed tables that anyone could look up, regardless of their specific SE or null value. Computers handle the arithmetic now, but the t-value remains the form everything gets reported in — including in `lm()`'s output.
+```{r}
+#| label: fig-two-null-values
+#| fig-cap: "The estimates to expect under two null values, in standard errors from the null value. The dashed lines mark our estimate."
+null_labels <- c("Null value: 155 cm", "Null value: 156 cm")
 
-For example, if we wanted to test μ = 155 cm, the same formula handles it:
+crossing(
+  label = null_labels,
+  ses = seq(-4, 4, length.out = 500)
+) |>
+  ggplot(aes(x = ses, y = dnorm(ses))) +
+  geom_line(linewidth = 1, color = primary) +
+  geom_vline(
+    data = tibble(
+      label = null_labels,
+      t = (sample_mean - c(155, 156)) / se
+    ),
+    aes(xintercept = t),
+    linetype = "dashed",
+    linewidth = 0.75
+  ) +
+  facet_wrap(~label, ncol = 1) +
+  labs(x = "Standard errors from the null value", y = "Density") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
 
-$$t = \frac{`r round(sample_mean, 2)` - 155}{`r round(se, 2)`} \approx `r round(t_vs_155, 2)`$$
+## The t-distribution
 
-`lm()` defaults to a null value of 0 for every coefficient it reports, so that's the case we'll mostly work with.
+The `r round(se, 2)` cm we divided by is an estimate. The standard error is calculated from σ, which we don't know. We could propose a value for σ, like we did for μ. But if our estimate then didn't fit, we couldn't tell which of the two values was the problem, and μ is the one we want to know about. So we only propose a value for μ, and we estimate σ from our sample.
+
+That means the t-value varies from sample to sample for two reasons: the estimate of μ varies, and so does the standard error we divide by. To see what the second one does, we can simulate samples of 5 people, whose SDs vary a lot, with μ at 155 cm. In a simulation we choose σ ourselves, so we can divide each sample's difference from 155 cm by the standard error based on σ, and also by the one estimated from the sample's own SD:
+
+```{r}
+#| label: fig-known-vs-estimated
+#| fig-cap: "The same 10,000 simulated samples of 5, with the difference from 155 cm divided by the standard error based on σ (top) and by each sample's own standard error (bottom). The dashed line is a normal distribution."
+set.seed(42)
+
+n_simulations <- 10000
+n_small <- 5
+
+# Draw samples and keep the mean and SD of each one
+simulate_samples <- function(sigma) {
+  replicate(n_simulations, {
+    heights <- rnorm(n_small, mean = 155, sd = sigma)
+    c(mean = mean(heights), sd = sd(heights))
+  }) |>
+    t() |>
+    as_tibble()
+}
+
+samples <- simulate_samples(sample_sd) |>
+  mutate(
+    known = (mean - 155) / (sample_sd / sqrt(n_small)),
+    estimated = (mean - 155) / (sd / sqrt(n_small))
+  )
+
+beyond_3_known <- mean(abs(samples$known) > 3)
+beyond_3_estimated <- mean(abs(samples$estimated) > 3)
+
+samples |>
+  pivot_longer(c(known, estimated), names_to = "se", values_to = "ses") |>
+  mutate(
+    se = factor(
+      se,
+      levels = c("known", "estimated"),
+      labels = c(
+        "Standard error based on σ",
+        "Each sample's own standard error"
+      )
+    )
+  ) |>
+  ggplot(aes(x = ses)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.25,
+    boundary = 0
+  ) +
+  stat_function(fun = dnorm, linetype = "dashed", linewidth = 1, n = 500) +
+  facet_wrap(~se, ncol = 1) +
+  coord_cartesian(xlim = c(-6, 6)) +
+  labs(x = "Standard errors from 155 cm", y = "Density") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
+
+In the top panel, every difference is divided by the same number. That only changes the unit, so the result is still a normal distribution. In the bottom panel, more samples end up far from the center: `r round(100 * beyond_3_estimated, 1)`% land more than 3 standard errors from 155 cm, compared to `r round(100 * beyond_3_known, 1)`% in the top panel. The samples are the same in both panels, so these heavier tails come from the estimated standard errors.
+
+The reason is that SDs that are too small have a larger effect than SDs that are too large. When a sample's SD is half of σ, its mean ends up twice as many standard errors from 155 cm as it would with σ known. When the SD is one and a half times σ, the mean ends up at two thirds of the distance. This happens equally on both sides, because a sample with a small SD is just as likely to have a mean above 155 cm as below it. Both tails get heavier, and the distribution stays symmetric. We can see this by plotting each sample's SD against how many of its own standard errors its mean is from 155 cm:
+
+```{r}
+#| label: fig-sd-and-tails
+#| fig-cap: "The SD of 1,000 of the simulated samples and how far their means are from 155 cm, in their own standard errors. The dashed line marks σ. The samples in full color are more than 3 standard errors from 155 cm."
+below_sigma <- samples |>
+  filter(abs(estimated) > 3) |>
+  summarize(proportion = mean(sd < sample_sd)) |>
+  pull(proportion)
+
+samples |>
+  slice_head(n = 1000) |>
+  ggplot(aes(x = sd, y = estimated, alpha = abs(estimated) > 3)) +
+  geom_point(size = 2, color = primary) +
+  geom_vline(xintercept = sample_sd, linetype = "dashed", linewidth = 0.75) +
+  scale_alpha_manual(values = c(0.3, 1), guide = "none") +
+  labs(x = "Sample SD (cm)", y = "Standard errors from 155 cm")
+```
+
+The smaller the SD, the further the samples fan out, both up and down. To the right of the dashed line, where the SD is too large, they stay closer to 0. Nearly all samples that ended up more than 3 standard errors from 155 cm (`r round(100 * below_sigma, 1)`%) have an SD that's too small.
+
+The distribution we get when we divide by each sample's own standard error is the **t-distribution**.^[It was published in 1908 by William Gosset, who wrote under the pseudonym "Student", which is why it's often called Student's t-distribution.] It tells us which t-values we'd expect if μ were equal to the null value.
+
+## Do we need to know σ?
+
+To simulate the t-values above, we had to choose a value for σ, and we used our estimate of `r round(sample_sd, 1)` cm. We don't know σ, so if another σ led to a different distribution, we wouldn't know which one to use. We can check this by repeating the simulation with a σ of 4, 8, and 16 cm:
+
+```{r}
+#| label: fig-sigma-cancels
+#| fig-cap: "10,000 simulated samples of 5 at three values of σ: the sample means in cm (left) and the t-values of the same samples (right). t-values beyond −6 and 6 are not shown."
+#| fig-height: 6.5
+set.seed(42)
+
+tibble(sigma = c(4, 8, 16)) |>
+  mutate(samples = map(sigma, simulate_samples)) |>
+  unnest(samples) |>
+  mutate(t = (mean - 155) / (sd / sqrt(n_small))) |>
+  pivot_longer(c(mean, t), names_to = "measure") |>
+  filter(measure == "mean" | abs(value) < 6) |>
+  mutate(
+    sigma = factor(paste("σ =", sigma), levels = paste("σ =", c(4, 8, 16))),
+    measure = factor(
+      measure,
+      levels = c("mean", "t"),
+      labels = c("Sample mean (cm)", "t-value")
+    )
+  ) |>
+  ggplot(aes(x = value)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = \(x) if (mean(x) > 100) 2 else 0.5,
+    boundary = 0
+  ) +
+  facet_grid(sigma ~ measure, scales = "free_x", switch = "x") +
+  labs(x = NULL, y = "Density") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(
+    strip.placement = "outside",
+    strip.text.x.bottom = element_text(size = 16, margin = margin(t = 6)),
+    strip.text.y = element_text(angle = 0),
+    panel.spacing.x = unit(24, "pt"),
+    panel.spacing.y = unit(16, "pt")
+  )
+```
+
+The sample means on the left spread out further when heights vary more. The t-values on the right have the same distribution each time. When heights vary twice as much, the means land twice as far from 155 cm, but the SDs of the samples are twice as large too, and so are the standard errors we calculate from them. Dividing one by the other cancels out the difference. The t-distribution is therefore the same whatever σ is, and we can use it without knowing σ.
 
 ## Degrees of freedom
 
-The t-distribution still has one parameter we haven't pinned down: degrees of freedom. You've likely seen the term before — it appears at the bottom of every `lm()` summary as "residual degrees of freedom." If you're like me, this is one of those terms where you might have an inkling of what it means, but that's as close as it gets. So let's try to get a better understanding of it.
-
-In this context, degrees of freedom is just a name for the n − 1 that comes out of estimating σ. To estimate σ, we compute deviations of each observation from μ — which we don't know. So we use the sample mean instead. That substitution introduces a bias: the sample mean always sits at the center of the observed data, so deviations from it are systematically smaller than deviations from μ would be. Dividing by n − 1 rather than n corrects for that bias — I go into this in detail in [a separate post on why we divide by n − 1 to calculate the variance of a sample](../../individual/4-why-divide-by-n-1/4-why-divide-by-n-1.qmd). The n − 1 that comes out of that correction is the degrees of freedom.^[There is a more general explanation of the name: 'degrees of freedom' describes how many values in a set are free to vary. Because we compute deviations from the sample mean, those deviations must sum to exactly zero — if you know n − 1 of them, the last one is fully determined. So only n − 1 deviations are free to take any value; the final one is fixed. That's where the name comes from, and it's a general concept that appears throughout statistics wherever estimation introduces a dependency like this. I personally think this description of degrees of freedom is rarely useful, which is why I've relegated it to a footnote.]
-
-For our data, df = n − 1 = `r n - 1`. The t-distribution was derived specifically for the t-value as we've defined it — (estimate − null value) / SE — where the SE uses the bias-corrected sample SD.
-
-The t-distribution becomes more like the normal as df grows. With a small sample, the sample SD is imprecise (Part 5), making the SE variable and the tails heavy. With more observations, σ is estimated more reliably, the SE stabilizes, and the t-distribution converges toward the standard normal:
+The shape of the t-distribution does depend on the sample size, because the sample size determines how precisely we can estimate σ. In Part 5, we saw that this precision depends on the degrees of freedom, here n − 1, and those are the only parameter the t-distribution has. With more degrees of freedom, the standard error varies less from sample to sample and the tails get lighter, until the t-distribution is practically the same as the normal distribution:
 
 ```{r}
 #| label: fig-t-convergence
-#| fig-cap: "The t-distribution converges to the standard normal as degrees of freedom increase"
+#| fig-cap: "The t-distribution at three sample sizes, compared to a normal distribution"
 x_range <- seq(-5, 5, length.out = 500)
+curve_labels <- c("n = 3", "n = 5", "n = 15", "Normal")
 
-convergence <- bind_rows(
-  tibble(x = x_range, density = dt(x_range, df = 9), label = "n = 10"),
-  tibble(x = x_range, density = dt(x_range, df = 29), label = "n = 30"),
-  tibble(x = x_range, density = dt(x_range, df = 351), label = "n = 352"),
+bind_rows(
+  tibble(x = x_range, density = dt(x_range, df = 2), label = "n = 3"),
+  tibble(x = x_range, density = dt(x_range, df = 4), label = "n = 5"),
+  tibble(x = x_range, density = dt(x_range, df = 14), label = "n = 15"),
   tibble(x = x_range, density = dnorm(x_range), label = "Normal")
 ) |>
-  mutate(
-    label = factor(label, levels = c("n = 10", "n = 30", "n = 352", "Normal"))
-  )
-
-ggplot(convergence, aes(x = x, y = density, color = label, linetype = label)) +
+  mutate(label = factor(label, levels = curve_labels)) |>
+  ggplot(aes(x = x, y = density, color = label, linetype = label)) +
   geom_line(linewidth = 1) +
   scale_color_manual(
     values = c(
-      scales::alpha("black", 0.35),
+      scales::alpha("black", 0.3),
       scales::alpha("black", 0.6),
       "black",
       primary
     )
   ) +
   scale_linetype_manual(values = c("solid", "solid", "solid", "dashed")) +
-  labs(
-    x = "Value",
-    y = "Density",
-    color = NULL,
-    linetype = NULL
-  ) +
+  labs(x = "t-value", y = "Density", color = NULL, linetype = NULL) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
-At n = 10 (df = 9), the tails are clearly heavier than the normal. By n = 352 (df = 351), the two are nearly indistinguishable.
+With 5 people, `r round(100 * 2 * pt(-2, df = 4))`% of the t-distribution lies more than 2 standard errors from the center, compared to `r round(100 * 2 * pnorm(-2))`% of the normal distribution. If we used the normal distribution for such a small sample, we'd think estimates that far out are rarer than they are. The difference is already small with 15 people, and with our `r n` people we wouldn't be able to tell the two curves apart. That's why we could use a normal distribution for our own estimate at the start of this post.
+
+## The p-value
+
+We now know which t-values to expect if μ were 155 cm, so we can put a number on how well our estimate fits. For `r n` people, the t-values follow a t-distribution with `r n - 1` degrees of freedom. An estimate of exactly 155 cm would have a t-value of 0, and ours has a t-value of `r minus(t_155)`:
+
+```{r}
+#| label: fig-p-value
+#| fig-cap: "The t-values to expect if μ were 155 cm. The dashed line marks our t-value. The shaded areas are the t-values at least as far from 0 as ours."
+t_155 <- (sample_mean - 155) / se
+
+t_curve <- tibble(
+  t = seq(-4, 4, length.out = 1000),
+  density = dt(t, df = n - 1)
+)
+
+ggplot(t_curve, aes(x = t, y = density)) +
+  geom_area(data = filter(t_curve, t <= -abs(t_155)), fill = primary) +
+  geom_area(data = filter(t_curve, t >= abs(t_155)), fill = primary) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = t_155, linetype = "dashed", linewidth = 0.75) +
+  labs(x = "t-value", y = "Density") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+```
+
+The shaded areas contain the t-values that are at least as far from 0 as ours. The proportion of the distribution they cover is the **p-value**:
+
+```{r}
+#| label: p-155
+2 * pt(-abs(t_155), df = n - 1)
+```
+
+If μ were 155 cm, about a third of samples of `r n` people would have a t-value at least this far from 0. We look at all of those, and not only at samples with exactly our t-value, because any exact t-value is extremely improbable, even one of exactly 0. We also count both sides, because the null hypothesis is that μ equals 155 cm, and an estimate `r round(155 - sample_mean, 1)` cm above it would fit just as badly as one `r round(155 - sample_mean, 1)` cm below it. This is called a **two-sided test**, and it's the one `lm()` reports.^[In a one-sided test, the hypothesis has a direction. If we only want to know whether μ is below 155 cm, the null hypothesis is that μ is 155 cm or more, and only estimates below 155 cm count against it. The p-value is then just the shaded area on the left, `r no_zero(p_155 / 2)`. We'd have to choose the direction before seeing the data. If we picked the side our estimate happens to be on, we'd halve the p-value no matter what the data show.]
+
+When the p-value is small, either the null value is wrong or we happened to get an unusual sample. The smaller the p-value, the more unusual our sample would have to be, and at some point we no longer accept that explanation and rule the null value out. Where that point lies is up to us. Most researchers use a cutoff of .05, and call a result with a p-value below it **statistically significant**. That cutoff is a convention, and .04 or .06 could work just as well. Whatever the cutoff, we could be mistaken, because unusual samples do occur.
+
+Here are the results if we test 154, 155, and 156 cm:
+
+```{r}
+#| label: tbl-null-values
+#| tbl-cap: "Tests of three null values for μ"
+tibble(null_value = c(154, 155, 156)) |>
+  mutate(
+    t = (sample_mean - null_value) / se,
+    p = 2 * pt(-abs(t), df = n - 1)
+  ) |>
+  mutate(
+    null_value = paste(null_value, "cm"),
+    t = sub("-", "−", sprintf("%.2f", t)),
+    p = if_else(p < .001, "< .001", sub("^0", "", sprintf("%.2f", p)))
+  ) |>
+  knitr::kable(col.names = c("Null value", "t-value", "p-value"), align = "rrr")
+```
+
+With a cutoff of .05, we can rule out 156 cm, but not 155 cm. That doesn't mean that μ is 155 cm, because we can't rule out 154 cm either, and μ can't be both. A test can rule out a value, but it can't confirm one.
+
+We tested three values here to show this, but normally we'd test one value that we have a reason to be interested in. Trying values until we can rule one out wouldn't tell us much, because there's always a value far enough from our estimate to be ruled out.
 
 ## Back to lm()
 
@@ -226,18 +352,40 @@ model <- lm(height ~ 1, data = data)
 summary(model)
 ```
 
-The t value column shows `r round(coef(summary(model))["(Intercept)", "t value"], 1)`. That's the estimate minus the null value of 0, divided by the SE:
+The "t value" column contains the t-value, our estimate divided by its standard error: `r sprintf("%.2f", sample_mean)` / `r sprintf("%.4f", se)` = `r round(sample_mean / se, 1)`. The null value is missing from that calculation because `lm()` uses 0, and subtracting 0 changes nothing. Pr(>|t|) is the p-value: the probability of a t-value at least this far from 0 in either direction, if μ were 0. It's too small for R to show, so the output only says that it's below 2e-16. The stars summarize the p-value, with three stars for anything below .001.
 
-$$t = \frac{`r round(sample_mean, 2)` - 0}{`r round(se, 2)`} \approx `r round(t_vs_0, 0)`$$
+Nobody would propose an average height of 0 cm, so ruling it out tells us nothing new. `lm()` tests it anyway because it doesn't know which value we're interested in, and in models with predictors 0 is often the one we want. There, a parameter can describe how much height differs between men and women, for example, and 0 means that it doesn't.
 
-Every t-value in the output locates an estimate within the null distribution, expressed in units of the SE. The residual degrees of freedom in the last line of the output — `r n - 1` — is the df = n − 1 we just discussed: the same n − 1 from the sample SD.
+To test 155 cm with `lm()`, we can subtract 155 from every height. If heights have a μ of 155 cm, these new values have a μ of 0, so the default test becomes the one we want:
+
+```{r}
+#| label: model-155
+model_155 <- lm(I(height - 155) ~ 1, data = data)
+summary(model_155)$coefficients
+```
+
+The estimate is now the difference between our sample mean and 155 cm, and the t-value and p-value are the ones we calculated ourselves.
+
+## What the p-value doesn't tell us
+
+A p-value of `r no_zero(p_155)` is easily read as a `r round(100 * p_155)`% probability that μ is 155 cm. But we calculated it by assuming that μ is 155 cm. It describes the estimates to expect under that assumption, so it can't also tell us how probable the assumption is.
+
+```{r}
+#| label: p-larger-sample
+#| include: false
+n_larger <- 1500
+t_larger <- (sample_mean - 155) / (sample_sd / sqrt(n_larger))
+p_larger <- 2 * pt(-abs(t_larger), df = n_larger - 1)
+```
+
+The p-value also doesn't tell us how large a difference is, because it depends on the sample size as well. If we'd measured 1,500 people and found the same mean and SD, the standard error would be smaller, the p-value would be `r no_zero(p_larger)`, and with a cutoff of .05 we'd rule out 155 cm. The difference would still be `r round(155 - sample_mean, 1)` cm. Whether that's large enough to matter is something we have to judge in cm.
 
 ## Summary
 
-Hypothesis testing asks whether our estimate could plausibly come from a world where the null hypothesis is true. The null hypothesis specifies a value for the parameter, which fixes a null distribution: centered at the null value, with spread SE.
+To test a value of μ, the **null value**, we assume that μ equals it and check whether our estimate is one we'd then expect. The **t-value** is the difference between our estimate and the null value, divided by the standard error, because the standard error tells us how far estimates typically land from μ.
 
-Because we estimate σ from our data, the SE itself varies from sample to sample, giving the null distribution heavier tails than the normal. That distribution is the **t-distribution** — a family indexed by degrees of freedom (df = n − 1).
+The standard error is itself an estimate, and in some samples it comes out much too small. That's why t-values follow the **t-distribution**, which has heavier tails than the normal distribution. It's the same whatever σ is, and its tails get lighter as the degrees of freedom increase.
 
-To compare our estimate to the t-distribution, we put it on the same scale: subtract the null value, divide by the SE. The result is the **t-value**. It tells us where our estimate falls in the null distribution, in units of the SE.
+The **p-value** is the proportion of the t-distribution at least as far from 0 as our t-value. If it's small, usually below .05, we rule the null value out. If it isn't, the null value remains possible, along with others.
 
-In Part 7, we'll use the t-distribution to answer one final question: if the null value were the parameter, how unusual would a t-value this large be?
+For our heights, we could rule out 156 cm, but not 154 or 155 cm. In Part 7, we work out all the values of μ that we can't rule out. Together they form a range, the confidence interval.

@@ -2,6 +2,7 @@
 title: "Understanding Regression (Part 5): Uncertainty in σ"
 description: "In Part 4, we looked at how much our estimate of μ would vary from sample to sample. In this post, we do the same for our estimate of σ, which leads to degrees of freedom."
 date: 2026-12-25
+updated: 2026-12-26
 series:
   name: Understanding Regression
   part: 5
@@ -258,4 +259,4 @@ A sample is also less spread out around its own mean than around μ, so averagin
 
 The standard error of μ is calculated from our estimate of σ, which makes it an estimate as well.
 
-We now know how much our estimates of μ and σ would vary from sample to sample, but not which values of μ are plausible given the one estimate we have. In Part 6, we propose a value for μ and check whether our estimate fits with it.
+We now know how much our estimates of μ and σ would vary from sample to sample, but not which values of μ are plausible given the one estimate we have. In [Part 6](/blog/6-understanding-regression-part-6), we propose a value for μ and check whether our estimate fits with it.

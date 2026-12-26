@@ -7,7 +7,7 @@
 
 - **No "true" values.** Avoid language like "the true mean" or "the true parameter." We are working with models and estimates, not asserting the existence of a ground truth.
 
-- **n − 1 is a bias correction, not "information".** Explain degrees of freedom as in the n − 1 post (`content/posts/individual/4-why-divide-by-n-1`): we measure spread from the sample mean as a stand-in for μ; the sample mean sits where squared differences are smallest (Part 3), so they miss its own variance around μ (σ²/n per observation) and sum, on average, to (n − 1)σ². μ's SE has n because the sample mean needs no stand-in. "Free to vary" appears only as the origin of the name, flagged as not an explanation. σ's SE has n − 1 because the correction scales up every estimate, and with it the spread between estimates from different samples.
+- **n − 1 is a bias correction, not "information".** Explain degrees of freedom as in the n − 1 post (`content/posts/individual/4-why-divide-by-n-1`): we measure spread from the sample mean as a stand-in for μ; the sample mean sits where squared differences are smallest (Part 3), so they miss its own variance around μ (σ²/n per observation) and sum, on average, to (n − 1)σ². μ's SE has n because the sample mean needs no stand-in. Keep the correction and the degrees of freedom apart: the degrees of freedom are a count (observations minus parameters estimated first) that equals the number we divide by. "Free to vary" appears only as the origin of the name, flagged as not an explanation. σ's SE has n − 1 because the correction scales up every estimate, and with it the spread between estimates from different samples.
 
 ## Writing procedure (follow for every draft and every edit)
 
@@ -27,7 +27,7 @@ The rules are in the vault's Writing Style note. These steps apply them. Do ever
 5. **Cut.** Check every paragraph against its line in the plan, every number for what the reader does with it, and every "because", "so" and "that's why" for a reason that isn't the claim in other words. Derivations go in footnotes, but the body always gives the reason in words. Never tell the reader that something "takes some math": that asks them to take it on trust. Delete what fails.
 6. **Fresh reader** on the final text, as in the Writing Style note. Repeat this if the explanation changes afterwards.
 
-When Willem flags a sentence, find out which step above failed and redo the paragraph from there. Don't add a sentence next to it, and leave passages that aren't affected alone.
+When Willem flags a sentence, find out which step above failed and redo the paragraph from there. Don't add a sentence next to it, and leave passages that aren't affected alone. After any edit, reread the whole section in order.
 
 ## Series structure and goals (decided 2026-11-04)
 
@@ -51,6 +51,8 @@ Hypothesis testing is **elimination**, not identification. The logic in order:
 4. Each value we can rule out narrows the range of plausible values — not as satisfying as knowing what the parameter is, but still useful
 
 The null hypothesis proposes a model. The t-value locates our estimate within that model's sampling distribution. The p-value is the probability of landing that far out. Do not frame the t-value as a "distance score" from a reference value.
+
+Elimination describes what a test result can tell us (it can rule a value out, not confirm one). Don't present it as a strategy of testing values until one is rejected: some value can always be ruled out, so a test is only informative for a value we have a reason to test. Testing all values (Part 7) is different, because there we report every value that remains.
 
 ## Conceptual foundation for the p-value post (resolved)
 

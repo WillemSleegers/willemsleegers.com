@@ -5,6 +5,7 @@ description: >-
   sample. In this post, we do the same for our estimate of σ, which leads to
   degrees of freedom.
 date: 2026-12-25T00:00:00.000Z
+updated: 2026-12-26T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 5
@@ -399,8 +400,9 @@ makes it an estimate as well.
 
 We now know how much our estimates of μ and σ would vary from sample to
 sample, but not which values of μ are plausible given the one estimate
-we have. In Part 6, we propose a value for μ and check whether our
-estimate fits with it.
+we have. In [Part
+6](../../../../blog/6-understanding-regression-part-6), we propose a
+value for μ and check whether our estimate fits with it.
 
 [^1]: Strictly speaking, this makes the variance (the squared SD) come
     out right on average. The SD itself is still slightly too small,

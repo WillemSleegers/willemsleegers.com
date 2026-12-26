@@ -111,37 +111,50 @@ Structure (rewritten 2026-12-25 around the ideas instead of the formula): recap 
 - [x] **5.5 Stale figures.** Removed `fig-known-vs-estimated` and `fig-t-convergence` from `public/figures/`.
 - [x] **5.6 Closing bridge.** (2026-12-24) One or two sentences at the end: we know how much the estimates vary, not yet which values of μ are plausible; Part 6 turns the question around.
 - [x] **5.7 Part 3 cross-reference** (2026-12-24): now reads "We'll see what degrees of freedom are in Part 5", since their use in the t-distribution is Part 6.
-- [ ] **5.8 Files.** Old Part 6's file is the base for new Part 6. Old Part 7's p-value content merges into new Part 6; the `7-…` file becomes the CI post.
+- [x] **5.8 Files.** Part 6 is rewritten. The old `7-…` stub is removed (2026-12-26); Part 7 starts from a new file.
 - [x] **5.9 Set a real date on publish** (2026-12-25), and link Part 4 → Part 5.
 - [x] **5.10 Part 4 figure colour** (2026-12-24): dropped the hardcoded `#15803D`; the dashed line is now black, as in Part 5.
 
 ## 6. New Part 6: testing and the p-value
 
-Built from old Part 6's testing sections (`6-understanding-regression-part-6.qmd`), old Part 7's p-value draft (git HEAD), and `understanding-regression-part6-t-material.md`. CIs split off into Part 7 (2026-11-04) because Part 6 now also carries the t-distribution.
+Built from old Part 6's testing sections (`6-understanding-regression-part-6.qmd`), old Part 7's p-value draft (`git show efd5be4:content/posts/series/understanding-regression/7-understanding-regression-part-7.qmd`), and `understanding-regression-part6-t-material.md`. CIs split off into Part 7 (2026-11-04) because Part 6 now also carries the t-distribution.
 
-- [ ] **6.0 Bridge from uncertainty to testing** (NOTES.md steps 1–3). Opens the post: the SE says how much estimates vary around μ, but we don't know μ and many values are consistent with our estimate, so we propose a value and check whether our estimate fits.
-- [ ] **6.1 Testing logic** (from old 6, elimination framing per NOTES.md).
+**What Part 5 leaves the reader with** (as published 2026-12-25): σ's estimate varies; dividing by n − 1 corrects for measuring from the sample mean, and that number is the degrees of freedom; the SE of μ is itself an estimate (table: σ known vs σ estimated at n = 5 / 50 / 352, from a third to over one and a half times the known-σ value at n = 5). Part 5 doesn't mention the t-distribution, so Part 6 introduces it from scratch. That table is its natural starting point. Its last sentence promises that Part 6 proposes a value for μ and checks whether our estimate fits with it.
+
+**Structure (rewritten 2026-12-26 after Willem's comments).** Order: recap → could μ be 155 cm? → measuring in standard errors → the t-distribution → do we need to know σ? → degrees of freedom → the p-value → back to lm() → what the p-value doesn't tell us → summary. Replaces the 2026-12-25 draft, which put the p-value before the t-distribution. That order needed a simulation before the reader knew what it was for, and left "why don't we propose a σ too?" open for a whole section.
+
+- **Two separate reasons.** Why the SE: it tells us how far estimates typically land from μ (no "why not the SD?" paragraph; Willem cut it, since readers aren't likely to make that mistake). What if the SE is itself an estimate: the t-distribution. Don't explain the first through σ canceling out; that has its own section after the t-distribution, with its own figure. Together with the heavy tails it went too fast.
+- **Why we don't propose a σ:** a poor fit could then be due to either value. In the body, not in a footnote.
+- **No "couldn't we use Part 4's simulation?" aside.** Assume the null value from the start.
+- **The cutoff comes before any value is ruled out**, then a table tests 154 (p = .15), 155 (p = .33) and 156 cm (p < .001) together. They show elimination and set up Part 7.
+- **Testing 155 cm with `lm()`**: `lm(I(height - 155) ~ 1)`, which Part 1 promised.
+- Published 2026-12-26, with a link from the end of Part 5.
+
+- [x] **6.0 Bridge from uncertainty to testing** (NOTES.md steps 1–3). Opens the post: the SE says how much estimates vary around μ, but we don't know μ and many values are consistent with our estimate, so we propose a value and check whether our estimate fits.
+- [x] **6.1 Testing logic** (from old 6, elimination framing per NOTES.md).
   - Null value, null hypothesis, null model.
   - "0 is the most common null" said three times; keep once.
   - "Why not test σ" paragraph → footnote.
   - Cut "asking whether there is anything worth explaining at all" (wrong for an intercept-only height model).
-- [ ] **6.2 Backwards argument.**
+- [x] **6.2 Backwards argument.**
   - Fix the slip: old 6 says using our sampling distribution assumes "the very claim we're trying to evaluate", but the claim under test is μ = null value, not μ = estimate.
   - Use Part 4's point: the center is wherever we put μ, so to ask about 155 cm, put it at 155.
   - Acknowledge the number comes out the same here (symmetric, same SE); what differs is what the probability is conditioned on.
-- [ ] **6.3 Running example: 155 cm.** Mention 0 once as lm()'s default and flag it as trivial for heights (review checklist item 4).
-- [ ] **6.4 The t-distribution** (from the set-aside file), reworked around the null model. Keep: SE from σ vs estimated SE simulation at n = 5, heavy tails from the asymmetry of dividing (verified by simulation: mirroring the SD distribution so most SDs are too large still gives ~10× the normal's tail beyond 3 SEs), convergence figure. Use Part 5's degrees of freedom; don't re-explain them. Drop "distance" wording (NOTES.md).
-- [ ] **6.5 t-value**: where our estimate falls in the null model, in estimated SEs. Printed-tables rationale as a side note. No "distance score" framing.
-- [ ] **6.6 Replace "world" language**: "if μ really were 0" → "if μ were 0"; "a world where the null hypothesis is true" → "the null model".
-- [ ] **6.7 The p-value.**
+- [x] **6.3 Running example: 155 cm.** Mention 0 once as lm()'s default and flag it as trivial for heights (review checklist item 4).
+- [x] **6.4 The t-distribution** (from the set-aside file), reworked around the null model. Keep: SE from σ vs estimated SE simulation at n = 5, heavy tails from the asymmetry of dividing (verified by simulation: mirroring the SD distribution so most SDs are too large still gives ~10× the normal's tail beyond 3 SEs), convergence figure. Use Part 5's degrees of freedom; don't re-explain them. Drop "distance" wording (NOTES.md).
+- [x] **6.5 t-value**: where our estimate falls in the null model, in estimated SEs. Printed-tables rationale as a side note. No "distance score" framing.
+- [x] **6.6 Replace "world" language**: "if μ really were 0" → "if μ were 0"; "a world where the null hypothesis is true" → "the null model".
+- [x] **6.7 The p-value.**
   - 155 cm example: simulate t-values under μ = 155 and shade the tails. The p-value is the tail area.
   - "At least as extreme" and "both tails" explanations (reuse from the old Part 7 draft).
   - What the p-value is not (briefly).
   - Back to lm(): `Pr(>|t|)`, stars, the trivial test against 0.
-- [ ] **6.8 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification.
-- [ ] **6.9 Em dashes.** Old Part 6 has 17.
+- [x] **6.8 Apply the scoped frequency rule.** No "if we repeated the study, 5% of the time…" justification.
+- [x] **6.9 Em dashes.** Old Part 6 has 17.
 
 ## 7. New Part 7: confidence intervals
+
+Starts from a new file. Part 6 ends with: 154 and 155 cm can't be ruled out, 156 cm can, and Part 7 works out all the values that can't be ruled out. Part 6 also says that trying values until one is rejected is not informative, so present this as reporting every value that remains.
 
 - [ ] **7.1 Elimination framing**: test every candidate μ, keep the ones not rejected at p ≥ .05. That range is the 95% CI.
 - [ ] **7.2 Visual**: p-value as a function of candidate μ, with the CI marked.

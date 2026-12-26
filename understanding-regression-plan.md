@@ -220,28 +220,26 @@ Restructured 2026-11-04 (supersedes the 2026-11-02 structure):
 
 ---
 
-### Part 6: Testing and the p-Value (STUB)
+### Part 6: Testing and the p-Value (PUBLISHED 2026-12-26)
 
-**Goal**: Introduce hypothesis testing as elimination, introduce the t-distribution through the null model, and explain the t-value and p-value
+**Goal**: Introduce testing as elimination, and explain the reason for dividing by the standard error, the t-distribution, and the p-value
 
-**Content** (planned; see `understanding-regression-revisions.md` §6):
+**Content** (ACTUAL):
 
-- **Recap**: Parts 4–5: we know how much estimates of μ and σ vary
-- **Bridge from uncertainty to testing** (NOTES.md steps 1–3): the SE tells us how much estimates vary around μ, but we have one estimate and don't know μ, so many values of μ are consistent with it. So we turn the question around: propose a value, work out what estimates would look like under it, and see whether ours fits. This motivates testing instead of declaring it
-- **Hypothesis testing logic** (from old Part 6): elimination framing. Null value, null hypothesis, null model. 0 is lm()'s default (say it once, flag it as trivial for heights). Why σ isn't tested → footnote
-- **The backwards argument**: Part 4 showed the center is wherever we put μ; to ask about 155 cm, put it at 155. Acknowledge the number comes out the same here (symmetric, same SE); the difference is in what the probability is conditioned on
-- **The t-distribution**: from `understanding-regression-part6-t-material.md`, reworked around the null model: our estimate's position under the null model, in an SE we had to estimate. Simulation (SE from σ vs estimated SE), heavy tails from the asymmetry of dividing, degrees of freedom from Part 5 set the tails, convergence figure (n = 5 / 50 / 352)
-- **The t-value**: where our estimate falls in the null model, in estimated SEs; printed-tables rationale as a side note; 155 cm as the running example. No "distance score" framing (NOTES.md)
-- **The p-value**: simulate t-values under μ = 155, compare to the t-distribution, shade the tails. The p-value is the tail area
-  - "At least as extreme" rather than "exactly this value"
-  - Both tails count → `Pr(>|t|)`
-- **Back to lm()**: `Pr(>|t|)`, significance stars, the trivial test against 0; tests become interesting with predictors
-- **What the p-value is not** (short section): not the probability the null is true; not an effect size; not practical importance
+- **Recap**: the SE says how far estimates tend to land from μ, not where μ is
+- **Could μ be 155 cm?**: assume it is; null value, null hypothesis, and the estimates to expect (figure)
+- **Measuring in standard errors**: whether 0.4 cm is a lot depends on how far estimates typically land from μ, which is the SE. The t-value, with our estimate's place under 155 and 156 cm (figure)
+- **The t-distribution**: we estimate σ instead of proposing it; dividing by an estimated SE gives heavier tails (figure), because SDs that are too small push means out further than SDs that are too large pull them in (figure: sample SD against t-value)
+- **Do we need to know σ?**: no; σ = 4 / 8 / 16 give the same t-values (figure)
+- **Degrees of freedom**: from Part 5; they set the tails (figure: n = 3 / 5 / 15 / normal)
+- **The p-value**: proportion of the t-distribution at least as far from 0 as our t-value (figure); the .05 cutoff as a convention; table for 154, 155 and 156 cm; elimination
+- **Back to lm()**: the default test against 0; testing 155 cm with `lm(I(height - 155) ~ 1)`
+- **What the p-value doesn't tell us**: not the probability of the null value, not the size of a difference
 - **No long-run error-rate justification** (NOTES.md)
-- **Summary**: ends pointing to Part 7: testing every candidate value gives the range of plausible values
+- **Summary**: ends pointing to Part 7
 
 **Dataset**: !Kung San heights + simulations
-**Status**: Not started. Sources: old Part 6's testing sections (`6-understanding-regression-part-6.qmd`), old Part 7's p-value draft (git HEAD), `understanding-regression-part6-t-material.md`
+**Status**: Published
 **File**: `6-understanding-regression-part-6.qmd`
 
 ---
@@ -261,7 +259,7 @@ Restructured 2026-11-04 (supersedes the 2026-11-02 structure):
 - **Summary**
 
 **Dataset**: !Kung San heights
-**File**: `7-understanding-regression-part-7.qmd` (repurpose; old Part 7's p-value content goes into Part 6)
+**File**: `7-understanding-regression-part-7.qmd` (new; the old stub was removed)
 
 ---
 
