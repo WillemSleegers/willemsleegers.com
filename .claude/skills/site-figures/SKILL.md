@@ -41,7 +41,8 @@ into the page so they follow the site's font, size and light/dark theme.
   effect.
 - After re-rendering a post, run `pnpm build` (or let the user's `pnpm dev`
   server do it) to copy figures into `public/figures/[slug]/`. The content
-  loader never deletes old figures, so remove stale ones there by hand.
+  loader never deletes old figures: `pnpm unused:figures` lists the ones no post
+  uses anymore, and `pnpm unused:figures --delete` removes them.
 
 ## Post conventions
 
