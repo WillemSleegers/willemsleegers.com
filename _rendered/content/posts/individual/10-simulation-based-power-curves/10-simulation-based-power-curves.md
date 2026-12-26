@@ -4,7 +4,7 @@ description: >-
   In this post I show how to do simulated-based power analyses that produce a
   power curve: the obtained power for a range of sample sizes.
 date: 2021-11-09T00:00:00.000Z
-updated: 2024-11-01T00:00:00.000Z
+updated: 2026-12-26T00:00:00.000Z
 categories:
   - power analysis
   - simulation
@@ -43,8 +43,10 @@ library(scales)
 library(effectsize)
 library(knitr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
+
+# Make the simulations reproducible
+set.seed(1212)
 ```
 
 </details>
@@ -144,11 +146,10 @@ ggplot(data, aes(x = condition, y = DV)) +
 
 <div id="fig-two-t-tests">
 
-<img
-src="10-simulation-based-power-curves_files/figure-commonmark/fig-two-t-tests-1.svg"
-id="fig-two-t-tests" />
+![](10-simulation-based-power-curves_files/figure-commonmark/fig-two-t-tests-1.svg)
 
-Figure 1
+Figure 1: Simulated scores in two control conditions and a treatment
+condition. Solid points are means, with 95% confidence intervals
 
 </div>
 
@@ -283,11 +284,10 @@ ggplot(power, aes(x = n, y = power)) +
 
 <div id="fig-two-t-tests-power-curve">
 
-<img
-src="10-simulation-based-power-curves_files/figure-commonmark/fig-two-t-tests-power-curve-1.svg"
-id="fig-two-t-tests-power-curve" />
+![](10-simulation-based-power-curves_files/figure-commonmark/fig-two-t-tests-power-curve-1.svg)
 
-Figure 2
+Figure 2: Power by sample size per condition. The dashed lines mark 80%
+and 95% power
 
 </div>
 

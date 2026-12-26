@@ -6,7 +6,7 @@ description: >-
   Running simulation-based power analyses might be new for some, so in this blog
   post I present code to simulate data for a range of different scenarios.
 date: 2021-10-23T00:00:00.000Z
-updated: 2024-10-21T00:00:00.000Z
+updated: 2026-12-26T00:00:00.000Z
 categories:
   - statistics
   - power analysis
@@ -28,10 +28,11 @@ between measures, likely standard deviations). As a reviewer, I see that
 power analyses are difficult because of wrong ideas about what a power
 analysis actually means. The most common misconception I see is that
 researchers think they should power their study, rather than the set of
-analyses they will conduct (see @maxwell2004 for more on this). I also
-see a lot of power analyses conducted with G\*Power, which sometimes
-looks fine, but oftentimes produces results I know to be wrong (usually
-involving interaction tests). So what to do?
+analyses they will conduct (see [Maxwell,
+2004](https://doi.org/10.1037/1082-989X.9.2.147), for more on this). I
+also see a lot of power analyses conducted with G\*Power, which
+sometimes looks fine, but oftentimes produces results I know to be wrong
+(usually involving interaction tests). So what to do?
 
 My favorite way to run power analyses is via simulation.
 Simulation-based power analyses are more difficult and take longer to
@@ -88,13 +89,12 @@ library(tidyverse)
 library(effectsize)
 library(broom)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
 
-options(
-  knitr.kable.NA = "",
-  digits = 2
-)
+options(digits = 2)
+
+# Make the simulations reproducible
+set.seed(1212)
 
 # Set number of loops in the power simulations
 s <- 1000
@@ -177,19 +177,20 @@ effect_size <- cohens_d(data$DV)
 
 # Plot the simulated data
 ggplot(data, aes(x = DV)) +
-  geom_histogram(color = primary, fill = primary) +
-  geom_vline(xintercept = M, linetype = "dashed")
+  geom_histogram(binwidth = 2, color = "white", fill = primary) +
+  geom_vline(xintercept = M, linetype = "dashed", linewidth = 0.75) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(y = "Count")
 ```
 
 </details>
 
 <div id="fig-one-sample-t-test">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-one-sample-t-test-1.svg"
-id="fig-one-sample-t-test" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-one-sample-t-test-1.svg)
 
-Figure 1
+Figure 1: Simulated scores for the one sample t-test. The dashed line is
+the mean
 
 </div>
 
@@ -244,7 +245,7 @@ power <- sum(p_values <= .05) / s * 100
 </details>
 
 With the current parameters (N = 90, Cohen’s *d* = 0.15), we obtain a
-power of 29.6%. The power is simply how often we find a significant
+power of 27.9%. The power is simply how often we find a significant
 result, divided by the number of times we looped, multiplied by 100 to
 give a percentage. You can adjust the sample size parameter and re-run
 the code until you know which sample size gives you the desired power.
@@ -336,7 +337,8 @@ ggplot(data, aes(x = condition, y = DV)) +
 
 ![](9-simulation-based-power-analyses_files/figure-commonmark/fig-welch-t-test-1.svg)
 
-Figure 2: Two groups visualization (unequal variance)
+Figure 2: Simulated scores in two groups with unequal variances. Solid
+points are means, with 95% confidence intervals
 
 </div>
 
@@ -383,7 +385,7 @@ power <- sum(p_values <= .05) / s * 100
 
 </details>
 
-This produces a power of 45.6% with the current parameters.
+This produces a power of 47.4% with the current parameters.
 
 ## Two sample *t*-test
 
@@ -465,11 +467,10 @@ ggplot(data_long, aes(x = condition, y = DV)) +
 
 <div id="fig-two-sample-t-test">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-two-sample-t-test-1.svg"
-id="fig-two-sample-t-test" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-two-sample-t-test-1.svg)
 
-Figure 3
+Figure 3: Simulated scores in two groups with equal variances. Solid
+points are means, with 95% confidence intervals
 
 </div>
 
@@ -514,7 +515,7 @@ power <- sum(p_values <= .05) / s * 100
 
 </details>
 
-This produces a power of 61.4% with the current parameters.
+This produces a power of 59.9% with the current parameters.
 
 ## Paired *t*-test
 
@@ -596,11 +597,10 @@ ggplot(data_long, aes(x = condition, y = DV)) +
 
 <div id="fig-paired-t-test">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-paired-t-test-1.svg"
-id="fig-paired-t-test" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-paired-t-test-1.svg)
 
-Figure 4
+Figure 4: Simulated scores of the same participants before and after.
+Solid points are means, with 95% confidence intervals
 
 </div>
 
@@ -647,7 +647,7 @@ power <- sum(p_values <= .05) / s * 100
 
 </details>
 
-This produces a power of 99.4% with the current parameters.
+This produces a power of 98.9% with the current parameters.
 
 ## Correlation
 
@@ -703,11 +703,9 @@ ggplot(data, aes(x = var1, y = var2)) +
 
 <div id="fig-correlation">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-correlation-1.svg"
-id="fig-correlation" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-correlation-1.svg)
 
-Figure 5
+Figure 5: Simulated scores on two variables with a correlation of .5
 
 </div>
 
@@ -749,7 +747,7 @@ power <- sum(p_values <= .05) / s * 100
 
 </details>
 
-This produces a power of 91.7% with the current parameters.
+This produces a power of 92.3% with the current parameters.
 
 ## 2 *t*-tests
 
@@ -866,11 +864,10 @@ ggplot(data, aes(x = condition, y = DV)) +
 
 <div id="fig-two-t-tests">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-two-t-tests-1.svg"
-id="fig-two-t-tests" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-two-t-tests-1.svg)
 
-Figure 6
+Figure 6: Simulated scores in two control conditions and a treatment
+condition. Solid points are means, with 95% confidence intervals
 
 </div>
 
@@ -924,9 +921,9 @@ power <- sum(p_values1 <= .05 & p_values2 <= .05) / s * 100
 
 </details>
 
-The resulting power is 53.8%. Note that this is very different from the
+The resulting power is 54.6%. Note that this is very different from the
 power of finding a significant effect of only one of the two tests;
-which would be equal to a power of 78%. An important lesson to learn
+which would be equal to a power of 76.9%. An important lesson to learn
 here is that with multiple tests, your power may quickly go down,
 depending on the power for each individual test. You can also calculate
 the overall power if you know the power of each individual test. If you
@@ -1050,11 +1047,10 @@ ggplot(data, aes(x = condition, y = DV)) +
 
 <div id="fig-lm-2-by-2">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-lm-2-by-2-1.svg"
-id="fig-lm-2-by-2" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-lm-2-by-2-1.svg)
 
-Figure 7
+Figure 7: Simulated scores per condition in Germany (DE) and the
+Netherlands (NL). Solid points are means, with 95% confidence intervals
 
 </div>
 
@@ -1142,8 +1138,8 @@ power <- sum(p_values_NL <= .05 & p_values_DE <= .05 &
 
 </details>
 
-The overall power for this scenario is 9.2%. If you instead only look at
-the power of the interaction test, you get a power of 34.6%. The
+The overall power for this scenario is 10.6%. If you instead only look
+at the power of the interaction test, you get a power of 35.6%. The
 difference shows that it matters whether you follow up your interaction
 test with the analyses that confirm the exact pattern of the interaction
 test. Also note that these analyses are not independent, so it’s not
@@ -1174,7 +1170,7 @@ SD_control <- 1
 M_treatment <- 4
 SD_treatment <- 1
 
-r_control <- 0.1
+r_control <- 0
 r_treatment <- 0.5
 
 N <- 40
@@ -1242,20 +1238,21 @@ ggplot(data, aes(x = measure, y = outcome)) +
 
 <div id="fig-lm-2-by-1">
 
-<img
-src="9-simulation-based-power-analyses_files/figure-commonmark/fig-lm-2-by-1-1.svg"
-id="fig-lm-2-by-1" />
+![](9-simulation-based-power-analyses_files/figure-commonmark/fig-lm-2-by-1-1.svg)
 
-Figure 8
+Figure 8: Simulated relationship between the measure and the outcome in
+each condition
 
 </div>
 
 Looks correct.
 
 Analyzing this data is a bit trickier. To confirm our hypotheses we need
-to show that: 1. There is no correlation in the Control condition 2.
-There is a positive correlation in the Treatment condition 3. There is a
-significant interaction effect.
+to show that:
+
+1.  There is no correlation in the Control condition
+2.  There is a positive correlation in the Treatment condition
+3.  There is a significant interaction effect.
 
 The first one is rather difficult because it’s not straightforward to
 prove a null using frequentist statistics. We could do an equivalence
@@ -1316,12 +1313,12 @@ power <- sum(p_values_control > .05 & p_values_treatment <= .05 &
 
 </details>
 
-The overall power for this scenario is 41%. It matters less now whether
+The overall power for this scenario is 61%. It matters less now whether
 we power for the whole set of analyses or just the slope in the
 treatment condition because the interaction effect is wholly driven by
 this slope.
 
-# Conclusion
+## Conclusion
 
 In this post I presented code to perform a simulated-based power
 analysis for several scenarios. In the future I hope to expand on the

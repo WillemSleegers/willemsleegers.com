@@ -2,7 +2,7 @@
 title: Simulation-based power analyses
 description: "Simulation-based power analyses make it easy to understand what power is: Power is simply counting how often you find the results you expect to find. Running simulation-based power analyses might be new for some, so in this blog post I present code to simulate data for a range of different scenarios."
 date: 2021-10-23
-updated: 2024-10-21
+updated: 2026-12-26
 categories:
   - statistics
   - power analysis
@@ -10,9 +10,28 @@ categories:
 code-fold: show
 ---
 
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank()
+    )
+)
+```
+
 ## Introduction
 
-Doing power analyses is hard. I know this from experience, both as a researcher and as a reviewer. As a researcher, I have found power analyses to be difficult because performing a good power analysis requires a thorough understanding of the (hypothesized) data. Understanding one's data is often underestimated. We're very quick to design a study and start data collection, without often knowing what various aspects of our data will look like (e.g., likely correlations between measures, likely standard deviations). As a reviewer, I see that power analyses are difficult because of wrong ideas about what a power analysis actually means. The most common misconception I see is that researchers think they should power their study, rather than the set of analyses they will conduct (see @maxwell2004 for more on this). I also see a lot of power analyses conducted with G\*Power, which sometimes looks fine, but oftentimes produces results I know to be wrong (usually involving interaction tests). So what to do?
+Doing power analyses is hard. I know this from experience, both as a researcher and as a reviewer. As a researcher, I have found power analyses to be difficult because performing a good power analysis requires a thorough understanding of the (hypothesized) data. Understanding one's data is often underestimated. We're very quick to design a study and start data collection, without often knowing what various aspects of our data will look like (e.g., likely correlations between measures, likely standard deviations). As a reviewer, I see that power analyses are difficult because of wrong ideas about what a power analysis actually means. The most common misconception I see is that researchers think they should power their study, rather than the set of analyses they will conduct (see [Maxwell, 2004](https://doi.org/10.1037/1082-989X.9.2.147), for more on this). I also see a lot of power analyses conducted with G\*Power, which sometimes looks fine, but oftentimes produces results I know to be wrong (usually involving interaction tests). So what to do?
 
 My favorite way to run power analyses is via simulation. Simulation-based power analyses are more difficult and take longer to setup and run, but they're more pedagogical. Simulations require you to understand your data because you have to define the exact parameters that define your data set (e.g., means, standard deviations, correlations). It also creates a very intuitive understanding of what power is: Power is simply counting how often you find the results you expect to find.
 
@@ -38,13 +57,12 @@ library(tidyverse)
 library(effectsize)
 library(broom)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
 
-options(
-  knitr.kable.NA = "",
-  digits = 2
-)
+options(digits = 2)
+
+# Make the simulations reproducible
+set.seed(1212)
 
 # Set number of loops in the power simulations
 s <- 1000
@@ -86,14 +104,17 @@ The next step is to inspect the data to see whether the parameters are plausible
 
 ```{r}
 #| label: fig-one-sample-t-test
+#| fig-cap: "Simulated scores for the one sample t-test. The dashed line is the mean"
 #| message: false
 # Calculate a standardized effect size
 effect_size <- cohens_d(data$DV)
 
 # Plot the simulated data
 ggplot(data, aes(x = DV)) +
-  geom_histogram(color = primary, fill = primary) +
-  geom_vline(xintercept = M, linetype = "dashed")
+  geom_histogram(binwidth = 2, color = "white", fill = primary) +
+  geom_vline(xintercept = M, linetype = "dashed", linewidth = 0.75) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(y = "Count")
 ```
 
 The histogram roughly shows that we have a mean of `r M` and a standard deviation of `r SD`. We also calculated the Cohen's *d* as a measure of the size of the effect. The size of this effect is equal to a Cohen's *d* of `r effect_size$Cohens_d`.
@@ -177,8 +198,14 @@ data <- bind_rows(control, treatment)
 Next, we inspect the data by calculating a Cohen's *d* and visualizing the results.
 
 ```{r}
+#| label: gridlines-means
+#| include: false
+theme_update(panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5))
+```
+
+```{r}
 #| label: fig-welch-t-test
-#| fig-cap: Two groups visualization (unequal variance)
+#| fig-cap: "Simulated scores in two groups with unequal variances. Solid points are means, with 95% confidence intervals"
 
 # Calculate a standardized effect size
 effect_size <- cohens_d(DV ~ condition, data = data, pooled_sd = FALSE)
@@ -272,6 +299,7 @@ We inspect the data with the code from before, substituting `data` with `data_lo
 
 ```{r}
 #| label: fig-two-sample-t-test
+#| fig-cap: "Simulated scores in two groups with equal variances. Solid points are means, with 95% confidence intervals"
 # Calculate a standardized effect size
 effect_size <- cohens_d(DV ~ condition, data = data_long)
 
@@ -363,6 +391,7 @@ Let's plot the means in each group, with a line between the two points represent
 
 ```{r}
 #| label: fig-paired-t-test
+#| fig-cap: "Simulated scores of the same participants before and after. Solid points are means, with 95% confidence intervals"
 # Calculate a standardized effect size
 effect_size <- cohens_d(data$pre, data$post, paired = TRUE)
 
@@ -450,7 +479,14 @@ data <- as_tibble(samples)
 This time, we plot the data with a scatter plot---a suitable graph for displaying the relationship between two numeric variables.
 
 ```{r}
+#| label: gridlines-correlation
+#| include: false
+theme_update(panel.grid.major.y = element_blank())
+```
+
+```{r}
 #| label: fig-correlation
+#| fig-cap: "Simulated scores on two variables with a correlation of .5"
 #| message: false
 # Visualize the data
 ggplot(data, aes(x = var1, y = var2)) +
@@ -549,7 +585,14 @@ data <- bind_rows(control1, control2, treatment)
 We again inspect the data by visualizing it and calculating standardized effect sizes (two this time; although they are actually identical with the current parameters).
 
 ```{r}
+#| label: gridlines-three-groups
+#| include: false
+theme_update(panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5))
+```
+
+```{r}
 #| label: fig-two-t-tests
+#| fig-cap: "Simulated scores in two control conditions and a treatment condition. Solid points are means, with 95% confidence intervals"
 # Calculate standardized effect sizes
 effect_size1 <- cohens_d(DV ~ condition,
   pooled_sd = FALSE,
@@ -664,6 +707,7 @@ When it comes to interaction effects, it's definitely a good idea to visualize t
 
 ```{r}
 #| label: fig-lm-2-by-2
+#| fig-cap: "Simulated scores per condition in Germany (DE) and the Netherlands (NL). Solid points are means, with 95% confidence intervals"
 # Calculate effect size per country
 effect_size_NL <- cohens_d(
   DV ~ condition,
@@ -773,7 +817,7 @@ SD_control <- 1
 M_treatment <- 4
 SD_treatment <- 1
 
-r_control <- 0.1
+r_control <- 0
 r_treatment <- 0.5
 
 N <- 40
@@ -824,7 +868,17 @@ data <- bind_rows(data_control, data_treatment)
 Let's visualize the simulated data to see whether we indeed observe a correlation in the treatment condition and none in the control condition.
 
 ```{r}
+#| label: gridlines-slopes
+#| include: false
+theme_update(
+  panel.grid.major.y = element_blank(),
+  panel.spacing.x = unit(24, "pt")
+)
+```
+
+```{r}
 #| label: fig-lm-2-by-1
+#| fig-cap: "Simulated relationship between the measure and the outcome in each condition"
 #| message: false
 ggplot(data, aes(x = measure, y = outcome)) +
   facet_grid(~condition) +
@@ -835,6 +889,7 @@ ggplot(data, aes(x = measure, y = outcome)) +
 Looks correct. 
 
 Analyzing this data is a bit trickier. To confirm our hypotheses we need to show that:
+
 1. There is no correlation in the Control condition
 2. There is a positive correlation in the Treatment condition
 3. There is a significant interaction effect.
@@ -889,6 +944,6 @@ power <- sum(p_values_control > .05 & p_values_treatment <= .05 &
 
 The overall power for this scenario is `r power`%. It matters less now whether we power for the whole set of analyses or just the slope in the treatment condition because the interaction effect is wholly driven by this slope.
 
-# Conclusion
+## Conclusion
 
 In this post I presented code to perform a simulated-based power analysis for several scenarios. In the future I hope to expand on the scenarios, but I think the scenarios included so far already reveal a few interesting things. In some cases, it's rather trivial to simulate the data. The `mvrnorm()` function works wonders for simulating the data by letting you set `empirical` to `TRUE`, thereby allowing you to inspect the simulated data. More importantly, though, I think that simulation-based power analyses are pedagogical. It takes the magic out of power analyses because power is nothing more than counting how often you find the significant results you expect to find. Not only that, the simulation approach also means that if you can simulate the data, you can calculate the power. Maybe that's easier said than done, but that's where my example code comes in. Hopefully it provides you with the code you can adapt to your own scenario so you can run the correct power analysis.

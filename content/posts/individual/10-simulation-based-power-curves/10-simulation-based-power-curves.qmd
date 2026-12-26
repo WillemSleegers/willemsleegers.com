@@ -2,7 +2,7 @@
 title: Simulation-based power curves
 description: "In this post I show how to do simulated-based power analyses that produce a power curve: the obtained power for a range of sample sizes."
 date: 2021-11-09
-updated: 2024-11-01
+updated: 2026-12-26
 categories:
   - power analysis
   - simulation
@@ -10,6 +10,26 @@ categories:
 code-fold: show
 code-tools: true
 ---
+
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank(),
+      panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5)
+    )
+)
+```
 
 In a previous post I covered how to perform simulation-based power analyses. A limitation in that post is that usually the question is not what our power is, but rather which sample size gives us the desired power. With the code from my previous post you can get to the right sample size by changing the sample size parameters and then checking whether this gives you enough power. It's fine, but it's a little bit of a hassle.
 
@@ -28,8 +48,10 @@ library(scales)
 library(effectsize)
 library(knitr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
+
+# Make the simulations reproducible
+set.seed(1212)
 ```
 
 ## The scenario
@@ -87,6 +109,7 @@ We inspect the data by visualizing it and by calculating a standardized effect s
 
 ```{r}
 #| label: fig-two-t-tests
+#| fig-cap: "Simulated scores in two control conditions and a treatment condition. Solid points are means, with 95% confidence intervals"
 # Calculate standardized effect size
 effect_size <- cohens_d(DV ~ condition,
   pooled_sd = FALSE,
@@ -177,6 +200,7 @@ With the power for each sample size calculated, we can visualize the power curve
 
 ```{r}
 #| label: fig-two-t-tests-power-curve
+#| fig-cap: "Power by sample size per condition. The dashed lines mark 80% and 95% power"
 ggplot(power, aes(x = n, y = power)) +
   geom_line(color = primary, linewidth = 1.25) +
   geom_point(size = 3, shape = 21, color = "white", fill = primary, stroke = 2) +

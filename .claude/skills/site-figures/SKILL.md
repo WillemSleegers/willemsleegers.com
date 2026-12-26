@@ -65,6 +65,10 @@ into the page so they follow the site's font, size and light/dark theme.
   `primary <- "#16a34a"`; it differs clearly from the green in light and dark
   mode, also for colour-blind readers. Keep both definitions in a visible chunk
   if the visible plot code uses them.
+- **Captions don't mention black or white.** Those colours swap in dark mode;
+  describe the shape instead ("solid points", "the dashed line").
+- **Simulations get a seed.** Put `set.seed()` in the visible setup chunk, so
+  re-rendering a post doesn't change its numbers.
 - **Line widths.** `linewidth = 1` for curves and overlays (the thing being
   shown), `0.75` for reference lines (`geom_vline`, `geom_hline`).
 
