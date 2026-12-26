@@ -1313,10 +1313,9 @@ power <- sum(p_values_control > .05 & p_values_treatment <= .05 &
 
 </details>
 
-The overall power for this scenario is 61%. It matters less now whether
-we power for the whole set of analyses or just the slope in the
-treatment condition because the interaction effect is wholly driven by
-this slope.
+The overall power for this scenario is 61%. That is much lower than the
+power to find only the slope in the treatment condition, which is 92.7%,
+so it still matters which analyses you power for.
 
 ## Conclusion
 
