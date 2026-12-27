@@ -59,7 +59,8 @@ into the page so they follow the site's font, size and light/dark theme.
 - **Gridlines only for reading values.** Plots where readers need to read values
   off the vertical axis get faint horizontal lines and nothing else:
   `panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5)`.
-  Plots whose shape is the point (histograms, density curves) or whose vertical
+  Horizontal bars are read along the other axis, so they get
+  `panel.grid.major.x` instead. Plots whose shape is the point (histograms, density curves) or whose vertical
   position means nothing get none.
 - **A second group is violet.** `secondary <- "#7c3aed"` beside
   `primary <- "#16a34a"`; it differs clearly from the green in light and dark

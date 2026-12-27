@@ -2,7 +2,7 @@
 title: The metalog distribution
 description: A blog post on the metalog distribution using the rmetalog package.
 date: 2024-04-09T00:00:00.000Z
-updated: 2025-01-18T00:00:00.000Z
+updated: 2026-12-27T00:00:00.000Z
 categories:
   - statistics
   - distributions
@@ -17,7 +17,7 @@ I recently discovered the metalog distribution via
 [Wikipedia](https://en.wikipedia.org/wiki/Metalog_distribution), the
 metalog distribution “is a flexible continuous probability distribution
 designed for ease of use in practice”. A distribution that was designed
-to be easy to use peaked my interest, so in this blog post I try to
+to be easy to use piqued my interest, so in this blog post I try to
 figure out how to use it and determine whether it is indeed a useful and
 easy to use distribution.
 
@@ -32,8 +32,10 @@ library(rmetalog)
 library(magrittr)
 library(ggdist)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
+
+# Make the simulation reproducible
+set.seed(1212)
 
 metalog_to_df <- function(x) {
   metalog |>
@@ -130,8 +132,8 @@ about the distribution, but it doesn’t seem particularly useful to me,
 so let’s move on to visualizing the distribution using the `plot()`
 function. Unfortunately, using `plot()` on the output returns two
 plots—one showing the probability density function (PDF) and the other
-one showing the cumulative density function (CDF). I prefer looking at
-the PDF, so that’s the one I extract and plot below.
+one showing the cumulative distribution function (CDF). I prefer looking
+at the PDF, so that’s the one I extract and plot below.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -140,12 +142,28 @@ the PDF, so that’s the one I extract and plot below.
 p <- plot(metalog) |>
   use_series("pdf")
 
-p
+# Change the color and width of the line
+p$layers[[1]]$aes_params <- list(colour = primary, linewidth = 1)
+
+p + scale_y_continuous(
+  limits = c(0, NA),
+  expand = expansion(mult = c(0, 0.05))
+)
 ```
 
 </details>
 
-![](35-metalog-distribution_files/figure-commonmark/metalog-distribution-plot-1.svg)
+<div id="fig-metalog-distribution-plot">
+
+<img
+src="35-metalog-distribution_files/figure-commonmark/fig-metalog-distribution-plot-1.svg"
+data-fig-alt="Two density curves. The one with two terms is symmetric and peaks between 7 and 8. The one with three terms peaks between 4 and 5 and has a longer tail on the right."
+alt="Two density curves. The one with two terms is symmetric and peaks between 7 and 8. The one with three terms peaks between 4 and 5 and has a longer tail on the right." />
+
+Figure 1: Metalog distributions with two and three terms, plotted with
+the rmetalog package
+
+</div>
 
 This shows us two PDF plots. By default the metalog function creates
 multiple distributions with a different number of terms. In this case,
@@ -194,16 +212,31 @@ lines <- lines |>
 df <- metalog_to_df(metalog)
 
 ggplot(df, aes(x = quantile_value, y = pdf_value)) +
-  facet_wrap(~term) +
-  geom_segment(data = lines, aes(yend = 0), linetype = "dashed") +
-  geom_line(color = primary) +
-  geom_point(data = points) +
+  facet_wrap(~term, labeller = as_labeller(\(x) paste(x, "terms"))) +
+  geom_segment(
+    data = lines, aes(yend = 0),
+    linetype = "dashed", linewidth = 0.75
+  ) +
+  geom_line(color = primary, linewidth = 1) +
+  geom_point(data = points, size = 3) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   labs(x = "Quantile value", y = "PDF value")
 ```
 
 </details>
 
-![](35-metalog-distribution_files/figure-commonmark/metalog-distribution-check-1.svg)
+<div id="fig-metalog-distribution-check">
+
+<img
+src="35-metalog-distribution_files/figure-commonmark/fig-metalog-distribution-check-1.svg"
+data-fig-alt="Two density curves with points and dashed lines. With two terms, the lines and points match at 3 and 12, but the 50% line is at 7.5 instead of 6. With three terms, every line matches a point."
+alt="Two density curves with points and dashed lines. With two terms, the lines and points match at 3 and 12, but the 50% line is at 7.5 instead of 6. With three terms, every line matches a point." />
+
+Figure 2: Metalog distributions with two and three terms. Solid points
+mark the values we specified (3, 6, and 12) and dashed lines mark the
+10%, 50%, and 90% quantiles of each distribution
+
+</div>
 
 The points show what the PDF values are at each of the quantiles we
 specified (0.10, 0.50, and 0.90). The lines show the correct
@@ -226,7 +259,7 @@ Apparently, the answer is no. We can quickly check this using the
 `qmetalog()` function to see whether it produces the same values we
 provided as part of the quantile-value pairs. In the example below we
 set the values to 3, 6, and 12, and the quantiles to 0.1, 0.5, and 0.9.
-After running the the `metalog()` function, we can use the `qmetalog()`
+After running the `metalog()` function, we can use the `qmetalog()`
 function to reproduce the values after giving it the output of the
 `metalog()` function and the quantiles.
 
@@ -278,7 +311,7 @@ qmetalog(metalog, quantiles, term = 3)
 Now the function returns values that are slightly different than the
 values we provided, so the distribution is not an exact match. This
 makes sense because the distribution is not fully customizable; it still
-has some constraints that limits its flexibility.
+has some constraints that limit its flexibility.
 
 If you want to use a distribution that is fully flexible, you have to
 use other solutions. One such solution is
@@ -315,13 +348,23 @@ df <- metalog_to_df(metalog)
 df |>
   filter(term == 3) |>
   ggplot(aes(x = quantile_value, y = pdf_value)) +
-  geom_line(color = primary) +
+  geom_line(color = primary, linewidth = 1) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   labs(x = "Quantile value", y = "PDF value")
 ```
 
 </details>
 
-![](35-metalog-distribution_files/figure-commonmark/metalog-distribution-bounded-1.svg)
+<div id="fig-metalog-distribution-bounded">
+
+<img
+src="35-metalog-distribution_files/figure-commonmark/fig-metalog-distribution-bounded-1.svg"
+data-fig-alt="Density curve that starts at 0, peaks around 5, and has a long tail on the right."
+alt="Density curve that starts at 0, peaks around 5, and has a long tail on the right." />
+
+Figure 3: Metalog distribution with three terms and a lower bound of 0
+
+</div>
 
 The distribution now starts at 0, perfect.
 
@@ -346,12 +389,21 @@ median_qi <- median_qi(hours, .width = .8)
 
 ggplot(df, aes(x = hour)) +
   stat_histinterval(.width = .8, fill = primary) +
-  labs(x = "Hours", y = "")
+  labs(x = "Hours", y = NULL) +
+  theme(axis.text.y.left = element_blank())
 ```
 
 </details>
 
-![](35-metalog-distribution_files/figure-commonmark/metalog-distribution-simulation-1.svg)
+<div id="fig-metalog-distribution-simulation">
+
+![](35-metalog-distribution_files/figure-commonmark/fig-metalog-distribution-simulation-1.svg)
+
+Figure 4: 1000 simulated values from the bounded metalog distribution.
+The solid point is the median and the line runs from the 10% to the 90%
+quantile
+
+</div>
 
 Excellent, we now have a distribution that you could say represents the
 number of hours to complete a task. We could use this to model how long
@@ -363,6 +415,6 @@ get a view of how long it will take to complete the project.
 
 The metalog distribution makes it easy to specify a distribution using
 only quantile-value pairs. You can use the `metalog()` function from the
-the rmetalog package to specify the distribution, including whether the
+rmetalog package to specify the distribution, including whether the
 distribution is bounded or not, and then simulate values from this
 distribution using the `rmetalog()` function.

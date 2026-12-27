@@ -2,7 +2,7 @@
 title: "Voting behavior of Dutch political parties on animal welfare motions"
 description: "In this post I use the Open Data Portal of the Dutch House of Representatives to analyze the voting behavior of political parties on animal welfare issues."
 date: 2022-09-24
-updated: 2024-12-25
+updated: 2026-12-27
 categories:
   - animal welfare
   - data cleaning
@@ -13,7 +13,27 @@ code-tools: true
 code-fold: show
 ---
 
-Not too long ago the House of Representatives of The Netherlands released a public [portal](https://opendata.tweedekamer.nl "Open Data Portal House of Representatives") to a lot of their data. The portal contains data on law proposals, motions, rapports, etc. I've been interested in this kind of data for a while now because I want to know more about the voting behavior of political parties. Specifically, I want to know which parties consistently vote in favor of improving animal rights. It's relatively easy for a political party to *say* that they care about animal rights, but that doesn't mean they consistently vote in favor of motions that improve animal welfare. So let's figure out how the open data portal works and which party to vote for.
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank(),
+      panel.grid.major.x = element_line(color = "#EBEBEB", linewidth = 0.5)
+    )
+)
+```
+
+Not too long ago the House of Representatives of The Netherlands released a public [portal](https://opendata.tweedekamer.nl "Open Data Portal House of Representatives") to a lot of their data. The portal contains data on law proposals, motions, reports, etc. I've been interested in this kind of data for a while now because I want to know more about the voting behavior of political parties. Specifically, I want to know which parties consistently vote in favor of improving animal rights. It's relatively easy for a political party to *say* that they care about animal rights, but that doesn't mean they consistently vote in favor of motions that improve animal welfare. So let's figure out how the open data portal works and which party to vote for.
 
 Run the following setup code if you want to follow along.
 
@@ -24,7 +44,6 @@ library(tidyverse)
 library(scales)
 library(jsonlite)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
 ```
 
@@ -250,9 +269,11 @@ head(df)
 Now we are ready to inspect the voting behavior of the political parties. For each party we calculate how often they voted 'aye' or 'nay' and calculate it as a percentage of the times they've voted. We then plot the percentage of times they voted 'aye'.
 
 ```{r}
-#| label: plot-voting-all-years
+#| label: fig-voting-all-years
 #| message: false
-#| fig-height: 8
+#| fig-height: 10
+#| fig-cap: "Percentage of votes that were 'aye' for each party, 2008 to 2021. The more transparent a bar, the fewer votes it is based on"
+#| fig-alt: "Bar graph of 36 parties and groups. Of the ten that voted most often, the PvdD has the highest percentage (84%), followed by SP (76%), GroenLinks (75%), and PVV (63%). PvdA and D66 are at about 50%. ChristenUnie (33%), SGP (30%), CDA (27%), and VVD (18%) are the lowest."
 voting <- df |>
   count(party, vote, .drop = FALSE) |>
   pivot_wider(names_from = vote, values_from = n) |>
@@ -264,7 +285,7 @@ voting <- df |>
 ggplot(voting, aes(x = aye_pct, y = reorder(party, aye_pct))) +
   geom_col(aes(alpha = votes), fill = primary) +
   labs(
-    x = "Times voted 'aye' on an animal welfare motion (in %)",
+    x = "Voted 'aye'",
     y = "",
     alpha = "Times voted"
   ) +
@@ -273,17 +294,19 @@ ggplot(voting, aes(x = aye_pct, y = reorder(party, aye_pct))) +
     limits = c(0, 1),
     labels = percent
   ) +
-  theme(panel.grid.major.y = element_blank())
+  theme(legend.position = "top")
 ```
 
-It seems like the heuristic might be somewhat justified. I don't know much about Van Kooten-Arissen or Group Krol/vKA, but PvdD stands for Partij voor de Dieren (Party for the Animals). It makes sense that they are among the top in voting in favor of improving animal welfare. At the same time there's some evidence that the heuristic is indeed only a heuristic. The PvdD apparently voted 'aye' in `r round(filter(voting, party == "PvdD") |> pull(aye_pct) * 100, 2)`% of the motions. That could mean there are some motions where it is in the interest of the animals to vote 'nay'. I also find it a bit worrying that the PVV, a notorious right-wing party in the Netherlands, is so high on the list of voting 'aye' on animal welfare matters. In some manual inspections of the motions I saw they tend to disagree with some obvious animal welfare improvements, although perhaps my sample just happened to find these disagreements and had I inspected more motions I would have found the same results.
+It seems like the heuristic might be somewhat justified. I don't know much about Van Kooten-Arissen or Groep Krol/vKA, but PvdD stands for Partij voor de Dieren (Party for the Animals). It makes sense that they are among the top in voting in favor of improving animal welfare. At the same time there's some evidence that the heuristic is indeed only a heuristic. The PvdD apparently voted 'aye' in `r round(filter(voting, party == "PvdD") |> pull(aye_pct) * 100, 2)`% of the motions. That could mean there are some motions where it is in the interest of the animals to vote 'nay'. I also find it a bit worrying that the PVV, a notorious right-wing party in the Netherlands, is so high on the list of voting 'aye' on animal welfare matters. In some manual inspections of the motions I saw they tend to disagree with some obvious animal welfare improvements, although perhaps my sample just happened to find these disagreements and had I inspected more motions I would have found the same results.
 
 Another way we can look at this data is by using the PvdD as a benchmark for what the other political parties should vote for. We can assume that this party has the best interest for animals in mind, as that is their most important platform. Of course this would mean we can't use the result to figure out whether we should vote for PvdD, but it can be useful to figure out which alternative party to vote for.
 
 ```{r}
-#| label: PvdD-benchmark
+#| label: fig-PvdD-benchmark
 #| message: false
-#| fig-height: 8
+#| fig-height: 10
+#| fig-cap: "Percentage of votes that were the same as the vote of the Party for the Animals (PvdD). The more transparent a bar, the fewer votes it is based on"
+#| fig-alt: "Bar graph of 35 parties and groups. Of the nine that voted most often, GroenLinks has the highest percentage (82%), followed by SP (72%), PVV (62%), PvdA (54%), and D66 (53%). ChristenUnie (30%), VVD (27%), SGP (23%), and CDA (18%) are the lowest."
 vote_matches_PvdD <- df |>
   filter(party == "PvdD") |>
   group_by(motion_number) |>
@@ -304,7 +327,7 @@ vote_matches_PvdD <- df |>
 ggplot(vote_matches_PvdD, aes(x = match_pct, y = reorder(party, match_pct))) +
   geom_col(aes(alpha = votes), fill = primary) +
   labs(
-    x = "Times voted the same as the Party for the Animals (in %)",
+    x = "Voted the same as the PvdD",
     y = "",
     alpha = "Times voted"
   ) +
@@ -313,17 +336,28 @@ ggplot(vote_matches_PvdD, aes(x = match_pct, y = reorder(party, match_pct))) +
     limits = c(0, 1),
     labels = percent
   ) +
-  theme(panel.grid.major.y = element_blank())
+  theme(legend.position = "top")
 ```
 
-It looks like the two graphs are fairly consistent. Van Kooten-Arissen and Groep Krol/vKA are still at the top. The same goes for the bigger parties. In fact, the ranking of the largest parties (who have voted the most times) is the same in the two graphs. That can give us some extra confidence that the heuristic from the first graph works.
+It looks like the two graphs are fairly consistent. Van Kooten-Arissen and Groep Krol/vKA are still at the top. The same goes for the bigger parties. In fact, the ranking of the largest parties (who have voted the most times) is almost the same in the two graphs: SP and GroenLinks swap places, and the VVD moves from last to third from last. That can give us some extra confidence that the heuristic from the first graph works.
 
 Let's go back to our heuristic and create another graph that shows the voting behavior across the years. After all, it could very well be that a political party changed their values in the last decade. Let's only use the 10 biggest parties for this graph because they're more likely to have enough data for each year.
 
 ```{r}
-#| label: voting-across-years
+#| label: gridlines-years
+#| include: false
+theme_update(
+  panel.grid.major.x = element_blank(),
+  panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5)
+)
+```
+
+```{r}
+#| label: fig-voting-across-years
 #| message: false
-#| fig-height: 8
+#| fig-height: 9
+#| fig-cap: "Percentage of votes that were 'aye' per year, for the ten parties that voted most often"
+#| fig-alt: "Ten line graphs, one per party, from 2008 to 2021. PvdD, GroenLinks, SP, and PVV are at or above 50% in almost every year, and VVD is always below 50%. PvdA varies the most, between 8% and 89%, followed by D66, between 17% and 83%."
 voting_years <- df |>
   group_by(party) |>
   mutate(votes = n()) |>
@@ -339,11 +373,15 @@ ggplot(
   voting_years,
   aes(x = start_date, y = aye_pct)
 ) +
-  geom_line(color = primary) +
-  geom_point(color = primary) +
+  geom_line(color = primary, linewidth = 1) +
+  geom_point(color = primary, size = 2) +
   facet_wrap(~party, ncol = 2) +
-  labs(x = "", y = "") +
-  scale_y_continuous(limits = c(0, 1), labels = percent)
+  labs(x = "Year", y = "Voted 'aye'") +
+  scale_y_continuous(
+    limits = c(0, 1),
+    breaks = c(0, .5, 1),
+    labels = percent
+  )
 ```
 
 Looks like most parties are fairly consistent. There's some variation from year to year, but for most parties you can tell whether they are pro-animal or not. There are some exceptions to this, like the PvdA and D66, which seem to vary quite a bit. We can actually calculate this variation so we don't have to guess it from the graph.
