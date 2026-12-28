@@ -2,7 +2,7 @@
 title: "Understanding Regression (Part 4): Uncertainty and the Standard Error"
 description: "In Part 3, we estimated μ and σ from one sample. In this post, we simulate how much the estimate of μ would vary from sample to sample, which leads to the standard error."
 date: 2026-04-27
-updated: 2026-12-25
+updated: 2026-12-28
 series:
   name: Understanding Regression
   part: 4
@@ -202,6 +202,12 @@ The spread of a sampling distribution has a name: the **standard error** (SE). I
 We've seen that the SE depends on both σ and n. But how exactly? We can measure the SE directly from our simulations by calculating the standard deviation of the sample means at each sample size:
 
 ```{r}
+#| label: gridlines-se
+#| include: false
+theme_update(panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5))
+```
+
+```{r}
 #| label: fig-se-vs-n
 #| fig-cap: "Standard error decreases with sample size, but not linearly"
 set.seed(42)
@@ -219,16 +225,24 @@ se_by_n <- map_dfr(
       simulated_se = sd(means)
     )
   }
-) |>
+)
+
+se_formula <- tibble(n = 10:1000) |>
   mutate(formula_se = sample_sd / sqrt(n))
 
 ggplot(se_by_n, aes(x = n)) +
   geom_line(
+    data = se_formula,
     aes(y = formula_se),
     linetype = "dashed",
     linewidth = 1
   ) +
   geom_point(aes(y = simulated_se), size = 3, color = primary) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    breaks = seq(0, 2.5, 0.5),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   labs(
     x = "Sample size (n)",
     y = "Standard error (cm)"

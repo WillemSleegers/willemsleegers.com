@@ -2,7 +2,7 @@
 title: "Understanding Regression (Part 5): Uncertainty in σ"
 description: "In Part 4, we looked at how much our estimate of μ would vary from sample to sample. In this post, we do the same for our estimate of σ, which leads to degrees of freedom."
 date: 2026-12-25
-updated: 2026-12-26
+updated: 2026-12-28
 series:
   name: Understanding Regression
   part: 5
@@ -156,6 +156,12 @@ That's why `sd()` and `lm()` divide by n − 1. The number they divide by is cal
 The correction raises our estimate of σ, but it doesn't stop it from varying from sample to sample. We can put a number on that variation the same way we did for μ, by taking the standard deviation of the estimates from all the simulated samples. That's the standard error of our estimate of σ. Here it is at a range of sample sizes:
 
 ```{r}
+#| label: gridlines-se
+#| include: false
+theme_update(panel.grid.major.y = element_line(color = "#EBEBEB", linewidth = 0.5))
+```
+
+```{r}
 #| label: fig-se-sigma-vs-n
 #| fig-cap: "The standard error of our estimate of σ decreases with sample size"
 set.seed(42)
@@ -180,6 +186,11 @@ ggplot(se_sigma_by_n, aes(x = n)) +
     linewidth = 1
   ) +
   geom_point(aes(y = simulated_se), size = 3, color = primary) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    breaks = seq(0, 2.5, 0.5),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   labs(
     x = "Sample size (n)",
     y = "Standard error of σ (cm)"

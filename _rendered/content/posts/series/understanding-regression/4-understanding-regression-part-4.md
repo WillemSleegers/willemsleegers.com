@@ -5,7 +5,7 @@ description: >-
   much the estimate of μ would vary from sample to sample, which leads to the
   standard error.
 date: 2026-04-27T00:00:00.000Z
-updated: 2026-12-25T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 4
@@ -289,16 +289,24 @@ se_by_n <- map_dfr(
       simulated_se = sd(means)
     )
   }
-) |>
+)
+
+se_formula <- tibble(n = 10:1000) |>
   mutate(formula_se = sample_sd / sqrt(n))
 
 ggplot(se_by_n, aes(x = n)) +
   geom_line(
+    data = se_formula,
     aes(y = formula_se),
     linetype = "dashed",
     linewidth = 1
   ) +
   geom_point(aes(y = simulated_se), size = 3, color = primary) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    breaks = seq(0, 2.5, 0.5),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   labs(
     x = "Sample size (n)",
     y = "Standard error (cm)"
