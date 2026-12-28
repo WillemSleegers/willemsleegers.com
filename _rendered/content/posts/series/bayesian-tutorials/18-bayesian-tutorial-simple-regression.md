@@ -4,7 +4,7 @@ description: >-
   The second of a series of tutorial posts on Bayesian analyses. In this post I
   focus on using brms to run a regression with a single predictor.
 date: 2023-02-02T00:00:00.000Z
-updated: 2026-02-08T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Bayesian tutorials
   part: 2
@@ -18,11 +18,11 @@ code-fold: true
 
 
 In my previous [blog
-post](../../../blog/5-bayesian-tutorial-intercept-only) I showed how to
-use brms and tidybayes to run an intercept-only model. Now let’s extend
-that model by adding a predictor.
+post](../../../../blog/5-bayesian-tutorial-intercept-only) I showed how
+to use brms and tidybayes to run an intercept-only model. Now let’s
+extend that model by adding a predictor.
 
-The [data](../../../data/Howell1.csv) is the same as in the previous
+The [data](../../../../data/Howell1.csv) is the same as in the previous
 post (including the filter that we only focus on people 18 years or
 older). This data contains weight data as well as height data, so that
 means we can run a model in which we regress heights onto weights, i.e.,
@@ -39,9 +39,11 @@ library(brms)
 library(tidybayes)
 library(modelr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
+secondary <- "#7c3aed"
+
+# Make the random draws reproducible
+set.seed(1212)
 
 options(
   mc.cores = 4,
@@ -100,7 +102,7 @@ heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \alpha + \beta x_i
 $$ </math>
 
 We again specify that the heights are normally distributed, so we still
-have a <math>$\mu$</math> and <math>$\sigma$/<math>, but this time the
+have a <math>$\mu$</math> and <math>$\sigma$</math>, but this time the
 <math>$\mu$</math> is no longer a parameter to estimate. Instead, it’s
 constructed from other parameters, <math>$\alpha$</math>,
 <math>$\beta$</math>, and an observed variable <math>$x_i$</math> (the
@@ -156,10 +158,9 @@ We can again create a prior predictive check to see whether our priors
 actually make sense. However, instead of plotting the predicted
 distribution of heights, we’re mostly interested in the relationship
 between weight and height, so we should plot a check of that
-relationship instead. We could simulate our own data like I did in the
-previous post or we can just run the Bayesian model and only draw from
-the prior, which I also did in the previous post and will do so again
-here.
+relationship instead. We can do this by running the Bayesian model and
+only drawing from the prior, which I also did in the previous post and
+will do again here.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -219,15 +220,25 @@ ggplot(data, aes(x = weight_mc, y = height)) +
     color = primary,
     alpha = .5
   ) +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  geom_hline(yintercept = 272, linetype = "dashed") +
-  labs(x = "Weight", y = "Height") +
+  geom_hline(yintercept = c(0, 272), linetype = "dashed", linewidth = 0.75) +
+  labs(x = "Weight (kg)", y = "Height (cm)") +
   scale_x_continuous(labels = function(x) round(x + weight_mean))
 ```
 
 </details>
 
-![](18-bayesian-tutorial-simple-regression_files/figure-commonmark/prior-predictive-check-weight-1.svg)
+<div id="fig-prior-predictive-check-weight">
+
+<img
+src="18-bayesian-tutorial-simple-regression_files/figure-commonmark/fig-prior-predictive-check-weight-1.svg"
+data-fig-alt="A bundle of lines that cross near a weight of 45 kg and a height of 160 cm and then fan out steeply, both up and down. Many of them go below 0 or above 272 cm."
+alt="A bundle of lines that cross near a weight of 45 kg and a height of 160 cm and then fan out steeply, both up and down. Many of them go below 0 or above 272 cm." />
+
+Figure 1: 100 regression lines drawn from the priors, with a standard
+deviation of 10 on the slope. The dashed lines mark 0 cm and 272 cm, the
+height of the tallest person ever
+
+</div>
 
 The plot shows a wide range of possible slopes, some of which are
 definitely unlikely because they lead to heights that are smaller than 0
@@ -282,21 +293,31 @@ draws <- spread_draws(
 
 ggplot(data, aes(x = weight_mc, y = height)) +
   geom_blank() +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  geom_hline(yintercept = 272, linetype = "dashed") +
+  geom_hline(yintercept = c(0, 272), linetype = "dashed", linewidth = 0.75) +
   geom_abline(
     data = draws,
     mapping = aes(intercept = b_Intercept, slope = b_weight_mc),
     color = primary,
     alpha = .5
   ) +
-  labs(x = "Weight", y = "Height") +
+  labs(x = "Weight (kg)", y = "Height (cm)") +
   scale_x_continuous(labels = function(x) round(x + weight_mean))
 ```
 
 </details>
 
-![](18-bayesian-tutorial-simple-regression_files/figure-commonmark/prior-predictive-check-weight-update-1.svg)
+<div id="fig-prior-predictive-check-weight-update">
+
+<img
+src="18-bayesian-tutorial-simple-regression_files/figure-commonmark/fig-prior-predictive-check-weight-update-1.svg"
+data-fig-alt="A bundle of lines that cross near a weight of 45 kg and a height of 160 cm and fan out less steeply than before. Almost all of them stay between 0 and 272 cm."
+alt="A bundle of lines that cross near a weight of 45 kg and a height of 160 cm and fan out less steeply than before. Almost all of them stay between 0 and 272 cm." />
+
+Figure 2: 100 regression lines drawn from the priors, with a standard
+deviation of 3 on the slope. The dashed lines mark 0 cm and 272 cm, the
+height of the tallest person ever
+
+</div>
 
 This looks a lot better, so let’s run the model for real now.
 `sample_prior` is now set to `TRUE` so we obtain samples of both prior
@@ -352,7 +373,7 @@ be fairly confident in this kind of relationship because the lower and
 upper bound of the 95% CI ranges from 0.82 to 0.99.
 
 These numbers are what we are usually interested in, but let’s also plot
-the the entire posterior for the slope estimate so can see the entire
+the entire posterior for the slope estimate so we can see the entire
 distribution and not just the summary results. Let’s also add the prior
 so we can see how much that changed as a result of the data. This time
 we use `gather_draws()` to create a long data frame, instead of a wide
@@ -373,15 +394,28 @@ draws <- model_height_weight |>
   )
 
 ggplot(draws, aes(x = .value, fill = fct_rev(distribution))) +
-  geom_histogram(binwidth = 0.05, position = "identity") +
-  labs(x = "Slope", y = "", fill = "Distribution") +
+  geom_histogram(
+    binwidth = 0.1, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
+  labs(x = "Slope", y = "Number of draws", fill = "Distribution") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_fill_manual(values = c(secondary, primary)) +
   coord_cartesian(xlim = c(-5, 5))
 ```
 
 </details>
 
-![](18-bayesian-tutorial-simple-regression_files/figure-commonmark/weight-prior-posterior-1.svg)
+<div id="fig-weight-prior-posterior">
+
+<img
+src="18-bayesian-tutorial-simple-regression_files/figure-commonmark/fig-weight-prior-posterior-1.svg"
+data-fig-alt="Two overlapping histograms. The prior draws are spread out from -5 to 5 and beyond. The posterior draws are in a narrow peak around 0.9."
+alt="Two overlapping histograms. The prior draws are spread out from -5 to 5 and beyond. The posterior draws are in a narrow peak around 0.9." />
+
+Figure 3: Draws of the slope from the prior and the posterior
+
+</div>
 
 Apparently our prior was still very uninformed because the posterior
 shows we can be confident in a much narrower range of slopes!
@@ -402,7 +436,7 @@ at each weight representing how likely the height is, or we can
 summarize that distribution of heights for each weight. The `tidybayes`
 package has the `median_qi()` function to summarize a distribution to a
 point and interval. By default it uses the median for the point summary
-and a 5% and 95% quartile range for the interval; the same summary we
+and the 2.5% and 97.5% quantiles for the interval; the same summary we
 saw in the output from `brm()`.
 
 Finally, I add a new column called `weight` with weight values back on
@@ -427,18 +461,30 @@ ggplot() +
   geom_ribbon(
     mapping = aes(ymin = .lower, ymax = .upper, x = weight),
     data = slopes_qi,
-    alpha = .25
+    fill = "black",
+    alpha = .2
   ) +
   geom_line(
     mapping = aes(x = weight, y = .epred),
     data = slopes_qi,
+    linewidth = 1
   ) +
-  labs(x = "Weight", y = "Height")
+  labs(x = "Weight (kg)", y = "Height (cm)")
 ```
 
 </details>
 
-![](18-bayesian-tutorial-simple-regression_files/figure-commonmark/weight-slope-1.svg)
+<div id="fig-weight-slope">
+
+<img
+src="18-bayesian-tutorial-simple-regression_files/figure-commonmark/fig-weight-slope-1.svg"
+data-fig-alt="Scatter plot of height by weight with a rising regression line, from about 142 cm at 31 kg to 171 cm at 63 kg. The band around the line is narrow, at most about 3 cm wide, and most points are outside it."
+alt="Scatter plot of height by weight with a rising regression line, from about 142 cm at 31 kg to 171 cm at 63 kg. The band around the line is narrow, at most about 3 cm wide, and most points are outside it." />
+
+Figure 4: Height by weight. The solid line is the median expected height
+for each weight and the band is its 95% interval
+
+</div>
 
 This graph is great because it shows us how confident we can be in the
 regression line. It does omit one source of uncertainty, though. The
@@ -467,18 +513,31 @@ ggplot() +
   geom_ribbon(
     aes(ymin = .lower, ymax = .upper, x = weight),
     data = predicted_slopes_qi,
-    alpha = .25
+    fill = "black",
+    alpha = .2
   ) +
   geom_line(
     aes(x = weight, y = .prediction),
-    data = predicted_slopes_qi
+    data = predicted_slopes_qi,
+    linewidth = 1
   ) +
-  labs(x = "Weight", y = "Height")
+  labs(x = "Weight (kg)", y = "Height (cm)")
 ```
 
 </details>
 
-![](18-bayesian-tutorial-simple-regression_files/figure-commonmark/weight-slope-predicted-1.svg)
+<div id="fig-weight-slope-predicted">
+
+<img
+src="18-bayesian-tutorial-simple-regression_files/figure-commonmark/fig-weight-slope-predicted-1.svg"
+data-fig-alt="Scatter plot of height by weight with the same rising line. The band around the line is about 20 cm wide and contains almost all points."
+alt="Scatter plot of height by weight with the same rising line. The band around the line is about 20 cm wide and contains almost all points." />
+
+Figure 5: Height by weight. The solid line is the median predicted
+height for each weight and the band is the 95% interval of individual
+heights
+
+</div>
 
 While this graph is pretty cool, I haven’t ever seen one in a social
 psychology paper, probably because academic psychologists are mostly

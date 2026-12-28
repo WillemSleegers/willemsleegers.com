@@ -4,7 +4,7 @@ description: >-
   The fourth of a series of tutorial posts on Bayesian analyses. In this post I
   focus on using brms to model the difference between two groups.
 date: 2023-04-24T00:00:00.000Z
-updated: 2026-02-08T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Bayesian tutorials
   part: 4
@@ -38,9 +38,8 @@ library(tidyverse)
 library(brms)
 library(tidybayes)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
+secondary <- "#7c3aed"
 
 options(
   mc.cores = 4,
@@ -76,14 +75,14 @@ get_prior(height ~ male, data = data)
 </details>
 
                         prior     class coef group resp dpar nlpar lb ub tag
-     student_t(3, 154.3, 8.5) Intercept                                     
                        (flat)         b                                     
                        (flat)         b male                                
+     student_t(3, 154.3, 8.5) Intercept                                     
          student_t(3, 0, 8.5)     sigma                             0       
            source
           default
-          default
      (vectorized)
+          default
           default
 
 The output shows we need to set a prior on sigma, the Intercept, and on
@@ -149,7 +148,7 @@ model_dummy_priors_default
     scale reduction factor on split chains (at convergence, Rhat = 1).
 
 Looking at the estimates we see that the estimate for male is indeed
-around 10 but the intercept estimate is not what we set it too. The
+around 10 but the intercept estimate is not what we set it to. The
 intercept has an estimate of around 160, even though we set it to 165.
 How can this be? The reason is that brms internally centers the
 intercept so that it corresponds to the expected response when all
@@ -211,8 +210,8 @@ The estimates (i.e., our priors) show that the average height for women
 is 164.95 and that for men is 164.95 + 9.93 = 174.88.
 
 But now there’s a new problem. Let’s take a look at how uncertain we
-should be at these estimates by predicting the means for both men and
-women and then calculating the width of the 95% quartile interval.
+should be about these estimates by predicting the means for both men and
+women and then calculating the width of the 95% quantile interval.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -226,15 +225,15 @@ tibble(male = c(0, 1)) |>
 
 </details>
 
-    # A tibble: 2 x 9
+    # A tibble: 2 × 9
        male  .row .epred .lower .upper .width .point .interval width
       <dbl> <int>  <dbl>  <dbl>  <dbl>  <dbl> <chr>  <chr>     <dbl>
     1     0     1   165.   155.   175.   0.95 median qi         19.3
     2     1     2   175.   161.   189.   0.95 median qi         27.4
 
-We see that the width for males is slightly wider than that for females.
-If you run the model multiple times at different seeds, you’ll see that
-this is something that happens consistently. The reason there is more
+We see that the width for males is wider than that for females. If you
+run the model multiple times at different seeds, you’ll see that this is
+something that happens consistently. The reason there is more
 uncertainty for the mean of male participants is that we’ve added a
 separate prior that only applies to males—the prior on the male
 coefficient. The mean of female participants is wholly determined by the
@@ -242,9 +241,9 @@ data and the prior on the intercept, but for males it’s the data and the
 prior for the intercept + the prior for the male coefficient. This is
 not desirable.
 
-On top of that it less intuitive to think about the priors as a mean for
-females and then a prior for how much males deviate from this mean. It
-seems nicer to just specify what we think the heights are for females
+On top of that, it is less intuitive to think about the priors as a mean
+for females and then a prior for how much males deviate from this mean.
+It seems nicer to just specify what we think the heights are for females
 and what the heights are for males, without thinking about the
 deviation.
 
@@ -325,7 +324,7 @@ model_index_prior <- brm(
   ),
   sample_prior = "only",
   seed = 4,
-  file = "./models/model-index-prior.rds"
+  file = "./models/2-groups-model-index-prior.rds"
 )
 
 model_index_prior
@@ -368,7 +367,7 @@ tibble(sex = c("male", "female")) |>
 
 </details>
 
-    # A tibble: 2 x 9
+    # A tibble: 2 × 9
       sex     .row .epred .lower .upper .width .point .interval width
       <chr>  <int>  <dbl>  <dbl>  <dbl>  <dbl> <chr>  <chr>     <dbl>
     1 female     2   165.   155.   175.   0.95 median qi         19.6
@@ -393,7 +392,7 @@ model_index <- brm(
   sample_prior = TRUE,
   seed = 4,
   silent = 2,
-  file = "./models/model-index.rds"
+  file = "./models/2-groups-model-index.rds"
 )
 
 model_index
@@ -434,14 +433,24 @@ draws <- model_index |>
   mutate(sex = str_extract(.variable, "female|male"))
 
 ggplot(draws, aes(x = .value, fill = sex)) +
-  geom_histogram(binwidth = 0.1) +
-  labs(x = "Average height", y = "", fill = "Sex") +
+  geom_histogram(binwidth = 0.25, boundary = 0, color = "white") +
+  labs(x = "Average height (cm)", y = "Number of draws", fill = "Sex") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_fill_manual(values = c(primary, secondary))
 ```
 
 </details>
 
-![](20-bayesian-tutorial-2-groups_files/figure-commonmark/groups-plot-1.svg)
+<div id="fig-groups-plot">
+
+<img
+src="20-bayesian-tutorial-2-groups_files/figure-commonmark/fig-groups-plot-1.svg"
+data-fig-alt="Two narrow histograms that do not overlap. The average height of women is around 149.6 cm and that of men around 160.5 cm."
+alt="Two narrow histograms that do not overlap. The average height of women is around 149.6 cm and that of men around 160.5 cm." />
+
+Figure 1: Posterior draws of the average height of women and men
+
+</div>
 
 ## Calculating a difference score
 
@@ -454,7 +463,7 @@ subtract them from each other.
 
 In the code below I extract the draws of each parameter (`b_sexfemale`
 and `b_sexmale`) and calculate the difference score. I then extract the
-draws of the difference score and calculate the median and quartile
+draws of the difference score and calculate the median and quantile
 interval.
 
 <details class="code-fold">
@@ -484,13 +493,27 @@ draws <- model_index |>
   mutate(difference = b_sexmale - b_sexfemale)
 
 ggplot(draws, aes(x = difference)) +
-  geom_histogram(binwidth = 0.1, fill = primary) +
-  labs(x = "Difference", y = "")
+  geom_histogram(
+    binwidth = 0.1, boundary = 0,
+    color = "white", fill = primary
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Difference in average height (cm)", y = "Number of draws")
 ```
 
 </details>
 
-![](20-bayesian-tutorial-2-groups_files/figure-commonmark/difference-score-plot-1.svg)
+<div id="fig-difference-score-plot">
+
+<img
+src="20-bayesian-tutorial-2-groups_files/figure-commonmark/fig-difference-score-plot-1.svg"
+data-fig-alt="Histogram with a peak around 11 cm. Almost all draws are between 9 and 13 cm."
+alt="Histogram with a peak around 11 cm. Almost all draws are between 9 and 13 cm." />
+
+Figure 2: Posterior draws of the difference in average height between
+men and women
+
+</div>
 
 ## Summary
 

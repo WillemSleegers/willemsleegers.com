@@ -4,7 +4,7 @@ description: >-
   The third of a series of tutorial posts on Bayesian analyses. In this post I
   focus on using brms to model a correlation.
 date: 2023-02-12T00:00:00.000Z
-updated: 2026-02-08T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Bayesian tutorials
   part: 3
@@ -39,9 +39,8 @@ library(brms)
 library(tidybayes)
 library(modelr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
+secondary <- "#7c3aed"
 
 options(
   mc.cores = 4,
@@ -64,7 +63,7 @@ data <- data |>
 The formula for our model is slightly different compared to the formula
 of the previous single-predictor model and that’s because we can omit
 the intercept. By standardizing both the outcome and predictor
-variables, the intercept is guarenteed to be 0. The regression line
+variables, the intercept is guaranteed to be 0. The regression line
 always passes through the mean of the predictor and outcome variable.
 The mean of both is 0 because of the standardization and the intercept
 is the value the outcome takes when the predictor is 0. We could still
@@ -107,10 +106,10 @@ $$
 Let’s start with the prior for the slope (<math>$\beta$</math>). A
 correlation takes a value that ranges from -1 to 1. If you know
 absolutely nothing about what kind of correlation to expect, you could
-set a uniform prior that assign equal probability to every value from -1
-to -1. Alternatively, we could use a prior that describes a belief that
-no correlation is most likely, but with some probability that higher
-correlations are possible too. This could be done with a normal
+set a uniform prior that assigns equal probability to every value from
+-1 to 1. Alternatively, we could use a prior that describes a belief
+that no correlation is most likely, but with some probability that
+higher correlations are possible too. This could be done with a normal
 distribution centered around 0. In the case of this particular model, in
 which height is regressed onto weight, we can probably expect a sizeable
 positive correlation. So let’s use a skewed normal distribution that
@@ -130,13 +129,27 @@ prior <- tibble(r = seq(-1, 1, .01)) |>
   )
 
 ggplot(prior, aes(x = r, y = prob)) +
-  geom_line(color = primary) +
-  labs(x = "Slope", y = "")
+  geom_line(color = primary, linewidth = 1) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(x = "Slope", y = "Density")
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/slope-prior-1.svg)
+<div id="fig-slope-prior">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-slope-prior-1.svg"
+data-fig-alt="Density curve from -1 to 1. It rises slowly from about -0.5, peaks at 0.5, and then drops quickly to almost 0 at 1."
+alt="Density curve from -1 to 1. It rises slowly from about -0.5, peaks at 0.5, and then drops quickly to almost 0 at 1." />
+
+Figure 1: My prior for the slope: a skewed normal distribution with most
+of the probability on positive correlations
+
+</div>
 
 What should the prior for <math>$\sigma$</math> be? With the variables
 standardized, <math>$\sigma$</math> is limited to range from 0 to 1. If
@@ -151,8 +164,8 @@ determines how much variance is explained in the outcome variable. I
 don’t know exactly how to deal with this dependency, except to fear it
 and make sure to carefully inspect the output so that we don’t have any
 problems due to incompatible priors. One way to avoid it entirely is to
-use a uniform prior that assign equal plausibility to each value between
-0 and 1, so let’s do that.
+use a uniform prior that assigns equal plausibility to each value
+between 0 and 1, so let’s do that.
 
 ## Running the model
 
@@ -225,14 +238,27 @@ draws <- model |>
   )
 
 ggplot(draws, aes(x = .value, fill = distribution)) +
-  geom_histogram(binwidth = 0.01, position = "identity") +
-  labs(x = "Correlation", y = "", fill = "Distribution") +
+  geom_histogram(
+    binwidth = 0.025, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
+  labs(x = "Correlation", y = "Number of draws", fill = "Distribution") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/correlation-1.svg)
+<div id="fig-correlation">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-correlation-1.svg"
+data-fig-alt="Two overlapping histograms. The prior draws are spread out between about -0.4 and 0.9. The posterior draws are in a narrow peak around 0.75."
+alt="Two overlapping histograms. The prior draws are spread out between about -0.4 and 0.9. The posterior draws are in a narrow peak around 0.75." />
+
+Figure 2: Draws of the correlation from the prior and the posterior
+
+</div>
 
 It looks like we can update towards a higher correlation and also be
 more certain about it because the range of the posterior is much
@@ -241,9 +267,9 @@ narrower than that of our prior.
 What about sigma? We saw that the correlation between the predictor and
 outcome is 0.74. Squaring this number gives us the amount of variance
 explained (0.55), so if we subtract this from 1 we’re left with the
-variance that is unexplained (0.45). Squaring this number to bring it
-back to a standard deviation gives us 0.67, which matches the estimate
-for sigma that we saw in the output of brms.
+variance that is unexplained (0.45). Taking the square root of this
+number to bring it back to a standard deviation gives us 0.67, which is
+close to the estimate for sigma that we saw in the output of brms.
 
 ## Using a regularizing prior
 
@@ -261,13 +287,27 @@ prior <- tibble(r = seq(-3, 3, .01)) |>
   mutate(prob = dnorm(r, mean = 0, sd = 1))
 
 ggplot(prior, aes(x = r, y = prob)) +
-  geom_line(color = primary) +
-  labs(x = "Slope", y = "")
+  geom_line(color = primary, linewidth = 1) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(x = "Slope", y = "Density")
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/weakly-informative-slope-prior-1.svg)
+<div id="fig-weakly-informative-slope-prior">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-weakly-informative-slope-prior-1.svg"
+data-fig-alt="Bell-shaped density curve from -3 to 3 with its peak at 0."
+alt="Bell-shaped density curve from -3 to 3 with its peak at 0." />
+
+Figure 3: The generic weakly informative prior: a normal distribution
+with a mean of 0 and a standard deviation of 1
+
+</div>
 
 It’s a very broad prior and centered at 0. Does it being centered around
 0 push the final estimate closer to a null effect? Let’s see by running
@@ -331,13 +371,28 @@ model_generic_prior |>
     distribution = fct_relevel(distribution, "prior")
   ) |>
   ggplot(aes(x = .value, fill = distribution)) +
-  geom_histogram(position = "identity") +
+  geom_histogram(
+    binwidth = 0.025, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
+  labs(x = "Correlation", y = "Number of draws", fill = "Distribution") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/model-generic-prior-1.svg)
+<div id="fig-generic-prior">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-generic-prior-1.svg"
+data-fig-alt="Two overlapping histograms. The prior draws are spread out over the entire range from -1 to 1. The posterior draws are in a narrow peak around 0.75."
+alt="Two overlapping histograms. The prior draws are spread out over the entire range from -1 to 1. The posterior draws are in a narrow peak around 0.75." />
+
+Figure 4: Draws of the correlation from the generic prior and the
+posterior
+
+</div>
 
 The previous estimate of the correlation was 0.74 and now it’s 0.75.
 Apparently the prior did not influence the final estimate. This
@@ -465,14 +520,28 @@ correlation_draws <- bind_rows(
 
 ggplot(correlation_draws, aes(x = r)) +
   facet_wrap(~pair, ncol = 1) +
-  geom_histogram(binwidth = 0.01, fill = primary) +
-  labs(x = "Correlation", y = "") +
+  geom_histogram(
+    binwidth = 0.025, boundary = 0,
+    color = "white", fill = primary
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Correlation", y = "Number of draws") +
   scale_x_continuous(breaks = seq(-1, 1, 0.2))
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/correlations-plot-1.svg)
+<div id="fig-correlations-plot">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-correlations-plot-1.svg"
+data-fig-alt="Three histograms. The correlation between height and age is around -0.1, between height and weight around 0.75, and between weight and age around -0.17."
+alt="Three histograms. The correlation between height and age is around -0.1, between height and weight around 0.75, and between weight and age around -0.17." />
+
+Figure 5: Posterior draws of each correlation, with a separate model for
+each pair
+
+</div>
 
 ### Simultaneous solution
 
@@ -577,14 +646,28 @@ draws <- model |>
   )
 
 ggplot(draws, aes(x = .value)) +
-  facet_wrap(~.variable, ncol = 2) +
-  geom_histogram(binwidth = 0.01, fill = primary) +
-  labs(x = "Correlation", y = "")
+  facet_wrap(~.variable, ncol = 1) +
+  geom_histogram(
+    binwidth = 0.025, boundary = 0,
+    color = "white", fill = primary
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Correlation", y = "Number of draws")
 ```
 
 </details>
 
-![](19-bayesian-tutorial-correlations_files/figure-commonmark/simultaneous-correlations-plot-1.svg)
+<div id="fig-simultaneous-correlations-plot">
+
+<img
+src="19-bayesian-tutorial-correlations_files/figure-commonmark/fig-simultaneous-correlations-plot-1.svg"
+data-fig-alt="Four histograms. The prior is centered at 0 and spread out over almost the entire range from -1 to 1. The posteriors are much narrower, around -0.1 for height and age, 0.75 for height and weight, and -0.17 for weight and age."
+alt="Four histograms. The prior is centered at 0 and spread out over almost the entire range from -1 to 1. The posteriors are much narrower, around -0.1 for height and age, 0.75 for height and weight, and -0.17 for weight and age." />
+
+Figure 6: Draws of the prior and of the posterior of each correlation,
+from a single model
+
+</div>
 
 It looks like we used a relatively wide prior centered around 0. That’s
 good to know because I had no idea what the `lkj()` prior was doing.
@@ -596,6 +679,6 @@ Running a correlation in brms is the same as running a simple
 regression, except that the outcome and predictor are standardized.
 Because of the standardization, the intercept can be omitted, thus
 simplifying the model. The priors are also easier to set as the
-correlation must range from -1 to and 1 and sigma from 0 to 1. You can
-also run multiple correlations by running separate models or by
-modelling them all at once using brms’ multivariate syntax.
+correlation must range from -1 to 1 and sigma from 0 to 1. You can also
+run multiple correlations by running separate models or by modelling
+them all at once using brms’ multivariate syntax.

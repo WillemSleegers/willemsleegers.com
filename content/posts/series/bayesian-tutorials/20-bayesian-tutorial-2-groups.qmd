@@ -2,7 +2,7 @@
 title: "Bayesian tutorial: Two groups"
 description: "The fourth of a series of tutorial posts on Bayesian analyses. In this post I focus on using brms to model the difference between two groups."
 date: 2023-04-24
-updated: 2026-02-08
+updated: 2026-12-28
 series:
   name: Bayesian tutorials
   part: 4
@@ -13,6 +13,26 @@ categories:
   - regression
 code-fold: true
 ---
+
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      legend.position = "top",
+      panel.grid = element_blank()
+    )
+)
+```
 
 In this blog post I will cover how to use brms to analyze the difference between two groups. Interestingly, this might seem like a very simple analysis, but there are actually multiple ways to go about this. I'll try to cover a few here.
 
@@ -27,9 +47,8 @@ library(tidyverse)
 library(brms)
 library(tidybayes)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
+secondary <- "#7c3aed"
 
 options(
   mc.cores = 4,
@@ -81,7 +100,7 @@ model_dummy_priors_default <- brm(
 model_dummy_priors_default
 ```
 
-Looking at the estimates we see that the estimate for male is indeed around 10 but the intercept estimate is not what we set it too. The intercept has an estimate of around 160, even though we set it to 165. How can this be? The reason is that brms internally centers the intercept so that it corresponds to the expected response when all predictors are held at their means. This is what the prior is set to, not to the mean of the heights of female participants. brms also re-generates the true intercept, which is the one we see in the output, so the intercept in the output does correctly indicate the mean height of female participants. Confusing.
+Looking at the estimates we see that the estimate for male is indeed around 10 but the intercept estimate is not what we set it to. The intercept has an estimate of around 160, even though we set it to 165. How can this be? The reason is that brms internally centers the intercept so that it corresponds to the expected response when all predictors are held at their means. This is what the prior is set to, not to the mean of the heights of female participants. brms also re-generates the true intercept, which is the one we see in the output, so the intercept in the output does correctly indicate the mean height of female participants. Confusing.
 
 To prevent this from happening, we need to suppress the default intercept and explicitly add one as a coefficient. This means we need to update our prior for the intercept to refer to a `coef` (instead of `class`).
 
@@ -106,7 +125,7 @@ model_dummy_priors
 
 The estimates (i.e., our priors) show that the average height for women is `r round(fixef(model_dummy_priors)[1, 1], 2)` and that for men is `r round(fixef(model_dummy_priors)[1, 1], 2)` + `r round(fixef(model_dummy_priors)[2, 1], 2)` = `r round(fixef(model_dummy_priors)[1, 1] + fixef(model_dummy_priors)[2, 1], 2)`.
 
-But now there's a new problem. Let's take a look at how uncertain we should be at these estimates by predicting the means for both men and women and then calculating the width of the 95% quartile interval.
+But now there's a new problem. Let's take a look at how uncertain we should be about these estimates by predicting the means for both men and women and then calculating the width of the 95% quantile interval.
 
 ```{r}
 #| label: model-dummy-issue
@@ -116,9 +135,9 @@ tibble(male = c(0, 1)) |>
   mutate(width = .upper - .lower)
 ```
 
-We see that the width for males is slightly wider than that for females. If you run the model multiple times at different seeds, you'll see that this is something that happens consistently. The reason there is more uncertainty for the mean of male participants is that we've added a separate prior that only applies to males---the prior on the male coefficient. The mean of female participants is wholly determined by the data and the prior on the intercept, but for males it's the data and the prior for the intercept + the prior for the male coefficient. This is not desirable.
+We see that the width for males is wider than that for females. If you run the model multiple times at different seeds, you'll see that this is something that happens consistently. The reason there is more uncertainty for the mean of male participants is that we've added a separate prior that only applies to males---the prior on the male coefficient. The mean of female participants is wholly determined by the data and the prior on the intercept, but for males it's the data and the prior for the intercept + the prior for the male coefficient. This is not desirable.
 
-On top of that it less intuitive to think about the priors as a mean for females and then a prior for how much males deviate from this mean. It seems nicer to just specify what we think the heights are for females and what the heights are for males, without thinking about the deviation.
+On top of that, it is less intuitive to think about the priors as a mean for females and then a prior for how much males deviate from this mean. It seems nicer to just specify what we think the heights are for females and what the heights are for males, without thinking about the deviation.
 
 Both of these issues can be solved by using index coding instead of dummy coding.
 
@@ -204,14 +223,17 @@ model_index
 The estimates show, more clearly now, that the average height for women is `r round(fixef(model_index)[1, 1], 2)` and that for men is `r round(fixef(model_index)[2, 1], 2)`. The posteriors of these estimates are shown below.
 
 ```{r}
-#| label: groups-plot
+#| label: fig-groups-plot
+#| fig-cap: "Posterior draws of the average height of women and men"
+#| fig-alt: "Two narrow histograms that do not overlap. The average height of women is around 149.6 cm and that of men around 160.5 cm."
 draws <- model_index |>
   gather_draws(b_sexfemale, b_sexmale) |>
   mutate(sex = str_extract(.variable, "female|male"))
 
 ggplot(draws, aes(x = .value, fill = sex)) +
-  geom_histogram(binwidth = 0.1) +
-  labs(x = "Average height", y = "", fill = "Sex") +
+  geom_histogram(binwidth = 0.25, boundary = 0, color = "white") +
+  labs(x = "Average height (cm)", y = "Number of draws", fill = "Sex") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_fill_manual(values = c(primary, secondary))
 ```
 
@@ -219,7 +241,7 @@ ggplot(draws, aes(x = .value, fill = sex)) +
 
 In the previous section I've argued that we should use index coding so that we can more easily think about, and see the results, of the priors about the two groups. I realize, though, that we are often still interested in the difference between the groups. This is easy to obtain, though. We can simply take the posterior samples from each group and subtract them from each other.
 
-In the code below I extract the draws of each parameter (`b_sexfemale` and `b_sexmale`) and calculate the difference score. I then extract the draws of the difference score and calculate the median and quartile interval.
+In the code below I extract the draws of each parameter (`b_sexfemale` and `b_sexmale`) and calculate the difference score. I then extract the draws of the difference score and calculate the median and quantile interval.
 
 ```{r}
 #| label: difference-score
@@ -233,15 +255,21 @@ model_index |>
 Alternatively, we can also plot it as a distribution.
 
 ```{r}
-#| label: difference-score-plot
+#| label: fig-difference-score-plot
+#| fig-cap: "Posterior draws of the difference in average height between men and women"
+#| fig-alt: "Histogram with a peak around 11 cm. Almost all draws are between 9 and 13 cm."
 #| warning: false
 draws <- model_index |>
   spread_draws(b_sexfemale, b_sexmale) |>
   mutate(difference = b_sexmale - b_sexfemale)
 
 ggplot(draws, aes(x = difference)) +
-  geom_histogram(binwidth = 0.1, fill = primary) +
-  labs(x = "Difference", y = "")
+  geom_histogram(
+    binwidth = 0.1, boundary = 0,
+    color = "white", fill = primary
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Difference in average height (cm)", y = "Number of draws")
 ```
 
 ## Summary
