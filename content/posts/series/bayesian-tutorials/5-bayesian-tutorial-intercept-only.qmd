@@ -2,7 +2,7 @@
 title: "Bayesian tutorial: Intercept-only model"
 description: "The first of a series of tutorial posts on Bayesian analyses. In this post I focus on using brms to run an intercept-only regression model."
 date: 2023-02-01
-updated: 2026-02-08
+updated: 2026-12-28
 series:
   name: Bayesian tutorials
   part: 1
@@ -13,6 +13,26 @@ categories:
   - regression
 code-fold: true
 ---
+
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
+
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      legend.position = "top",
+      panel.grid = element_blank()
+    )
+)
+```
 
 This post is the first of a series of tutorial posts on Bayesian statistics. I'm not an expert on this topic, so this tutorial is partly, if not mostly, a way for me to figure it out myself.
 
@@ -26,7 +46,7 @@ With this in mind, let's begin.
 
 ## Setup
 
-In the code chunk below I show some setup code to get started, starting with the packages. After loading the packages I set the default ggplot2 theme and some colors. Finally, I set several brms specific options to speed up the functions and automatically re-run models if a model has changed. If a model has not changed, the results will be read from a file instead of re-running the model.
+In the code chunk below I show some setup code to get started, starting with the packages. After loading the packages I set some colors and a seed to make the simulated heights reproducible. Finally, I set several brms specific options to speed up the functions and automatically re-run models if a model has changed. If a model has not changed, the results will be read from a file instead of re-running the model.
 
 ```{r}
 #| label: setup
@@ -36,10 +56,10 @@ library(brms)
 library(tidybayes)
 library(modelr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
-palette <- c(primary, "#138d40", "#107636", "#0d602b")
+secondary <- "#7c3aed"
+
+set.seed(1212)
 
 options(
   mc.cores = 4,
@@ -51,7 +71,7 @@ options(
 
 ## Data
 
-The [data](www.willemsleegers.com/data/Howell1.csv){target="_blank"} I'll use is the same data Richard McElreath uses in Chapter 4 of his amazing book Statistical Rethinking. The data consists of partial census data of the !Kung San, compiled from interviews conducted by Nancy Howell in the late 1960s. Just like in the book, I will focus only on people 18 years or older.
+The [data](https://www.willemsleegers.com/data/Howell1.csv){target="_blank"} I'll use is the same data Richard McElreath uses in Chapter 4 of his amazing book Statistical Rethinking. The data consists of partial census data of the !Kung San, compiled from interviews conducted by Nancy Howell in the late 1960s. Just like in the book, I will focus only on people 18 years or older.
 
 ```{r}
 #| label: data
@@ -68,7 +88,7 @@ Let's focus the first question on the heights in the data. What are the heights 
 
 The way to address this question is by constructing a model in which heights are regressed on only the intercept, i.e., an intercept-only model. You may be familiar with the R formula for this type of model: `height ~ 1`.
 
-With this formula and the data we can use brms to figure out which priors we need to set by running the `get_prior()` function. This is probably the easiest way to figure which priors you need when you're just starting out using brms.
+With this formula and the data we can use brms to figure out which priors we need to set by running the `get_prior()` function. This is probably the easiest way to figure out which priors you need when you're just starting out using brms.
 
 ```{r}
 #| label: get-prior
@@ -98,11 +118,13 @@ What do I believe the average height to be? As a Dutch person, I might think tha
 As we saw in defining our height model, a normal distribution requires that we set two parameters: the <math>$\mu$</math> and the <math>$\sigma$</math>. The <math>$\mu$</math> we already covered (i.e., 170), so that leaves <math>$\sigma$</math>. Let's set this to 10 and see what happens by visualizing this prior. Below I plot both the default brms prior and our own with <math>$\mu$</math> = 170 and <math>$\sigma$</math> = 10.
 
 ```{r}
-#| label: height-mu-prior
+#| label: fig-height-mu-prior
+#| fig-cap: "Two priors for the average height: my own and the default in brms"
+#| fig-alt: "Two bell-shaped density curves. The default prior peaks at about 154 cm and my prior at 170 cm. They are about equally wide, but the default prior has thicker tails."
 height_prior_intercept <- tibble(
   height_mean = seq(from = 100, to = 250, by = 0.1),
   mine = dnorm(height_mean, mean = 170, sd = 10),
-  default = dstudent_t(height_mean, df = 30, mu = 154.3, sigma = 8.5)
+  default = dstudent_t(height_mean, df = 3, mu = 154.3, sigma = 8.5)
 )
 
 height_prior_intercept <- pivot_longer(
@@ -116,12 +138,16 @@ ggplot(
   aes(x = height_mean, y = value, color = prior)
 ) +
   geom_line(linewidth = 1) +
-  labs(x = "Average height", y = "", color = "Prior") +
+  labs(x = "Average height (cm)", y = "Density", color = "Prior") +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   scale_x_continuous(breaks = seq(100, 250, 20)) +
   scale_color_manual(values = c(secondary, primary))
 ```
 
-My prior indicates that I believe the average height to be higher than the default prior. In terms of the standard deviation, we both seem to be about equally uncertain about this average. Looking at this graph I think this prior of mine is not very plausible. Apparently I assign quite a chunk of plausibility to an average of 180 cm, or even 190 cm, which is very unlikely. An average of 160 cm is more plausible to me than an average of 180, so I should probably lower the mu, or use more of a skewed distribution. This is one of the benefits of visualizing the prior, it can make you think again about your prior so that you may improve on it. Based on the graph, a value of 160 seems more reasonable, so in the next model I'll us this value. I can probably also lower the standard deviation, but I'll leave it at 10 to show how easily the data will update this prior.
+My prior indicates that I believe the average height to be higher than the default prior. In terms of the standard deviation, we both seem to be about equally uncertain about this average. Looking at this graph I think this prior of mine is not very plausible. Apparently I assign quite a chunk of plausibility to an average of 180 cm, or even 190 cm, which is very unlikely. An average of 160 cm is more plausible to me than an average of 180, so I should probably lower the mu, or use more of a skewed distribution. This is one of the benefits of visualizing the prior, it can make you think again about your prior so that you may improve on it. Based on the graph, a value of 160 seems more reasonable, so in the next model I'll use this value. I can probably also lower the standard deviation, but I'll leave it at 10 to show how easily the data will update this prior.
 
 ## The sigma (<math>$\sigma$</math>) prior
 
@@ -136,7 +162,9 @@ As I mentioned before, there is a downside of using a normal distribution, thoug
 A *t*-distribution requires three parameters: <math>$\mu$</math>, <math>$\sigma$</math>, and the degrees of freedom. I set <math>$\mu$</math> to 5, <math>$\sigma$</math> to 5, and the degrees of freedom to 1. Below I plot this prior and brms's default prior to get a better grasp of these priors.
 
 ```{r}
-#| label: height-sigma-prior
+#| label: fig-height-sigma-prior
+#| fig-cap: "Two priors for the standard deviation of heights: my own and the default in brms"
+#| fig-alt: "Two density curves from 0 to 50. The default prior is highest at 0 and only goes down. My prior peaks at 5. Both have a long tail on the right."
 height_prior_sigma <- tibble(
   height_sigma = seq(from = 0, to = 50, by = .1),
   default = dstudent_t(height_sigma, df = 3, mu = 0, sigma = 8.5),
@@ -154,7 +182,11 @@ ggplot(
   aes(x = height_sigma, y = value, color = prior)
 ) +
   geom_line(linewidth = 1) +
-  labs(x = "Standard deviation of heights", y = "", color = "Prior") +
+  labs(x = "Standard deviation of heights (cm)", y = "Density", color = "Prior") +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   scale_color_manual(values = c(secondary, primary))
 ```
 
@@ -164,7 +196,7 @@ As you can see, both distributions have longish tails, allowing for the possibil
 
 So far we have inspected each prior in isolation, but we can also use our priors to simulate heights and see if the distribution of heights makes sense. This is called a prior predictive check.
 
-We can perform a prior predictive check using the `brm()` function from brms.The `brm()` function is the main work horse of the brms package. It enables us to run Bayesian analyses by using a common notation style familiar to those who use R. This is also one of the reasons why the brms package is so great; it's very easy to get started with running Bayesian analyses.
+We can perform a prior predictive check using the `brm()` function from brms. The `brm()` function is the main work horse of the brms package. It enables us to run Bayesian analyses by using a common notation style familiar to those who use R. This is also one of the reasons why the brms package is so great; it's very easy to get started with running Bayesian analyses.
 
 The `brm()` function requires a model specification and the data. Optionally, but usefully, we should also specify the response distribution (a normal distribution by default) and the priors.
 
@@ -184,6 +216,7 @@ model_height_prior <- brm(
   ),
   sample_prior = "only",
   seed = 4,
+  silent = 2,
   file = "models/model_height_prior.rds"
 )
 ```
@@ -195,14 +228,17 @@ The tidybayes function I'll use is `add_predicted_draws()`. The function takes a
 After obtaining the draws, I plot the draws using a simple histogram.
 
 ```{r}
-#| label: prior-predictive
+#| label: fig-prior-predictive
+#| fig-cap: "Prior predictive check: heights simulated from the priors alone"
+#| fig-alt: "Histogram of simulated heights with a peak around 160 cm. Most heights are between 120 and 205 cm, with a few much shorter or taller."
 #| warning: false
 heights_prior <- data_grid(.model = model_height_prior) |>
   add_predicted_draws(model_height_prior, value = "height")
 
 ggplot(heights_prior, aes(x = height)) +
-  geom_histogram(binwidth = 1, color = primary, fill = primary) +
-  labs(x = "Height", y = "") +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white", fill = primary) +
+  labs(x = "Height (cm)", y = "Number of draws") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(50, 250))
 ```
 
@@ -223,6 +259,7 @@ model_height <- brm(
     prior(cauchy(5, 5), class = "sigma")
   ),
   seed = 4,
+  silent = 2,
   file = "models/intercept-only-model_height.rds"
 )
 ```
@@ -230,16 +267,18 @@ model_height <- brm(
 After running the model, we first check whether the chains look like caterpillars because that indicates we have samples from the entire distribution space of the posteriors. I use the `tidy_draws()` function below to get the draws of each parameter and the chain information (e.g., which draw is from which chain) to create my own plot, but you can also simply use `plot(model_height)`.
 
 ```{r}
-#| label: chains
+#| label: fig-chains
+#| fig-cap: "Sampled values of the intercept and sigma at each iteration, for all four chains"
+#| fig-alt: "Two line graphs, one for the intercept and one for sigma. The four chains overlap completely and fluctuate around the same value from start to finish, about 154.6 for the intercept and 7.7 for sigma."
 model_height |>
   tidy_draws() |>
   pivot_longer(cols = c(b_Intercept, sigma)) |>
   mutate(.chain = factor(.chain)) |>
-  ggplot(aes(x = .iteration, y = value, color = .chain)) +
-  geom_line() +
-  facet_grid(rows = vars(name), scales = "free") +
-  labs(x = "", y = "", color = "Chain") +
-  scale_color_manual(values = rev(palette))
+  ggplot(aes(x = .iteration, y = value, alpha = .chain)) +
+  geom_line(color = primary) +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Iteration", y = "Value", alpha = "Chain") +
+  scale_alpha_manual(values = c(1, 0.8, 0.6, 0.4))
 ```
 
 The chains look good.
@@ -256,7 +295,9 @@ Here we see the Intercept and sigma estimates. Apparently our posterior estimate
 Inspecting the chains also showed us the posterior distributions of the two parameters, but let's create our own graphs that compare both the prior and posterior distributions. We can use the `spread_draws()` function from tidybayes to get draws from each parameter in the model. In the code below I do that twice, once to get the draws from our previous model that sampled from the prior only and once from our new model. The result for each is a data frame and I'll add a column to indicate whether the draw is from the prior or posterior. If you don't know what the parameters are called, you can use the `get_variables()` function to get a list of the names you can extract draws from.
 
 ```{r}
-#| label: prior-posterior-mu
+#| label: fig-prior-posterior-mu
+#| fig-cap: "Draws of the intercept from the prior and the posterior"
+#| fig-alt: "Two overlapping histograms. The prior draws are spread out between about 140 and 180 cm. The posterior draws are in a narrow peak around 155 cm."
 #| warning: false
 draws_prior <- model_height_prior |>
   spread_draws(b_Intercept, sigma) |>
@@ -269,36 +310,42 @@ draws_posterior <- model_height |>
 draws <- bind_rows(draws_prior, draws_posterior) |>
   mutate(distribution = fct_relevel(distribution, "prior"))
 
-ggplot(draws, aes(x = b_Intercept, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 1, position = "identity", alpha = .75) +
+ggplot(draws, aes(x = b_Intercept, fill = distribution)) +
+  geom_histogram(
+    binwidth = 1, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
   labs(
-    x = "Intercept (i.e., average height)",
-    y = "",
-    color = "Distribution",
+    x = "Intercept (i.e., average height in cm)",
+    y = "Number of draws",
     fill = "Distribution"
   ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(140, 190)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
-Here we see that the posterior distribution of average heights is much more narrow and centered around `r round(mean(as_tibble(model_height)$b_Intercept))` cm. So not only should we switch from thinking the average is lower than 160, we can also be much more confident about the mean.
+Here we see that the posterior distribution of average heights is much more narrow and centered around `r round(mean(as_tibble(model_height)$b_Intercept))` cm. So not only should we switch to thinking the average is lower than 160, we can also be much more confident about the mean.
 
 How about sigma?
 
 ```{r}
-#| label: prior-posterior-sigma
+#| label: fig-prior-posterior-sigma
+#| fig-cap: "Draws of sigma from the prior and the posterior"
+#| fig-alt: "Two overlapping histograms. The prior draws are spread out from 0 to 25 and beyond. The posterior draws are in a narrow peak around 8."
 #| warning: false
-ggplot(draws, aes(x = sigma, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 0.25, position = "identity", alpha = .75) +
+ggplot(draws, aes(x = sigma, fill = distribution)) +
+  geom_histogram(
+    binwidth = 0.5, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
   labs(
-    x = "Sigma (i.e., height standard deviation)",
-    y = "",
-    color = "Distribution",
+    x = "Sigma (i.e., height standard deviation in cm)",
+    y = "Number of draws",
     fill = "Distribution"
   ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(0, 25)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
@@ -307,7 +354,9 @@ Similarly, we see that the posterior for sigma is also much more narrow and arou
 A final step is to conduct a posterior predictive check. Since we also conducted a prior predictive check we can plot both and compare how our overall beliefs about the distribution of heights should change as a function of the data. Below I create a new data frame with draws from the posterior, just like when I created the prior predictive check, and merge it with the prior data frame from before.
 
 ```{r}
-#| label: prior-posterior-predictive-check
+#| label: fig-prior-posterior-predictive-check
+#| fig-cap: "Prior and posterior predictive checks: heights simulated from the priors alone and from the model fitted to the data"
+#| fig-alt: "Two overlapping histograms of simulated heights. The posterior heights are centered around 155 cm, mostly between 140 and 170 cm. The prior heights are centered around 160 cm and more spread out."
 #| warning: false
 heights_posterior <- data_grid(.model = model_height) |>
   add_predicted_draws(model_height, value = "height") |>
@@ -318,11 +367,14 @@ heights_prior <- mutate(heights_prior, distribution = "prior")
 heights <- bind_rows(heights_prior, heights_posterior) |>
   mutate(distribution = fct_relevel(distribution, "prior"))
 
-ggplot(heights, aes(x = height, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 1, position = "identity", alpha = .75) +
-  labs(x = "Height", y = "", color = "Distribution", fill = "Distribution") +
+ggplot(heights, aes(x = height, fill = distribution)) +
+  geom_histogram(
+    binwidth = 5, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
+  labs(x = "Height (cm)", y = "Number of draws", fill = "Distribution") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(100, 250)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 

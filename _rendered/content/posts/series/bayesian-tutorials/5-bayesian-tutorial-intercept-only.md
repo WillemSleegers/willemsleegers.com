@@ -4,7 +4,7 @@ description: >-
   The first of a series of tutorial posts on Bayesian analyses. In this post I
   focus on using brms to run an intercept-only regression model.
 date: 2023-02-01T00:00:00.000Z
-updated: 2026-02-08T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Bayesian tutorials
   part: 1
@@ -50,11 +50,11 @@ With this in mind, let’s begin.
 ## Setup
 
 In the code chunk below I show some setup code to get started, starting
-with the packages. After loading the packages I set the default ggplot2
-theme and some colors. Finally, I set several brms specific options to
-speed up the functions and automatically re-run models if a model has
-changed. If a model has not changed, the results will be read from a
-file instead of re-running the model.
+with the packages. After loading the packages I set some colors and a
+seed to make the simulated heights reproducible. Finally, I set several
+brms specific options to speed up the functions and automatically re-run
+models if a model has changed. If a model has not changed, the results
+will be read from a file instead of re-running the model.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -65,10 +65,10 @@ library(brms)
 library(tidybayes)
 library(modelr)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
-secondary <- "#A3166F"
-palette <- c(primary, "#138d40", "#107636", "#0d602b")
+secondary <- "#7c3aed"
+
+set.seed(1212)
 
 options(
   mc.cores = 4,
@@ -82,7 +82,7 @@ options(
 
 ## Data
 
-The <a href="www.willemsleegers.com/data/Howell1.csv"
+The <a href="https://www.willemsleegers.com/data/Howell1.csv"
 target="_blank">data</a> I’ll use is the same data Richard McElreath
 uses in Chapter 4 of his amazing book Statistical Rethinking. The data
 consists of partial census data of the !Kung San, compiled from
@@ -101,7 +101,7 @@ head(data)
 
 </details>
 
-    # A tibble: 6 x 4
+    # A tibble: 6 × 4
       height weight   age  male
        <dbl>  <dbl> <dbl> <dbl>
     1   152.   47.8    63     1
@@ -123,7 +123,7 @@ model. You may be familiar with the R formula for this type of model:
 
 With this formula and the data we can use brms to figure out which
 priors we need to set by running the `get_prior()` function. This is
-probably the easiest way to figure which priors you need when you’re
+probably the easiest way to figure out which priors you need when you’re
 just starting out using brms.
 
 <details class="code-fold">
@@ -224,7 +224,7 @@ brms prior and our own with <math>$\mu$</math> = 170 and
 height_prior_intercept <- tibble(
   height_mean = seq(from = 100, to = 250, by = 0.1),
   mine = dnorm(height_mean, mean = 170, sd = 10),
-  default = dstudent_t(height_mean, df = 30, mu = 154.3, sigma = 8.5)
+  default = dstudent_t(height_mean, df = 3, mu = 154.3, sigma = 8.5)
 )
 
 height_prior_intercept <- pivot_longer(
@@ -238,14 +238,28 @@ ggplot(
   aes(x = height_mean, y = value, color = prior)
 ) +
   geom_line(linewidth = 1) +
-  labs(x = "Average height", y = "", color = "Prior") +
+  labs(x = "Average height (cm)", y = "Density", color = "Prior") +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   scale_x_continuous(breaks = seq(100, 250, 20)) +
   scale_color_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/height-mu-prior-1.svg)
+<div id="fig-height-mu-prior">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-height-mu-prior-1.svg"
+data-fig-alt="Two bell-shaped density curves. The default prior peaks at about 154 cm and my prior at 170 cm. They are about equally wide, but the default prior has thicker tails."
+alt="Two bell-shaped density curves. The default prior peaks at about 154 cm and my prior at 170 cm. They are about equally wide, but the default prior has thicker tails." />
+
+Figure 1: Two priors for the average height: my own and the default in
+brms
+
+</div>
 
 My prior indicates that I believe the average height to be higher than
 the default prior. In terms of the standard deviation, we both seem to
@@ -257,7 +271,7 @@ than an average of 180, so I should probably lower the mu, or use more
 of a skewed distribution. This is one of the benefits of visualizing the
 prior, it can make you think again about your prior so that you may
 improve on it. Based on the graph, a value of 160 seems more reasonable,
-so in the next model I’ll us this value. I can probably also lower the
+so in the next model I’ll use this value. I can probably also lower the
 standard deviation, but I’ll leave it at 10 to show how easily the data
 will update this prior.
 
@@ -321,13 +335,27 @@ ggplot(
   aes(x = height_sigma, y = value, color = prior)
 ) +
   geom_line(linewidth = 1) +
-  labs(x = "Standard deviation of heights", y = "", color = "Prior") +
+  labs(x = "Standard deviation of heights (cm)", y = "Density", color = "Prior") +
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
   scale_color_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/height-sigma-prior-1.svg)
+<div id="fig-height-sigma-prior">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-height-sigma-prior-1.svg"
+data-fig-alt="Two density curves from 0 to 50. The default prior is highest at 0 and only goes down. My prior peaks at 5. Both have a long tail on the right."
+alt="Two density curves from 0 to 50. The default prior is highest at 0 and only goes down. My prior peaks at 5. Both have a long tail on the right." />
+
+Figure 2: Two priors for the standard deviation of heights: my own and
+the default in brms
+
+</div>
 
 As you can see, both distributions have longish tails, allowing for the
 possibility of high standard deviations. There are some notable
@@ -343,8 +371,8 @@ our priors to simulate heights and see if the distribution of heights
 makes sense. This is called a prior predictive check.
 
 We can perform a prior predictive check using the `brm()` function from
-brms.The `brm()` function is the main work horse of the brms package. It
-enables us to run Bayesian analyses by using a common notation style
+brms. The `brm()` function is the main work horse of the brms package.
+It enables us to run Bayesian analyses by using a common notation style
 familiar to those who use R. This is also one of the reasons why the
 brms package is so great; it’s very easy to get started with running
 Bayesian analyses.
@@ -378,6 +406,7 @@ model_height_prior <- brm(
   ),
   sample_prior = "only",
   seed = 4,
+  silent = 2,
   file = "models/model_height_prior.rds"
 )
 ```
@@ -416,14 +445,25 @@ heights_prior <- data_grid(.model = model_height_prior) |>
   add_predicted_draws(model_height_prior, value = "height")
 
 ggplot(heights_prior, aes(x = height)) +
-  geom_histogram(binwidth = 1, color = primary, fill = primary) +
-  labs(x = "Height", y = "") +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white", fill = primary) +
+  labs(x = "Height (cm)", y = "Number of draws") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(50, 250))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/prior-predictive-1.svg)
+<div id="fig-prior-predictive">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-prior-predictive-1.svg"
+data-fig-alt="Histogram of simulated heights with a peak around 160 cm. Most heights are between 120 and 205 cm, with a few much shorter or taller."
+alt="Histogram of simulated heights with a peak around 160 cm. Most heights are between 120 and 205 cm, with a few much shorter or taller." />
+
+Figure 3: Prior predictive check: heights simulated from the priors
+alone
+
+</div>
 
 Our priors result in a normal distribution of heights with the bulk of
 the observations ranging from about 120 cm to 205 cm. That seems fairly
@@ -449,7 +489,8 @@ model_height <- brm(
     prior(cauchy(5, 5), class = "sigma")
   ),
   seed = 4,
-  file = "models/model_height.rds"
+  silent = 2,
+  file = "models/intercept-only-model_height.rds"
 )
 ```
 
@@ -470,16 +511,26 @@ model_height |>
   tidy_draws() |>
   pivot_longer(cols = c(b_Intercept, sigma)) |>
   mutate(.chain = factor(.chain)) |>
-  ggplot(aes(x = .iteration, y = value, color = .chain)) +
-  geom_line() +
-  facet_grid(rows = vars(name), scales = "free") +
-  labs(x = "", y = "", color = "Chain") +
-  scale_color_manual(values = rev(palette))
+  ggplot(aes(x = .iteration, y = value, alpha = .chain)) +
+  geom_line(color = primary) +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Iteration", y = "Value", alpha = "Chain") +
+  scale_alpha_manual(values = c(1, 0.8, 0.6, 0.4))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/chains-1.svg)
+<div id="fig-chains">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-chains-1.svg"
+data-fig-alt="Two line graphs, one for the intercept and one for sigma. The four chains overlap completely and fluctuate around the same value from start to finish, about 154.6 for the intercept and 7.7 for sigma."
+alt="Two line graphs, one for the intercept and one for sigma. The four chains overlap completely and fluctuate around the same value from start to finish, about 154.6 for the intercept and 7.7 for sigma." />
+
+Figure 4: Sampled values of the intercept and sigma at each iteration,
+for all four chains
+
+</div>
 
 The chains look good.
 
@@ -549,26 +600,37 @@ draws_posterior <- model_height |>
 draws <- bind_rows(draws_prior, draws_posterior) |>
   mutate(distribution = fct_relevel(distribution, "prior"))
 
-ggplot(draws, aes(x = b_Intercept, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 1, position = "identity", alpha = .75) +
+ggplot(draws, aes(x = b_Intercept, fill = distribution)) +
+  geom_histogram(
+    binwidth = 1, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
   labs(
-    x = "Intercept (i.e., average height)",
-    y = "",
-    color = "Distribution",
+    x = "Intercept (i.e., average height in cm)",
+    y = "Number of draws",
     fill = "Distribution"
   ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(140, 190)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/prior-posterior-mu-1.svg)
+<div id="fig-prior-posterior-mu">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-prior-posterior-mu-1.svg"
+data-fig-alt="Two overlapping histograms. The prior draws are spread out between about 140 and 180 cm. The posterior draws are in a narrow peak around 155 cm."
+alt="Two overlapping histograms. The prior draws are spread out between about 140 and 180 cm. The posterior draws are in a narrow peak around 155 cm." />
+
+Figure 5: Draws of the intercept from the prior and the posterior
+
+</div>
 
 Here we see that the posterior distribution of average heights is much
-more narrow and centered around 155 cm. So not only should we switch
-from thinking the average is lower than 160, we can also be much more
+more narrow and centered around 155 cm. So not only should we switch to
+thinking the average is lower than 160, we can also be much more
 confident about the mean.
 
 How about sigma?
@@ -577,22 +639,33 @@ How about sigma?
 <summary>Code</summary>
 
 ``` r
-ggplot(draws, aes(x = sigma, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 0.25, position = "identity", alpha = .75) +
+ggplot(draws, aes(x = sigma, fill = distribution)) +
+  geom_histogram(
+    binwidth = 0.5, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
   labs(
-    x = "Sigma (i.e., height standard deviation)",
-    y = "",
-    color = "Distribution",
+    x = "Sigma (i.e., height standard deviation in cm)",
+    y = "Number of draws",
     fill = "Distribution"
   ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(0, 25)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/prior-posterior-sigma-1.svg)
+<div id="fig-prior-posterior-sigma">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-prior-posterior-sigma-1.svg"
+data-fig-alt="Two overlapping histograms. The prior draws are spread out from 0 to 25 and beyond. The posterior draws are in a narrow peak around 8."
+alt="Two overlapping histograms. The prior draws are spread out from 0 to 25 and beyond. The posterior draws are in a narrow peak around 8." />
+
+Figure 6: Draws of sigma from the prior and the posterior
+
+</div>
 
 Similarly, we see that the posterior for sigma is also much more narrow
 and around 8.
@@ -617,17 +690,30 @@ heights_prior <- mutate(heights_prior, distribution = "prior")
 heights <- bind_rows(heights_prior, heights_posterior) |>
   mutate(distribution = fct_relevel(distribution, "prior"))
 
-ggplot(heights, aes(x = height, color = distribution, fill = distribution)) +
-  geom_histogram(binwidth = 1, position = "identity", alpha = .75) +
-  labs(x = "Height", y = "", color = "Distribution", fill = "Distribution") +
+ggplot(heights, aes(x = height, fill = distribution)) +
+  geom_histogram(
+    binwidth = 5, boundary = 0,
+    position = "identity", color = "white", alpha = .75
+  ) +
+  labs(x = "Height (cm)", y = "Number of draws", fill = "Distribution") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
   scale_x_continuous(limits = c(100, 250)) +
-  scale_color_manual(values = c(secondary, primary)) +
   scale_fill_manual(values = c(secondary, primary))
 ```
 
 </details>
 
-![](5-bayesian-tutorial-intercept-only_files/figure-commonmark/prior-posterior-predictive-check-1.svg)
+<div id="fig-prior-posterior-predictive-check">
+
+<img
+src="5-bayesian-tutorial-intercept-only_files/figure-commonmark/fig-prior-posterior-predictive-check-1.svg"
+data-fig-alt="Two overlapping histograms of simulated heights. The posterior heights are centered around 155 cm, mostly between 140 and 170 cm. The prior heights are centered around 160 cm and more spread out."
+alt="Two overlapping histograms of simulated heights. The posterior heights are centered around 155 cm, mostly between 140 and 170 cm. The prior heights are centered around 160 cm and more spread out." />
+
+Figure 7: Prior and posterior predictive checks: heights simulated from
+the priors alone and from the model fitted to the data
+
+</div>
 
 This is one of my favorite plots. It shows how we started with a belief
 about heights and what our new belief should be, after seeing the data.

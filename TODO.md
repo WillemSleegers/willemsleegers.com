@@ -7,8 +7,8 @@
 
 ## Consistency between posts
 
-- [ ] **Move the older plots to the site's figure format and style** (`.claude/skills/site-figures`): 20 plots in 4 posts are Cairo SVGs, shown as white boxes in dark mode. The n − 1 post (4), the power posts (9 and 10), voting behavior (17) and metalog (35) are done and serve as examples
-  - Left: 5, 18, 19 and 20 (Bayesian tutorials, which load saved models)
+- [ ] **Move the older plots to the site's figure format and style** (`.claude/skills/site-figures`): 13 plots in 3 posts are Cairo SVGs, shown as white boxes in dark mode. The n − 1 post (4), the power posts (9 and 10), the first Bayesian tutorial (5), voting behavior (17) and metalog (35) are done and serve as examples
+  - Left: 18, 19 and 20 (Bayesian tutorials, which load saved models)
   - Compare all numbers in the text before and after re-rendering, and add the missing alt text
 - [ ] **Plot style and colours in the newer posts**: 16 (animals slaughtered) and 47 (silicon sampling) don't use the house theme, 47 has a light green that doesn't adapt to dark mode, and `fig-distributions` in Understanding Regression Part 2 uses R's default colours
 - [ ] **Gridlines in Understanding Regression** where readers read off values, such as the standard error by sample size (Parts 4 and 5)
@@ -21,5 +21,5 @@
 
 ## Accessibility
 
-- [ ] **Alt text for the 20 figures without a caption**: `fig-alt` in the `.qmd`, and the same text in the rendered `.md`
-  - All in the Bayesian tutorials
+- [ ] **Alt text for the 13 figures without a caption**: `fig-alt` in the `.qmd`, and the same text in the rendered `.md`
+  - All in the Bayesian tutorials (18, 19 and 20)
