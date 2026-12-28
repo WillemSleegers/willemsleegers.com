@@ -19,7 +19,8 @@ toc: true
 
 
 - [Recap](#recap)
-- [One sample, many possibilities](#one-sample-many-possibilities)
+- [How much does our estimate of μ
+  vary?](#how-much-does-our-estimate-of-μ-vary)
 - [What affects uncertainty?](#what-affects-uncertainty)
 - [The standard error](#the-standard-error)
 - [Back to lm()](#back-to-lm)
@@ -33,10 +34,10 @@ values under which our data are most probable. `lm(height ~ 1)` gives
 the same estimates: the intercept estimates μ and the residual standard
 error estimates σ.
 
-But these estimates are based on a sample, which raises the next
-question: how certain can we be about them?
+These estimates are based on a sample, though. How certain can we be
+about them?
 
-## One sample, many possibilities
+## How much does our estimate of μ vary?
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -54,20 +55,18 @@ sample_sd <- sd(data$height)
 </details>
 
 Our estimate of μ is 154.6 cm and our estimate of σ is 7.7 cm. If we’d
-measured different people, both numbers would come out slightly
-different. Both are estimates, and both come with uncertainty.
+measured different people, both estimates would have come out slightly
+different.
 
-In this post we’ll focus on μ because `lm()` reports uncertainty for its
-parameter estimates in the “Std. Error” column, and that’s μ’s
-uncertainty. σ’s uncertainty is a different story, one that `lm()`
-doesn’t report. We’ll get to that in Part 5.
+In this post, we look at how much the estimate of μ varies, which is
+what `lm()` reports in the “Std. Error” column. `lm()` doesn’t report
+how much the estimate of σ varies. We cover that in Part 5.
 
-To get a sense of how much our estimate of μ would vary, we can simulate
-it. In our model, heights come from a normal distribution with
-parameters μ and σ. We don’t know those, so for the simulation we use
-our estimates in their place: a normal distribution with mean 154.6 cm
-and standard deviation 7.7 cm. We draw many samples from it, each the
-same size as ours, and calculate the mean of each one.
+We can simulate this. In our model, heights come from a normal
+distribution with parameters μ and σ. We don’t know those, so for the
+simulation we use our estimates in their place: a normal distribution
+with mean 154.6 cm and standard deviation 7.7 cm. We draw many samples
+from it, each the same size as ours, and calculate the mean of each one.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -114,31 +113,29 @@ a normal distribution for comparison
 
 Each bar shows how often a sample mean in that range came up across 1000
 simulated samples. Nearly all of them (98%) fall within 1 cm of 154.6
-cm.
+cm, the value we used for μ. With a sample of this size, then, we
+wouldn’t expect an estimate to be much more than 1 cm away from μ.
 
-The center of this histogram is set by our choice: it’s wherever we put
-μ. What the simulation tells us is the spread, and the spread doesn’t
-depend on that choice. Plugging in a different value for μ would shift
-the whole histogram left or right without changing its width. The value
-we plug in for σ is a different matter, because it does affect the
-spread. We’ll come back to that in Part 5.
+The simulation shows how much the estimates vary, not what μ is. The
+histogram is centered on 154.6 cm only because we used that value for μ.
+With another value, the whole histogram would shift left or right, but
+its width would stay the same. The width does depend on the value we use
+for σ.
 
-This distribution of sample means has a name: the **sampling
-distribution of the mean**. More generally, any statistic you could
-calculate from a sample (the mean, the standard deviation, a
-correlation) has its own sampling distribution.
+This distribution of sample means is called the **sampling distribution
+of the mean**. Any statistic we calculate from a sample, such as a
+standard deviation or a correlation, has its own sampling distribution.
 
 The dashed line is a normal distribution, and it matches the histogram
-closely. Why? In our model, each height comes from a normal
-distribution, and adding up values drawn from normal distributions gives
-a value that is itself exactly normal. The sample mean is such a sum,
-divided by n, so its sampling distribution is exactly normal too.[^1]
+closely. In our model, each height comes from a normal distribution, and
+a sum of values from a normal distribution is itself normally
+distributed. The sample mean is such a sum, divided by n, so its
+sampling distribution is normal too.[^1]
 
 ## What affects uncertainty?
 
-The sampling distribution we just saw was for samples of n = 352, the
-same size as our actual data. But what happens with smaller or larger
-samples?
+Those were samples of 352 people, the same size as our actual sample.
+The figure below compares them with samples of 10 and 50 people.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -162,10 +159,16 @@ sampling_distributions_n <- map_dfr(
 ) |>
   mutate(n = factor(n, levels = paste("n =", sample_sizes)))
 
-range_10 <- sampling_distributions_n |>
-  filter(n == "n = 10") |>
-  pull(sample_mean_sim) |>
-  quantile(c(0.025, 0.975))
+middle_95 <- function(size) {
+  sampling_distributions_n |>
+    filter(n == paste("n =", size)) |>
+    pull(sample_mean_sim) |>
+    quantile(c(0.025, 0.975))
+}
+
+range_10 <- middle_95(10)
+range_50 <- middle_95(50)
+range_352 <- middle_95(352)
 
 ggplot(sampling_distributions_n, aes(x = sample_mean_sim)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 0.2) +
@@ -192,18 +195,15 @@ Figure 2: Sampling distributions at different sample sizes
 
 </div>
 
-With n = 10, there’s quite a bit of spread: the middle 95% of sample
-means runs from about 150 to 159 cm. With n = 50, the spread narrows.
-And with n = 352 (our actual sample), the estimates are tightly packed.
+With 10 people, the middle 95% of sample means runs from 149.6 to 159.2
+cm. With 50 people, it runs from 152.6 to 156.8 cm, and with 352 people
+from 153.8 to 155.4 cm. The more people we measure, the less our
+estimate varies.
 
-So more data means more precision. We’ll see shortly by how much, and
-why.
-
-But sample size isn’t the only thing that matters. The variability of
-the data itself also plays a role. If individual heights barely varied
-from person to person, you wouldn’t need a large sample to pin down the
-mean. But if heights were wildly variable, even a large sample would
-leave you uncertain.
+The variability of the heights matters too. If everyone were about the
+same height, even a small sample would give a mean close to μ. If
+heights differ a lot, the sample mean depends more on who we happen to
+measure.
 
 We can see this by running the same simulation with different values of
 σ, keeping the sample size fixed at n = 352:
@@ -230,6 +230,10 @@ sampling_distributions_sd <- map_dfr(
 ) |>
   mutate(sd_label = factor(sd_label, levels = paste("σ =", sd_values)))
 
+sd_means <- sampling_distributions_sd |>
+  summarize(sd = sd(sample_mean_sim), .by = sd_label) |>
+  pull(sd)
+
 ggplot(sampling_distributions_sd, aes(x = sample_mean_sim)) +
   geom_histogram(aes(y = after_stat(density)), binwidth = 0.2) +
   facet_wrap(~sd_label, ncol = 1, scales = "free_y") +
@@ -255,20 +259,19 @@ Figure 3: Sampling distributions at different levels of variability
 
 </div>
 
-When individual heights vary less (σ = 4), the sample means are tightly
-clustered. When they vary more (σ = 16), even with the same sample size,
-our estimates of the mean are much more spread out. More variability in
-the data means more uncertainty about the mean.
+Each time σ doubles, the spread doubles too. The standard deviation of
+the sample means is 0.21 cm with σ = 4, 0.42 cm with σ = 8, and 0.84 cm
+with σ = 16.
 
 ## The standard error
 
-The spread of a sampling distribution has a name: the **standard error**
-(SE). In this case, it tells us how much our estimate of μ would vary
-from sample to sample.
+The standard deviation of a sampling distribution is called the
+**standard error** (SE). Here, it tells us how much our estimate of μ
+would vary from sample to sample.
 
-We’ve seen that the SE depends on both σ and n. But how exactly? We can
-measure the SE directly from our simulations by calculating the standard
-deviation of the sample means at each sample size:
+We’ve seen that the SE depends on both n and σ. To see how it changes
+with n, we can run the simulation at more sample sizes and calculate the
+standard deviation of the sample means at each one:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -298,6 +301,7 @@ ggplot(se_by_n, aes(x = n)) +
   geom_line(
     data = se_formula,
     aes(y = formula_se),
+    color = "#4D4D4D",
     linetype = "dashed",
     linewidth = 1
   ) +
@@ -323,32 +327,22 @@ Figure 4: Standard error decreases with sample size, but not linearly
 
 </div>
 
-The dots are the standard errors measured from our simulations. The
-dashed line is a formula:
+The dots are the standard errors from our simulations. They fall along
+the dashed line, which shows the standard error according to this
+formula (with our estimate of σ in place of σ):
 
 SE = σ / √n
 
-The two agree closely. (In the formula we use our estimate of σ, just as
-we did in the simulations.)
+The SE is proportional to σ, which is why the spread doubled each time
+we doubled σ. A larger sample lowers the SE, but with diminishing
+returns: to halve the SE, we need four times as many people.
 
-The formula also explains what we saw earlier when we varied σ. The SE
-is proportional to σ, so doubling σ doubles the SE, which is what
-happened in the σ = 4, 8 and 16 panels: each step doubled the spread of
-the sample means.
-
-For n, the formula shows diminishing returns. Doubling the sample size
-doesn’t halve the SE; to halve it, you need four times as many
-observations.
-
-Why diminishing returns? Everyone in the sample contributes to the mean,
-but the more people there are, the smaller each person’s contribution.
-With 10 people, each one makes up a tenth of the mean, so one unusually
-tall person can pull it up noticeably. With 100 people, that same person
-makes up a hundredth of the mean, and the other 99 hold it in place.
-Each person you add has less influence than the ones before, so each one
-shrinks the uncertainty a little less.[^2]
-
-For our heights: SE = 7.7 / √352 = 0.41 cm.
+The returns diminish because each person contributes less to the mean as
+the sample grows. With 10 people, each one makes up a tenth of the mean,
+so one unusually tall person can raise it noticeably. With 100 people,
+that same person makes up only a hundredth of it. Adding one more person
+therefore does less to reduce the SE in a large sample than in a small
+one.[^2]
 
 ## Back to lm()
 
@@ -379,12 +373,12 @@ summary(model)
 
     Residual standard error: 7.742 on 351 degrees of freedom
 
-Look at the “Std. Error” column: 0.41. That’s the same number we got
-from the formula. Now we know what it means: it’s the standard deviation
-of the sampling distribution of the intercept, our estimate of μ,
-telling us how much that estimate would vary from sample to sample. The
-remaining columns, t value and Pr(\>\|t\|), build on this standard
-error. They’re the subject of Part 6.
+The “Std. Error” column shows 0.41 cm. The formula gives the same
+number: 7.7 / √352 = 0.41 cm. It’s the standard deviation of the
+sampling distribution of the intercept, our estimate of μ, so it tells
+us how much that estimate would vary from sample to sample. The t value
+and Pr(\>\|t\|) columns are based on this standard error. We cover them
+in Part 6.
 
 ## Summary
 
@@ -395,24 +389,22 @@ estimate of μ would vary. That variation is described by the **sampling
 distribution of the mean**, and its standard deviation is the **standard
 error**.
 
-The standard error depends on two things: how variable the data are (σ)
-and how many observations we have (n). It equals σ/√n, so it shrinks
-with more data, but with diminishing returns, because each additional
-person contributes less to the mean. For our heights data, the SE of μ
-is 0.41 cm, which is what `lm()` reports in the “Std. Error” column of
-the intercept.
+The standard error equals σ/√n, so it is larger when heights vary more
+and smaller when we measure more people. For our heights, it is 0.41 cm,
+which is what `lm()` reports in the “Std. Error” column for the
+intercept.
 
-That leaves a loose end: both the simulation and the formula used our
-estimate of σ in place of σ itself. That’s where [Part
-5](../../../../blog/5-understanding-regression-part-5) picks up.
+Both the simulation and the formula used our estimate of σ in place of σ
+itself. In [Part 5](../../../../blog/5-understanding-regression-part-5),
+we look at how uncertain that estimate is and what that means for the
+standard error of μ.
 
 [^1]: This also holds approximately when the data don’t come from a
-    normal distribution. You may recognize the idea from Part 2, where
-    adding up many small uniform effects produced a bell shape. The same
-    thing happens when we add up observations to compute a mean: for
-    most distributions you’ll encounter, the sampling distribution of
-    the mean gets closer to normal as the sample size grows. This is
-    known as the **central limit theorem**.
+    normal distribution. Because the sample mean is a sum of
+    observations divided by n, the central limit theorem from Part 2
+    applies: for most distributions you’ll encounter, the sampling
+    distribution of the mean gets closer to normal as the sample size
+    grows.
 
 [^2]: Why a square root specifically? Each person’s deviation from μ is
     random in direction, so when we add them up, some push the total up

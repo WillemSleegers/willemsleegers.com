@@ -26,6 +26,16 @@ The rules are in the vault's Writing Style note. These steps apply them. Do ever
 4. **Draft** the section as a whole.
 5. **Cut.** Check every paragraph against its line in the plan, every number for what the reader does with it, and every "because", "so" and "that's why" for a reason that isn't the claim in other words. Derivations go in footnotes, but the body always gives the reason in words. Never tell the reader that something "takes some math": that asks them to take it on trust. Delete what fails.
 6. **Fresh reader** on the final text, as in the Writing Style note. Repeat this if the explanation changes afterwards.
+7. **Phrasing check** on the final text, by a second fresh subagent. The reader check only finds what can't be understood; this one finds sentences that are clear but badly put. Give it only the post and these questions, and have it quote every hit:
+   - Does the sentence say something the previous one didn't? ("Both are estimates, and both come with uncertainty.")
+   - Does it get to its point directly? No wind-ups ("X has a name: Y") and no questions the text answers itself in the next sentence ("Why?").
+   - Does it state a fact, or tell a story? No suspense, metaphors or set phrases ("is a different story", "leaves a loose end").
+   - Can its subject do what the verb says? Posts don't pick things up, and distributions don't claim or commit.
+   - Does the paragraph have a point in words, not only a number or a formula?
+   - Has the reader been shown what the sentence relies on ("as we saw")?
+   - Is each point in the summary important enough to be there?
+
+   It reports far more than is worth changing. Filter the list, fix what's left, and show Willem the result, not the list.
 
 When Willem flags a sentence, find out which step above failed and redo the paragraph from there. Don't add a sentence next to it, and leave passages that aren't affected alone. After any edit, reread the whole section in order.
 

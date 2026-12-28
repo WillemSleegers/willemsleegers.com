@@ -35,12 +35,11 @@ In Part 4, we simulated how much our estimate of μ would vary from
 sample to sample. The spread of those estimates is the standard error,
 and it’s what `lm()` reports in the “Std. Error” column.
 
-Part 4 also left a loose end. The standard error of μ depends on σ, and
-we don’t know σ, so we used our estimate of it. That estimate comes from
-the same sample of 352 people. With different people it would have been
-different, and so would the standard error. In this post, we look at how
-far off our estimate of σ can be, and what that means for the standard
-error we report.
+The standard error of μ depends on σ. We don’t know σ, so we used our
+estimate of it. That estimate comes from the same sample of 352 people.
+With different people it would have been different, and so would the
+standard error. In this post, we look at how far off our estimate of σ
+can be, and what that means for the standard error we report.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -196,8 +195,8 @@ Fortunately, we know how large that error is. In Part 4 we saw how much
 the sample mean varies around μ: its standard error is σ / √n, which
 squared is one nth of σ². So on average, the squared differences fall
 short by one nth. With 5 people that’s a fifth, and dividing the total
-by 4 instead of 5 makes up for it. With our 352 people, the sample mean
-is so close to μ that dividing by 351 instead of 352 hardly changes
+by 4 instead of 5 makes up for it. With our 352 people, the shortfall is
+only one 352nd, so dividing by 351 instead of 352 hardly changes
 anything.[^1]
 
 That’s why `sd()` and `lm()` divide by n − 1. The number they divide by
@@ -235,6 +234,7 @@ ggplot(se_sigma_by_n, aes(x = n)) +
   geom_line(
     data = se_sigma_formula,
     aes(y = formula_se),
+    color = "#4D4D4D",
     linetype = "dashed",
     linewidth = 1
   ) +
@@ -266,10 +266,10 @@ dashed line is a formula that gives a close approximation:[^3]
 
 SE(σ) ≈ σ / √(2(n − 1))
 
-This resembles the formula for μ, σ / √n. The more heights vary, the
-more uncertain the estimate, and larger samples help, but with
-diminishing returns. The n − 1 is the correction at work: it scales up
-the estimate, and with it how much the estimate varies.
+This resembles the formula for the standard error of μ, σ / √n. The more
+heights vary, the more uncertain the estimate, and larger samples help,
+but with diminishing returns. The n − 1 is there because the correction
+scales up the estimate, and with it how much the estimate varies.
 
 The 2 makes the standard error of σ smaller than that of μ. Our estimate
 of μ is an average of heights, while our estimate of σ is based on how
@@ -283,19 +283,19 @@ smaller by a factor of about √2, which is the 2 in the formula.[^4]
 The 2 is only correct if the heights are normally distributed. If
 extreme heights were more common than in a normal distribution, the
 distances from the center would vary more, and so would our estimate of
-σ. The formula for μ doesn’t have this limitation: it works whatever the
-shape of the distribution.
+σ. The formula for the standard error of μ doesn’t have this limitation:
+it works whatever the shape of the distribution.
 
-For our heights, the standard error of our estimate of σ is 0.29 cm. (As
-in Part 4, we plug in our estimate of σ for σ.) For μ it was 0.41 cm.
+For our heights, the standard error of our estimate of σ is 0.29 cm,
+compared with 0.41 cm for μ. (As in Part 4, we plug in our estimate of σ
+for σ.)
 
 ## What this means for the standard error of μ
 
-That brings us back to the loose end. The standard error of μ is our
-estimate of σ divided by √n, so when our estimate of σ is off, the
-standard error is off with it. If the people in our sample happen to be
-similar in height, the SD comes out too small, and the sample mean looks
-more precise than it is.
+The standard error of μ is our estimate of σ divided by √n, so when our
+estimate of σ is off, the standard error is off with it. If the people
+in our sample happen to be similar in height, the SD comes out too
+small, and the sample mean looks more precise than it is.
 
 To see how much this matters, we can go back to the simulated samples
 and calculate each one’s standard error from its own SD. In a simulation
@@ -345,7 +345,7 @@ Table 1: The standard error of μ when we know σ and when we estimate it
 With 352 people, estimating σ makes only a small difference to the
 standard error: it’s usually within about 7% of the 0.41 cm we’d get if
 we knew σ. With 50 people, it’s usually within about 20%. With 5 people,
-it can be anywhere from a third of what it would be with σ known to more
+it usually ranges from a third of what it would be with σ known to more
 than one and a half times as large.
 
 For our heights, then, our estimate of σ is a reasonable stand-in for σ

@@ -5,7 +5,7 @@ description: >-
   we estimate its parameters using maximum likelihood and find those estimates
   in the lm() output.
 date: 2026-04-26T00:00:00.000Z
-updated: 2026-12-24T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 3
@@ -31,8 +31,9 @@ toc: true
 In Part 2, we argued that the normal distribution is often a sensible
 choice for outcomes like heights, because adult heights are plausibly
 shaped by many small additive effects, which tend to produce a normal
-distribution. It’s also a parsimonious choice: defined by just two
-parameters, it makes the fewest claims beyond a center and a spread.
+distribution. It’s also a parsimonious choice: it has just two
+parameters, and choosing it means claiming little beyond a center and a
+spread.
 
 Now we need to estimate those two parameters from our data.
 
@@ -52,9 +53,9 @@ parameters of our model, not the specific numbers from this particular
 sample.
 
 So how do we get from data to estimates? The obvious guess is to use the
-sample mean for μ and the sample standard deviation for σ. That guess
-holds up, but it’s worth seeing why, because the reason tells us what it
-means to fit a distribution to data.
+sample mean for μ and the sample standard deviation for σ. That guess is
+correct, and the reason why shows what it means to fit a distribution to
+data.
 
 ## Which distribution fits best?
 
@@ -121,10 +122,9 @@ curve is high where most of our observations are.
 This way of scoring a candidate value is called the **likelihood**: how
 probable our data are if μ had that value.[^1] To get it, we take the
 height of the curve at each of our 352 observations and multiply them
-together. The differences between candidates are enormous. Our data are
-more probable under μ = 155 than under μ = 145 by a factor of roughly 1
-followed by 117 zeros. If we calculate the likelihood for every
-candidate value of μ, we get a curve:
+together. Our data are more probable under μ = 155 than under μ = 145 by
+a factor of roughly 1 followed by 117 zeros. If we calculate the
+likelihood for every candidate value of μ, we get a curve:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -245,8 +245,8 @@ Compare these to what we calculated:
 
 They’re identical. When there are no predictors, the intercept equals
 the sample mean and the residual standard error equals the sample
-standard deviation. `lm()` uses different names for them because those
-names will make more sense once we add predictors.
+standard deviation. `lm()` uses different names for them because the
+names also have to fit models with predictors.
 
 The name *residual standard error* comes from how it’s computed. A
 **residual** is the difference between an observed value and the model’s
@@ -256,7 +256,6 @@ standard error then squares those residuals, sums them, divides by n −
 1, and takes the square root. That’s exactly how the sample standard
 deviation is calculated: take each value, subtract the mean, square the
 differences, sum them, divide by n − 1, and take the square root.
-They’re the same computation.
 
 Two other parts of the output follow from this. The **Residuals** block
 at the top summarizes these residuals: the smallest, the largest, and
@@ -264,9 +263,10 @@ the quartiles in between. And the “351 degrees of freedom” next to the
 residual standard error is that n − 1: our 352 observations minus one.
 We’ll see what degrees of freedom are in Part 5.
 
-The remaining columns of the coefficient table (Std. Error, t value and
-Pr(\>\|t\|)) are about how much to trust the intercept. We’ll cover the
-standard error in Part 4, and the t value and p-value in Part 6.
+The remaining columns of the coefficient table are about how uncertain
+our estimate of μ is (Std. Error) and whether μ could be 0 cm (t value
+and Pr(\>\|t\|)). We’ll cover the standard error in Part 4, and the
+t-value and p-value in Part 6.
 
 ## Visualizing the estimated distribution
 
@@ -308,7 +308,7 @@ the sample mean and standard deviation. Now we know why those are the
 values to use: among all normal distributions, this is the one under
 which our data are most probable. It’s what our regression model
 produces: a fully specified distribution, with a center and a spread.
-What we don’t yet know is how much to trust those estimates.
+What we don’t yet know is how uncertain those estimates are.
 
 ## Summary
 
@@ -322,9 +322,9 @@ for σ. `lm()` reports the same two numbers as the intercept and the
 residual standard error.
 
 But these estimates are based on just one sample of 352 people. If we’d
-measured a different group, we’d get different numbers. How much would
-they vary? How certain can we be about our estimates? That’s what we’ll
-tackle in [Part 4](../../../../blog/4-understanding-regression-part-4).
+measured a different group, we’d get different numbers. In [Part
+4](../../../../blog/4-understanding-regression-part-4), we look at how
+much they would vary.
 
 [^1]: Strictly speaking, the probability of observing any exact height,
     like 154.305 cm, is zero, because height is continuous. What the

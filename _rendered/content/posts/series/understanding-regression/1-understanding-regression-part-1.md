@@ -5,7 +5,7 @@ description: >-
   for your data and estimating its parameters. This first post introduces that
   perspective.
 date: 2026-04-24T00:00:00.000Z
-updated: 2026-11-01T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 1
@@ -26,39 +26,31 @@ toc: true
 
 ## Introduction
 
-I’m a behavioral scientist with several scientific publications to my
-name. These are mostly publications in the field of the social sciences,
-where statistical tests are commonly used to answer research questions.
-Regression is one of the most common tools in that field, and I’ve
-relied on it throughout my own research. Yet, despite all that
-experience, I don’t feel like I *really* understand regression. I know
-*how* to use it in that I can run the statistical tests and report the
+I’m a behavioral scientist, and regression is one of the tools I’ve
+relied on most in my research. Yet despite all that experience, I don’t
+feel like I really understand it. I can run the tests and report the
 results, but there are times when I’m just running code because I’ve
 been told that’s how you do it. When things get complicated, and
-sometimes not even that complicated, I find myself relying almost
-entirely on conventions rather than on my own understanding.
+sometimes not even that complicated, I rely almost entirely on
+conventions rather than on my own understanding.
 
-You might feel the same way. Regression is often taught as a black box:
-you run the code or click the buttons and copy the output. The focus in
-many courses is on performing statistics rather than on building a
-conceptual understanding. I’ve also noticed that statistical teaching
-often takes a mechanical approach. You’re given formulas to memorize or
-asked to calculate statistics by hand. I can see the appeal of this
-approach, since working through the steps yourself can build intuition,
-but formulas rarely help me understand something, and calculating things
-by hand only takes you so far.
+You might feel the same way. Many courses teach regression as a black
+box: you run the code or click the buttons, and copy the output. Others
+have you memorize formulas or calculate statistics by hand. Working
+through the steps yourself can build intuition, but formulas rarely help
+me understand something, and calculating things by hand only takes you
+so far.
 
-What I need, and what I suspect many others need, is an approach that is
-more about creating a *conceptual* understanding that makes regression
-make sense. That’s what this series is about.
+In this series, we take the output of a regression model and work out
+what each number means and why we’d want it. We do that with real data
+and simulations rather than derivations.
 
 ## An example
 
-To build this conceptual understanding, I’ll work through examples using
-real data. I’ll use data from Richard McElreath’s excellent book
-*Statistical Rethinking*. The data is a partial census of the !Kung San
-people, compiled from interviews conducted by Nancy Howell in the late
-1960s. We’ll focus on heights of adults (18 years or older).
+We’ll use data from Richard McElreath’s excellent book *Statistical
+Rethinking*. The data is a partial census of the !Kung San people,
+compiled from interviews conducted by Nancy Howell in the late 1960s.
+We’ll focus on heights of adults (18 years or older).
 
 Here’s what the first few rows of the data look like:
 
@@ -118,8 +110,7 @@ model <- lm(height ~ 1, data = data)
 
 </details>
 
-We use `summary()` to see the output. It gives us several numbers, and
-understanding each of them will be the focus of the posts that follow.
+We use `summary()` to see the output:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -146,15 +137,15 @@ summary(model)
     Residual standard error: 7.742 on 351 degrees of freedom
 
 As you can see in the output, we get an estimate of 154.6 cm, a standard
-error of 0.41 cm, a t-value of 374.6, and a p-value of 0e+00. Further
+error of 0.41 cm, a t-value of 374.6, and a p-value below 2e-16. Further
 down, there’s also a residual standard error of 7.74 cm.
 
-Some of this may look odd. The t-value and p-value, for example, come
-from testing whether the average height is compatible with 0 cm, which
-nobody would seriously propose. We’ll see later why `lm()` does this
-anyway, and how to test values that are worth testing.
+The t-value and p-value come from testing whether the average height is
+compatible with 0 cm, which nobody would seriously propose. We’ll see
+later why `lm()` does this anyway, and how to test values that are worth
+testing.
 
-But what do these numbers mean? Why do we actually want these numbers?
+But what do these numbers mean, and why do we want them?
 
 ## What regression is for
 
@@ -174,9 +165,9 @@ coefficients, standard errors, and confidence intervals. Prediction is
 the least common of the three. I think it deserves more attention, so
 we’ll cover it in this series as well.
 
-In order to understand regression, I think we need a way of thinking
-that makes it easier to understand how regression can be used for each
-of those goals and I think it comes down to the following question:
+To understand regression, I think we need a way of thinking that
+explains both how it works and how we can use it for each of these
+goals. That way of thinking comes down to the following question:
 
 **What distribution might have generated this data?**
 
@@ -242,23 +233,20 @@ overlay](1-understanding-regression-part-1_files/figure-commonmark/distribution-
 
 The dashed line is the normal distribution we’re proposing heights are
 drawn from. `lm()` estimates exactly this distribution: the estimate in
-the output is μ, and the residual standard error is σ. These are the
-same values used to draw the dashed line.
+the output is our estimate of μ, and the residual standard error is our
+estimate of σ. These are the same values used to draw the dashed line.
 
-The remaining numbers in the output come from these two estimates and
-the sample size. The standard error expresses how uncertain we are about
-μ, and the t-value and p-value use that uncertainty to test whether μ is
-compatible with 0. Prediction doesn’t appear in the output, but it
-relies on the same two parameters. So each of the three goals traces
-back to the distribution we proposed.
+The standard error, t-value, and p-value come from these two estimates
+and the sample size. The standard error expresses how uncertain we are
+about μ, and the t-value and p-value use that uncertainty to test
+whether μ is compatible with 0. Prediction doesn’t appear in the output,
+but it relies on the same two parameters. So each of the three goals
+traces back to the distribution we proposed.
 
 ## What’s ahead
 
-In this series, we’re going to build up an understanding of regression
-from this foundation. The core question will always be: **What
-distribution might have generated this data?**
-
-Here are the main steps we’ll tackle:
+The rest of the series builds on the question of what distribution might
+have generated the data. These are the main steps:
 
 1.  **Choose a distribution**: What distribution might describe the
     data?
@@ -272,14 +260,11 @@ Here are the main steps we’ll tackle:
 6.  **Add predictors**: What happens when the distribution’s parameters
     depend on other variables (like height depending on sex or age)?
 
-Each post in the series will tackle one or more of these steps, building
-up our understanding gradually.
-
 ## Summary
 
-This post introduces the perspective that I think makes regression
-easier to understand: **regression is about choosing and fitting
-distributions to data.**
+In this post, I introduced a way of looking at regression that I think
+makes it easier to understand: **regression is about choosing and
+fitting distributions to data.**
 
 When you run a regression model, you’re proposing that your data follows
 a specific distribution and you’re estimating that distribution’s

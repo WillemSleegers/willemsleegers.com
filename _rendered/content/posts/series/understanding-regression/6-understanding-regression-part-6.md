@@ -6,6 +6,7 @@ description: >-
   of μ by checking whether our estimate fits with them, which leads to the
   t-value and the p-value.
 date: 2026-12-26T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 6
@@ -53,20 +54,18 @@ adult heights would vary from sample to sample, and described that
 variation with a standard error for each. The standard error of μ tells
 us how far estimates tend to land from μ. For our heights it’s only 0.41
 cm, so we wouldn’t expect μ to be many centimeters away from our
-estimate of 154.6 cm. But that still leaves more than one value. Our
-estimate could have come from a normal distribution with a μ of 154 cm,
-or one with a μ of 155 cm, and a single estimate can’t tell us which. In
-this post, we turn to the second goal from Part 1, testing, and approach
-the problem from the other side: we propose a value for μ and check
-whether our estimate fits with it.
+estimate of 154.6 cm. But our estimate could have come from a normal
+distribution with a μ of 154 cm, or one with a μ of 155 cm, and a single
+estimate can’t tell us which. In this post, we turn to the second goal
+from Part 1, testing: we propose a value for μ and check whether our
+estimate fits with it.
 
 ## Could μ be 155 cm?
 
 Suppose we want to know whether μ could be 155 cm. Our estimate, 154.6
 cm, is 0.4 cm lower. That alone doesn’t rule out 155 cm, because
-estimates vary from sample to sample. Even if μ were 155 cm, we wouldn’t
-expect the average of 352 people to be exactly that. What we need to
-know is whether 0.4 cm is more than we’d expect.
+estimates vary from sample to sample. What we need to know is whether
+0.4 cm is more than we’d expect.
 
 To find out, we assume that μ is 155 cm. The value we propose is called
 the **null value**, and the claim that μ equals it is the **null
@@ -577,10 +576,10 @@ for R to show, so the output only says that it’s below 2e-16. The stars
 summarize the p-value, with three stars for anything below .001.
 
 Nobody would propose an average height of 0 cm, so ruling it out tells
-us nothing new. `lm()` tests it anyway because it doesn’t know which
-value we’re interested in, and in models with predictors 0 is often the
-one we want. There, a parameter can describe how much height differs
-between men and women, for example, and 0 means that it doesn’t.
+us nothing new. `lm()` uses 0 by default because in models with
+predictors it’s often the value we want. There, a parameter can describe
+how much height differs between men and women, for example, and 0 means
+that it doesn’t.
 
 To test 155 cm with `lm()`, we can subtract 155 from every height. If
 heights have a μ of 155 cm, these new values have a μ of 0, so the
@@ -621,8 +620,7 @@ is something we have to judge in cm.
 To test a value of μ, the **null value**, we assume that μ equals it and
 check whether our estimate is one we’d then expect. The **t-value** is
 the difference between our estimate and the null value, divided by the
-standard error, because the standard error tells us how far estimates
-typically land from μ.
+standard error.
 
 The standard error is itself an estimate, and in some samples it comes
 out much too small. That’s why t-values follow the **t-distribution**,
