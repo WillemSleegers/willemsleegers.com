@@ -14,8 +14,18 @@ categories:
   - Bayesian statistics
   - regression
 code-fold: true
+toc: true
 ---
 
+
+- [Setup](#setup)
+- [Data](#data)
+- [An intercept-only model](#an-intercept-only-model)
+- [The intercept (<math>$\mu$</math>) prior](#the-intercept-mu-prior)
+- [The sigma (<math>$\sigma$</math>) prior](#the-sigma-sigma-prior)
+- [Prior predictive check](#prior-predictive-check)
+- [Running the model](#running-the-model)
+- [Summary](#summary)
 
 This post is the first of a series of tutorial posts on Bayesian
 statistics. I’m not an expert on this topic, so this tutorial is partly,

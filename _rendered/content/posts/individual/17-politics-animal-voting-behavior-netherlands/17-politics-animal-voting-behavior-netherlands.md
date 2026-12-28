@@ -13,8 +13,17 @@ categories:
 df-print: paged
 code-tools: true
 code-fold: show
+toc: true
 ---
 
+
+- [Getting the data](#getting-the-data)
+- [Cleaning the data](#cleaning-the-data)
+- [Getting even more data](#getting-even-more-data)
+- [Cleaning even more data](#cleaning-even-more-data)
+- [Analyzing voting behavior](#analyzing-voting-behavior)
+- [Limitations](#limitations)
+- [Conclusion](#conclusion)
 
 Not too long ago the House of Representatives of The Netherlands
 released a public

@@ -5,6 +5,7 @@ date: 2026-12-07
 categories:
   - AI
   - work
+toc: true
 ---
 
 Some people are excited when a new AI model turns out to write, translate, code or draw a little better than the last one, but many of the people whose work it touches are upset. Part of that is probably worry about their jobs, but it often seems more personal, as if the skill they spent years building has suddenly lost its value.

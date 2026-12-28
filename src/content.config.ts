@@ -20,7 +20,7 @@ const posts = defineCollection({
     series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
     toc: z.boolean().optional().default(false),
     // Headings from Quarto's generated TOC (set by the loader)
-    tocItems: z.array(z.object({ id: z.string(), text: z.string(), level: z.number() })),
+    tocItems: z.array(z.object({ id: z.string(), html: z.string(), level: z.number() })),
   }),
 })
 

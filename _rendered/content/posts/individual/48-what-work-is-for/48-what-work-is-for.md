@@ -7,8 +7,18 @@ date: 2026-12-07T00:00:00.000Z
 categories:
   - AI
   - work
+toc: true
 ---
 
+
+- [Someone was always better than
+  you](#someone-was-always-better-than-you)
+- [The work and what it’s for](#the-work-and-what-its-for)
+- [When the work is part of what it’s
+  for](#when-the-work-is-part-of-what-its-for)
+- [But AI isn’t one better colleague](#but-ai-isnt-one-better-colleague)
+- [The cost of the transition](#the-cost-of-the-transition)
+- [What would actually be different](#what-would-actually-be-different)
 
 Some people are excited when a new AI model turns out to write,
 translate, code or draw a little better than the last one, but many of

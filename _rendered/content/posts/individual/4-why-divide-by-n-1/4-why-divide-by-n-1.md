@@ -12,8 +12,15 @@ updated: 2026-12-26T00:00:00.000Z
 categories:
   - statistics
 code-fold: true
+toc: true
 ---
 
+
+- [The formula](#the-formula)
+- [The problem](#the-problem)
+- [The solution](#the-solution)
+- [The math](#the-math)
+- [Summary](#summary)
 
 Many thanks to the people who replied to my
 [tweet](https://twitter.com/willemsleegers/status/1290388221394849803?s=20 "tweet about n-1")

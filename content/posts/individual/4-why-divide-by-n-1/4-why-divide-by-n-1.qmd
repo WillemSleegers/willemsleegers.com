@@ -6,6 +6,7 @@ updated: 2026-12-26
 categories:
   - statistics
 code-fold: true
+toc: true
 ---
 
 ```{r}

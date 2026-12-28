@@ -12,8 +12,22 @@ categories:
   - power analysis
   - simulation
 code-fold: show
+toc: true
 ---
 
+
+- [Introduction](#introduction)
+- [Setup](#setup)
+- [One sample *t*-test](#one-sample-t-test)
+- [Welch’s two sample *t*-test](#welchs-two-sample-t-test)
+- [Two sample *t*-test](#two-sample-t-test)
+- [Paired *t*-test](#paired-t-test)
+- [Correlation](#correlation)
+- [2 *t*-tests](#2-t-tests)
+- [Regression (2 x 2 interaction)](#regression-2-x-2-interaction)
+- [Regression (2 groups \* 1 continuous
+  interaction)](#regression-2-groups--1-continuous-interaction)
+- [Conclusion](#conclusion)
 
 ## Introduction
 

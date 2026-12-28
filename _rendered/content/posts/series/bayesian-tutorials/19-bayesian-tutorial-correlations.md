@@ -14,8 +14,17 @@ categories:
   - Bayesian statistics
   - regression
 code-fold: true
+toc: true
 ---
 
+
+- [Setting the priors](#setting-the-priors)
+- [Running the model](#running-the-model)
+- [Using a regularizing prior](#using-a-regularizing-prior)
+- [Multiple correlations](#multiple-correlations)
+  - [One-by-one solution](#one-by-one-solution)
+  - [Simultaneous solution](#simultaneous-solution)
+- [Summary](#summary)
 
 In my previous [blog
 post](../../../../blog/18-bayesian-tutorial-simple-regression/), I

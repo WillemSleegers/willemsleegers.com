@@ -14,8 +14,13 @@ categories:
   - Bayesian statistics
   - regression
 code-fold: true
+toc: true
 ---
 
+
+- [Adding a single predictor](#adding-a-single-predictor)
+- [Prior predictive check](#prior-predictive-check)
+- [Summary](#summary)
 
 In my previous [blog
 post](../../../../blog/5-bayesian-tutorial-intercept-only) I showed how

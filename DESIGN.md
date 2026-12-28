@@ -21,7 +21,7 @@
 
 ## Status
 
-`pnpm audit:ui` covers rules 4 and 10, and rule 7: focus outlines, page width, and contrast and other accessibility problems (with axe, in light and dark mode). It also checks that panels, page titles, dates, tag links and running text look the same everywhere (part of rules 1 and 2), that the phone navigation fits and is easy to tap, and that every plot in a post follows dark mode and has a caption or alt text. It opens every page at 1280, 1024, 768 and 320px.
+`pnpm audit:ui` covers rules 4 and 10, and rule 7: focus outlines, page width, and contrast and other accessibility problems (with axe, in light and dark mode). It also checks that panels, page titles, dates, tag links and running text look the same everywhere (part of rules 1 and 2), that the phone navigation fits and is easy to tap, that every plot in a post follows dark mode and has a caption or alt text, and that long posts have a table of contents that matches their headings. It opens every page at 1280, 1024, 768 and 320px.
 
 Still to implement:
 

@@ -12,6 +12,7 @@ categories:
   - Bayesian statistics
   - regression
 code-fold: true
+toc: true
 ---
 
 ```{r}

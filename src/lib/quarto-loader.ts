@@ -99,23 +99,24 @@ async function syncPost(context: LoaderContext, file: string, renderer: string) 
     if (frontmatter[key] instanceof Date) frontmatter[key] = frontmatter[key].toISOString()
   }
 
-  const processed = processQuartoMarkdown(content)
+  const body = processQuartoMarkdown(content, { hasToc: frontmatter.toc === true })
+  const { html, toc } = await renderPostMarkdown(body)
   const data = await parseData({
     id: slug,
     data: {
       ...frontmatter,
       tags: frontmatter.tags ?? frontmatter.categories,
-      tocItems: processed.toc,
+      tocItems: toc,
     },
   })
 
   store.set({
     id: slug,
     data,
-    body: processed.content,
+    body,
     filePath: path.relative(process.cwd(), file),
     digest,
-    rendered: { html: await renderPostMarkdown(processed.content) },
+    rendered: { html },
   })
   return slug
 }

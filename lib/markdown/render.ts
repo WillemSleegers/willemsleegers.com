@@ -26,7 +26,16 @@ import { loadInlineSvg } from "./inline-svg"
 /** Components a post can place with <div data-component="...">. */
 export const POST_COMPONENTS = ["counter"] as const
 
-export async function renderPostMarkdown(markdown: string): Promise<string> {
+/** A section in a post's table of contents. */
+export interface TocItem {
+  id: string
+  /** The heading's content; it can hold formulas and emphasis */
+  html: string
+  level: number
+}
+
+export async function renderPostMarkdown(markdown: string): Promise<{ html: string; toc: TocItem[] }> {
+  const toc: TocItem[] = []
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -35,10 +44,11 @@ export async function renderPostMarkdown(markdown: string): Promise<string> {
     .use(rehypeRaw)
     .use(rehypeHeadingIds)
     .use(rehypeKatex)
+    .use(rehypeCollectToc, toc)
     .use(rehypeSiteElements)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process(markdown)
-  return String(file)
+  return { html: String(file), toc }
 }
 
 type Parent = Root | Element
@@ -54,6 +64,27 @@ const el = (
 const classOf = (node: Element) => {
   const value = node.properties?.className
   return Array.isArray(value) ? value.map(String) : []
+}
+
+/** Adds the post's sections (h2) and subsections (h3) to `toc`. */
+function rehypeCollectToc(toc: TocItem[]) {
+  const stringifier = unified().use(rehypeStringify)
+  return (tree: Root) => {
+    const visit = (node: Root | RootContent) => {
+      if (node.type === "element" && (node.tagName === "h2" || node.tagName === "h3")) {
+        // The heading above the footnotes is only for screen readers
+        if (classOf(node).includes("sr-only")) return
+        toc.push({
+          id: String(node.properties.id),
+          html: stringifier.stringify({ type: "root", children: node.children }),
+          level: Number(node.tagName[1]),
+        })
+        return
+      }
+      if ("children" in node) node.children.forEach(visit)
+    }
+    visit(tree)
+  }
 }
 
 function rehypeSiteElements() {

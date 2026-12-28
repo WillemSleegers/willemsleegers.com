@@ -1,6 +1,6 @@
 /**
- * Rehype plugin that gives h2/h3 headings the same ids Quarto (pandoc) uses
- * in its generated table of contents, so TOC links and scroll tracking work.
+ * Rehype plugin that gives h2/h3 headings the ids Quarto (pandoc) would, so
+ * links to a section work in Quarto's preview and on the site.
  */
 
 interface HastNode {

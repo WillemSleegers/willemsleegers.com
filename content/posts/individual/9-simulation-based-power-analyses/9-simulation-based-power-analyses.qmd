@@ -8,6 +8,7 @@ categories:
   - power analysis
   - simulation
 code-fold: show
+toc: true
 ---
 
 ```{r}

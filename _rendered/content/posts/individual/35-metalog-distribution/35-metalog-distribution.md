@@ -9,8 +9,17 @@ categories:
   - simulation
 code-tools: true
 code-fold: show
+toc: true
 ---
 
+
+- [The problem with distributions](#the-problem-with-distributions)
+- [Using the metalog distribution](#using-the-metalog-distribution)
+- [Does the distribution always match the specified quantile-value
+  pairs?](#does-the-distribution-always-match-the-specified-quantile-value-pairs)
+- [Boundedness](#boundedness)
+- [Simulation](#simulation)
+- [Summary](#summary)
 
 I recently discovered the metalog distribution via
 [MakeDistribution](https://makedistribution.com/). According to

@@ -14,8 +14,14 @@ categories:
   - Bayesian statistics
   - regression
 code-fold: true
+toc: true
 ---
 
+
+- [Dummy coding](#dummy-coding)
+- [Index coding](#index-coding)
+- [Calculating a difference score](#calculating-a-difference-score)
+- [Summary](#summary)
 
 In this blog post I will cover how to use brms to analyze the difference
 between two groups. Interestingly, this might seem like a very simple

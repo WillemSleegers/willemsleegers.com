@@ -65,6 +65,10 @@
 // alt text (see .claude/skills/site-figures/SKILL.md). Plots made another way
 // are shown as an image with a fixed white background or font; a colour that
 // isn't in COLOR_MAP in lib/markdown/inline-svg.ts stays the same in dark mode.
+// The table of contents rule: a post with at least TOC_SECTIONS sections and
+// TOC_WORDS words has a table of contents (toc: true in the .qmd, then render
+// it). If one part of a series needs one, all its parts do. It lists all
+// sections and subsections by the names they have in the post.
 // Focus outlines, panels and hover are checked in a 1280px-wide window.
 // Elements that opt out with outline-none / outline-hidden (menu items,
 // search results, the search input) are skipped: they show a background
@@ -94,8 +98,41 @@ const PHONE_WIDTH = 320
 // The widths where the layout changes: the table of contents beside a post and
 // the wide search button (1024px), the full navigation (768px), and a phone
 const NARROWER_WIDTHS = [1024, 768, PHONE_WIDTH]
+// From this length on, readers get a table of contents to find a section
+const TOC_SECTIONS = 5
+const TOC_WORDS = 1000
 // Outline heights and paddings may differ by this much (sub-pixel rounding)
 const TOLERANCE = 1
+
+// Runs in the page: how long a post is, whether its table of contents matches
+// its headings, and which posts are next to it in its series. Only
+// running text counts, not code, output, tables, figures, formulas or footnotes.
+const lengthProbe = () => {
+  const article = document.querySelector("main article")
+  if (!article) return null
+  const text = article.cloneNode(true)
+  for (const el of text.querySelectorAll("header, nav, pre, details, table, figure, .katex, .footnotes, .sr-only, script, style")) el.remove()
+  const name = (el) => el.textContent.trim().replace(/\s+/g, " ")
+  const headings = [...article.querySelectorAll("h2:not(.sr-only), h3")].map((heading) => ({ id: heading.id, name: name(heading) }))
+  const wrong = [...document.querySelectorAll("nav[data-toc]")].flatMap((nav) => {
+    const links = [...nav.querySelectorAll("a")].map((link) => ({ id: decodeURIComponent(link.hash.slice(1)), name: name(link) }))
+    return [
+      ...links.filter((link) => !headings.some(({ id }) => id === link.id)).map((link) => `table of contents links to "${link.name}", which is not on the page`),
+      ...headings.filter((heading) => !links.some(({ id }) => id === heading.id)).map((heading) => `table of contents misses the section "${heading.name}"`),
+      ...links.flatMap((link) => {
+        const heading = headings.find(({ id }) => id === link.id)
+        return heading && heading.name !== link.name ? [`table of contents calls the section "${heading.name}" "${link.name}"`] : []
+      }),
+    ]
+  })
+  return {
+    wrong: [...new Set(wrong)],
+    sections: text.querySelectorAll("h2").length,
+    words: text.textContent.split(/\s+/).filter((word) => /\p{L}/u.test(word)).length,
+    hasToc: Boolean(document.querySelector("nav[data-toc] a")),
+    series: [...article.querySelectorAll('a[rel="prev"], a[rel="next"]')].map((link) => `${new URL(link.href).pathname.slice(1)}.html`),
+  }
+}
 
 // Runs in the page: finds a post's plots and what is wrong with them. Colours are
 // read from the markup, since computed styles no longer show the variables.
@@ -648,7 +685,13 @@ async function launch(profile) {
         const { errorText } = await call("Page.navigate", { url })
         if (errorText) throw new Error(errorText)
         await loaded
-        await run(() => document.fonts.ready.then(() => true))
+        // Boxes are focusable only while they scroll sideways, which is settled
+        // once a frame is drawn (scroll-focus.ts); measuring sooner gave a
+        // different set of elements from run to run
+        await run(async () => {
+          await document.fonts.ready
+          for (let frame = 0; frame < 2; frame++) await new Promise((resolve) => requestAnimationFrame(resolve))
+        })
       },
     }
   }
@@ -671,6 +714,7 @@ try {
   // Per page and width; compared once all pages are in
   const measured = []
   const hovers = []
+  const posts = new Map() // page -> length, table of contents and series
   let checked = 0
   let plots = 0
   const queue = [...files]
@@ -690,6 +734,10 @@ try {
         }
         for (const f of lineProblems(results)) failures.push({ page, ...f })
         measured.push({ page, width: DESKTOP_WIDTH, ...(await tab.run(pageProbe)) })
+
+        const length = await tab.run(lengthProbe)
+        if (length) posts.set(page, length)
+        if (length?.wrong.length) failures.push({ page, tag: "nav", cls: "", text: "", found: length.wrong })
 
         const found = await tab.run(plotProbe)
         plots += found.count
@@ -751,6 +799,21 @@ try {
       if (c.posts >= POSTS_PER_PAGE && c.sideBySide && Math.abs(c.list - c.tags) > TOLERANCE)
         failures.push({ page, tag: "nav", cls: "", text: "Tags", found: [`tag box ends at ${c.tags}px, the last post at ${c.list}px (at ${width}px)`] })
     }
+  }
+
+  // The parts of a series link to each other, so its longest part can be found
+  // by following the links
+  const seriesOf = (page) => {
+    const parts = new Set([page])
+    for (const part of parts) for (const other of posts.get(part)?.series ?? []) parts.add(other)
+    return [...parts]
+  }
+  const isLong = (page) => posts.get(page)?.sections >= TOC_SECTIONS && posts.get(page).words >= TOC_WORDS
+  for (const [page, { hasToc, sections, words }] of posts) {
+    const long = isLong(page) ? page : seriesOf(page).find(isLong)
+    if (hasToc || !long) continue
+    const reason = long === page ? `${sections} sections and ${words} words` : `${long} in the same series is long enough to need one`
+    failures.push({ page, tag: "article", cls: "", text: "", found: [`post has no table of contents (set toc: true): ${reason}`] })
   }
 
   // Every look other than the most common one is a problem
