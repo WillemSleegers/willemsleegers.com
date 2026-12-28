@@ -68,7 +68,8 @@
 // The enlarge rule: every plot in a post has a button that opens it in a dialog,
 // as does a click on the plot. The dialog fits on the screen and shows the whole
 // plot, larger than in the post at desktop width (unless it already fills the
-// screen's height), and it has a close button.
+// screen's height), and it has a close button. Nothing in it has a focus outline
+// until Tab is pressed.
 // The table of contents rule: a post with at least TOC_SECTIONS sections and
 // TOC_WORDS words has a table of contents (toc: true in the .qmd, then render
 // it). If one part of a series needs one, all its parts do. It lists all
@@ -186,6 +187,7 @@ const enlargeProbe = ({ larger }) => {
         fail(`plot is not enlarged by ${how}`)
         continue
       }
+      if (getComputedStyle(document.activeElement).outlineStyle !== "none") fail("the dialog opens with a focus outline")
       const shown = dialog.querySelector("svg:has(.svglite)")?.getBoundingClientRect()
       const box = dialog.getBoundingClientRect()
       if (!shown?.width) fail("the dialog doesn't show the plot")

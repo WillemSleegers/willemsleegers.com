@@ -173,9 +173,9 @@ function go(result: Result) {
   else window.location.href = url
 }
 
-export function open() {
+export function open(trigger?: HTMLElement) {
   if (dialog.open) return
-  openModal(dialog)
+  openModal(dialog, trigger)
   input.focus()
   if (!items) void load()
 }

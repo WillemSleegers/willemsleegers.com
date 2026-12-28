@@ -31,7 +31,7 @@ import SearchDialog from "./SearchDialog.astro"
   const search = () => import("../../scripts/search")
 
   for (const trigger of document.querySelectorAll<HTMLElement>("[data-search-trigger]")) {
-    trigger.addEventListener("click", async () => (await search()).open())
+    trigger.addEventListener("click", async () => (await search()).open(trigger))
   }
 
   // Global shortcut: Cmd+K / Ctrl+K

@@ -186,9 +186,7 @@ async function transformImg(node: Element) {
     // Like the copy button, it shows on hover and focus. On a phone, a tap on
     // the plot does the same (figure-enlarge.ts).
     const button = `<button type="button" data-figure-enlarge aria-label="Enlarge figure" class="${cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-0 right-0 bg-background opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}">${icon("maximize")}</button>`
-    // tabIndex: a click focuses the figure, so the browser knows the mouse was
-    // used and doesn't show a focus outline in the dialog
-    return el("span", { className: ["group", "relative", "block"], dataFigure: "", tabIndex: -1 }, [box, raw(button)])
+    return el("span", { className: ["group", "relative", "block"], dataFigure: "" }, [box, raw(button)])
   }
 
   return el("img", {

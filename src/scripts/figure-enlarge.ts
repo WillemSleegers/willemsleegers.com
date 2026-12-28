@@ -17,12 +17,8 @@ document.addEventListener("click", (event) => {
   const button = figure?.querySelector<HTMLButtonElement>("[data-figure-enlarge]")
   const plot = figure?.querySelector<SVGSVGElement>("[data-scroll-box] > svg")
   if (!button || !plot) return
-  if (!button.contains(target)) {
-    // Selecting text in a plot ends with a click too
-    if (!plot.contains(target) || !getSelection()?.isCollapsed) return
-    // Closing the dialog returns the focus to the button
-    button.focus({ preventScroll: true })
-  }
+  // Selecting text in a plot ends with a click too
+  if (!button.contains(target) && !(plot.contains(target) && getSelection()?.isCollapsed)) return
 
   const { width, height } = plot.viewBox.baseVal
   frame.style.setProperty("--figure-width", `${width}px`)
@@ -30,5 +26,5 @@ document.addEventListener("click", (event) => {
   image.replaceChildren(plot.cloneNode(true))
   caption.innerHTML = plot.closest("figure")?.querySelector("figcaption")?.innerHTML ?? ""
   caption.hidden = caption.innerHTML === ""
-  openModal(dialog)
+  openModal(dialog, button)
 })
