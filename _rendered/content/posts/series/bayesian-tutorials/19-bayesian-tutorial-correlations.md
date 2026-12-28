@@ -107,7 +107,10 @@ coefficient for `weight_z`.
 Let’s also write down our model more explicitly, which is the same as
 the single predictor regression but without the intercept
 (<math>$\alpha$</math>). $$
-heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \beta x_i
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \beta x_i
+\end{aligned}
 $$
 
 ## Setting the priors

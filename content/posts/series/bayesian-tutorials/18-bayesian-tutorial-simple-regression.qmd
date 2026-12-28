@@ -81,7 +81,10 @@ Recall from the previous post that I said writing down your model explicitly is 
 
 <math>
 $$
-heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \alpha + \beta x_i
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha + \beta x_i
+\end{aligned}
 $$
 </math>
 

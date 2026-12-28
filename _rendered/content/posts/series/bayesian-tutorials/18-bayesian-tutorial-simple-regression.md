@@ -103,7 +103,10 @@ explicitly is a better way to understand what you’re doing, so let’s go
 ahead and do that.
 
 <math> $$
-heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \alpha + \beta x_i
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha + \beta x_i
+\end{aligned}
 $$ </math>
 
 We again specify that the heights are normally distributed, so we still

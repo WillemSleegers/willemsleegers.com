@@ -76,7 +76,12 @@ The output shows we need to set a prior on sigma, the Intercept, and on the male
 Writing down this model shows that it's actually the same as the simple regression model:
 
 <math>
-$$heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \alpha + \beta x_i$$
+$$
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha + \beta x_i
+\end{aligned}
+$$
 </math>
 
 Despite this similarity, there's an issue here that we need to get into. Let's demonstrate this issue by setting some priors and running the model while only sampling from the priors. This means the estimates we get for the intercept and male coefficient should match our priors.
@@ -164,7 +169,10 @@ We should alter how we describe this model. We can now drop the <math>$\beta$</m
 
 <math>
 $$
-heights_i ∼ Normal(\mu_i, \sigma) \\\ \mu_i = \alpha_{sex[i]}
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha_{sex[i]}
+\end{aligned}
 $$
 </math>
 

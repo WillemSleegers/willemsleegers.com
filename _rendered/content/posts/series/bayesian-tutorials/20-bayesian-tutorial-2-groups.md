@@ -102,7 +102,12 @@ Writing down this model shows that it’s actually the same as the simple
 regression model:
 
 <math>
-$$heights_i ∼ Normal(\mu_i, \sigma)\\\\\mu_i = \alpha + \beta x_i$$
+$$
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha + \beta x_i
+\end{aligned}
+$$
 </math>
 
 Despite this similarity, there’s an issue here that we need to get into.
@@ -305,7 +310,10 @@ explicitly indicate that we will model several parameters for
 <math>$\alpha$</math>, one for each sex.
 
 <math> $$
-heights_i ∼ Normal(\mu_i, \sigma) \\\ \mu_i = \alpha_{sex[i]}
+\begin{aligned}
+heights_i &∼ Normal(\mu_i, \sigma) \\
+\mu_i &= \alpha_{sex[i]}
+\end{aligned}
 $$ </math>
 
 Next, I simply translated the previous priors to this new notation. The
