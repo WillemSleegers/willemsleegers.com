@@ -8,7 +8,7 @@ description: >-
   identification alone does about as well as GPT-3, so the paper's evidence
   doesn't support that conclusion.
 date: 2026-11-21T00:00:00.000Z
-updated: 2026-12-18T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 categories:
   - statistics
   - logistic regression
@@ -34,10 +34,8 @@ library(tidyverse)
 library(psych)
 library(knitr)
 
-# Theme settings
 primary <- "#16a34a"
-
-theme_set(theme_minimal(base_size = 16))
+secondary <- "#7c3aed"
 ```
 
 </details>
@@ -60,7 +58,7 @@ replication data of Study 2.
 
 ## How silicon sampling works
 
-In Study 2, Argygle et al. uses the American National Election Studies
+In Study 2, Argyle et al. use the American National Election Studies
 (ANES) of 2012, 2016 and 2020. For each respondent, Argyle et al. turned
 their answers on ten variables into a short first-person backstory.
 These variables are race and ethnicity, gender, age, ideology, party
@@ -509,16 +507,27 @@ by_group |>
 <summary>Code</summary>
 
 ``` r
-ggplot(by_group, aes(x = agreement, y = fct_rev(group), color = model)) +
-  geom_point(size = 3) +
+ggplot(
+  by_group,
+  aes(x = agreement, y = fct_rev(group), color = model, shape = model)
+) +
+  geom_point(
+    size = 3, stroke = 1.25,
+    position = position_dodge(width = -0.5, orientation = "y")
+  ) +
   facet_wrap(~year) +
   scale_x_continuous(labels = scales::label_percent()) +
-  scale_color_manual(values = c("gray50", primary, "#86efac")) +
-  labs(x = "Agreement with reported vote", y = NULL, color = NULL) +
+  scale_color_manual(values = c(secondary, primary, primary)) +
+  scale_shape_manual(values = c(16, 16, 1)) +
+  labs(
+    x = "Agreement with reported vote", y = NULL,
+    color = NULL, shape = NULL
+  ) +
   theme(
     legend.position = "top",
-    legend.direction = "vertical",
-    panel.spacing = unit(2, "lines")
+    legend.location = "plot",
+    panel.spacing = unit(2, "lines"),
+    plot.margin = margin(5.5, 20, 5.5, 5.5)
   )
 ```
 
@@ -526,7 +535,10 @@ ggplot(by_group, aes(x = agreement, y = fct_rev(group), color = model)) +
 
 <div id="fig-partisanship">
 
-![](47-silicon-sampling-baseline_files/figure-commonmark/fig-partisanship-1.svg)
+<img
+src="47-silicon-sampling-baseline_files/figure-commonmark/fig-partisanship-1.svg"
+data-fig-alt="Dot plot of the agreement of three models with the reported vote, per partisanship group, in 2016 and 2020. All models agree with 97 to 98% of the votes of strong partisans. For independents, the regression with all variables agrees most often (67% and 58%), followed by GPT-3 (62% and 53%) and the regression with party ID only (43% and 36%)."
+alt="Dot plot of the agreement of three models with the reported vote, per partisanship group, in 2016 and 2020. All models agree with 97 to 98% of the votes of strong partisans. For independents, the regression with all variables agrees most often (67% and 58%), followed by GPT-3 (62% and 53%) and the regression with party ID only (43% and 36%)." />
 
 Figure 1: Agreement with reported vote by partisanship group
 
@@ -535,10 +547,11 @@ Figure 1: Agreement with reported vote by partisanship group
 All three models predict 97–98% of strong partisans correctly. For them,
 the vote follows almost directly from the party identification in the
 backstory. Agreement is lower for weak partisans and leaners, and lowest
-for independents, between 53% and 67%. For independents the full
-regression agrees more often than GPT-3: 67% against 62% in 2016, and
-58% against 53% in 2020. With 192 and 300 independents, though, a
-McNemar test can’t tell these differences apart from chance.
+for independents, between 53% and 67% for GPT-3 and the full regression.
+For independents the full regression agrees more often than GPT-3: 67%
+against 62% in 2016, and 58% against 53% in 2020. With 192 and 300
+independents, though, a McNemar test can’t tell these differences apart
+from chance.
 
 <details open class="code-fold">
 <summary>Code</summary>

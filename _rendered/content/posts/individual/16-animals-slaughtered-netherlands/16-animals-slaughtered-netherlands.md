@@ -2,7 +2,7 @@
 title: Animals slaughtered in the Netherlands
 description: I take a look at how many animals are slaughtered in the Netherlands.
 date: 2022-09-18T00:00:00.000Z
-updated: 2026-12-07T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 categories:
   - animal welfare
   - data cleaning
@@ -15,10 +15,10 @@ code-fold: true
 In this post I take a look at how many animals are slaughtered in the
 Netherlands. The goal is to find and clean the data to answer this
 question and to get a better grasp of exactly how many animals are
-killed here every hear. It’s both an exercise in data cleaning and
-calibrating one’s beliefs about this topic. It’s a topic that’s easy
-easy to avoid thinking about, while probably being one of the most
-important things you *should* think about.
+killed here every year. It’s both an exercise in data cleaning and
+calibrating one’s beliefs about this topic. It’s a topic that’s easy to
+avoid thinking about, while probably being one of the most important
+things you *should* think about.
 
 ## Data
 
@@ -42,7 +42,7 @@ start cleaning the data for our purposes.
 
 Run the following setup code if you want to follow along. You can
 download the data yourself or use my
-[file](meat-production-netherlands.csv).
+[file](../../../../data/meat-production-netherlands.csv).
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -51,7 +51,6 @@ download the data yourself or use my
 library(tidyverse)
 library(zoo)
 
-theme_set(theme_minimal(base_size = 16))
 primary <- "#16a34a"
 
 data <- read_csv2("meat-production-netherlands.csv")
@@ -108,9 +107,9 @@ data <- data |>
 </details>
 
 Let’s clean up the `period` column next. It seems like it contains the
-year and the month (in Dutch). I can translate the month names to Dutch,
-but I first want to make sure that all data values are structured the
-same way. `count()` is a great function to inspect that.
+year and the month (in Dutch). I can translate the month names to
+English, but I first want to make sure that all data values are
+structured the same way. `count()` is a great function to inspect that.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -384,13 +383,23 @@ plotting the monthly data for each animal.
 ``` r
 ggplot(data, aes(x = year_month, y = count)) +
   geom_line(color = primary) +
-  facet_wrap(~animal, scales = "free_y")
+  facet_wrap(~animal, ncol = 2, scales = "free_y") +
+  scale_x_yearmon(format = "%Y") +
+  labs(x = "Year", y = "Animals slaughtered per month")
 ```
 
 </details>
 
-<img src="16-animals-slaughtered-netherlands_files/figure-commonmark/plot-monthly-data-1.svg"
-data-fig-alt="Line graphs of the number of animals slaughtered per month in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2022. The numbers fluctuate a lot from month to month. Sheep peak every year, and so do goats from 2007 on." />
+<div id="fig-monthly-data">
+
+<img
+src="16-animals-slaughtered-netherlands_files/figure-commonmark/fig-monthly-data-1.svg"
+data-fig-alt="Line graphs of the number of animals slaughtered per month in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2022. The numbers fluctuate a lot from month to month. Sheep peak every year, and so do goats from 2007 on."
+alt="Line graphs of the number of animals slaughtered per month in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2022. The numbers fluctuate a lot from month to month. Sheep peak every year, and so do goats from 2007 on." />
+
+Figure 1: Number of animals slaughtered per month in the Netherlands
+
+</div>
 
 The monthly numbers seem to fluctuate quite a bit, so let’s plot annual
 data instead.
@@ -400,14 +409,23 @@ data instead.
 
 ``` r
 ggplot(data_annual, aes(x = year, y = count)) +
-  geom_line(color = primary) +
-  facet_wrap(~animal, scales = "free")
+  geom_line(color = primary, linewidth = 1) +
+  facet_wrap(~animal, ncol = 2, scales = "free") +
+  labs(x = "Year", y = "Animals slaughtered per year")
 ```
 
 </details>
 
-<img src="16-animals-slaughtered-netherlands_files/figure-commonmark/plot-annual-data-1.svg"
-data-fig-alt="Line graphs of the number of animals slaughtered per year in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2021. Cattle and pigs drop sharply around 2000 and then partly recover. Goats, broilers and other chickens increase after that, although broilers fall again after 2019. Turkeys drop to almost zero in 2006." />
+<div id="fig-annual-data">
+
+<img
+src="16-animals-slaughtered-netherlands_files/figure-commonmark/fig-annual-data-1.svg"
+data-fig-alt="Line graphs of the number of animals slaughtered per year in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2021. Cattle and pigs drop sharply around 2000 and then partly recover. Goats, broilers and other chickens increase after that, although broilers fall again after 2019. Turkeys drop to almost zero in 2006."
+alt="Line graphs of the number of animals slaughtered per year in the Netherlands, one for each of nine animal groups, from 1990 or 2001 to 2021. Cattle and pigs drop sharply around 2000 and then partly recover. Goats, broilers and other chickens increase after that, although broilers fall again after 2019. Turkeys drop to almost zero in 2006." />
+
+Figure 2: Number of animals slaughtered per year in the Netherlands
+
+</div>
 
 That’s clearer.
 
@@ -457,7 +475,7 @@ data_annual |>
     9 turkeys                           0
 
 Oof. That’s over 500 million chickens! For reference, the Netherlands
-had a population of 17.17 million people in 2021.
+had a population of 17.48 million people in 2021.
 
 How many animals were slaughtered in total, in 2021?
 

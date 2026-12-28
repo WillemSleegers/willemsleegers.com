@@ -2,7 +2,7 @@
 title: Does GPT-3 predict votes better than last election's survey?
 description: "Argyle et al. (2023) found that GPT-3 can predict how survey respondents voted from their background characteristics, and concluded that language models can stand in for groups of human respondents. A logistic regression fitted on the previous election's survey predicts those votes at least as well, and party identification alone does about as well as GPT-3, so the paper's evidence doesn't support that conclusion."
 date: 2026-11-21
-updated: 2026-12-18
+updated: 2026-12-28
 categories:
   - statistics
   - logistic regression
@@ -18,10 +18,27 @@ library(tidyverse)
 library(psych)
 library(knitr)
 
-# Theme settings
 primary <- "#16a34a"
+secondary <- "#7c3aed"
+```
+```{r}
+#| label: theme
+#| include: false
+library(ggplot2)
 
-theme_set(theme_minimal(base_size = 16))
+theme_set(
+  theme_minimal(base_size = 16) +
+    theme(
+      axis.text = element_text(size = 14),
+      axis.text.x.bottom = element_text(margin = margin(t = 6)),
+      axis.text.y.left = element_text(margin = margin(r = 6)),
+      axis.ticks.length = unit(0, "pt"),
+      axis.title.x = element_text(margin = margin(t = 12)),
+      axis.title.y = element_text(margin = margin(r = 12)),
+      panel.grid = element_blank(),
+      panel.grid.major.x = element_line(color = "#EBEBEB", linewidth = 0.5)
+    )
+)
 ```
 
 Argyle et al. (2023) gave GPT-3 the background characteristics of real survey respondents and asked it how each of them voted. Its predictions agreed with how those people said they voted for 85–89% of respondents in three US presidential elections, with tetrachoric correlations of 0.90 to 0.94 (a correlation between two binary variables that treats each as a cut of an underlying continuous one). The authors conclude that a language model can stand in for groups of human respondents when it is conditioned this way. They call such a simulated sample a *silicon sample*. The term comes from this paper, and since it's cited so much, it might be a good paper to look at critically.
@@ -30,7 +47,7 @@ I think the evidence for this conclusion is weaker than it looks, because the pa
 
 ## How silicon sampling works
 
-In Study 2, Argygle et al. uses the American National Election Studies (ANES) of 2012, 2016 and 2020. For each respondent, Argyle et al. turned their answers on ten variables into a short first-person backstory. These variables are race and ethnicity, gender, age, ideology, party identification, political interest, church attendance, whether they discuss politics, how they feel about the American flag, and their state. The flag item and state were not available for 2020. GPT-3 then completed the sentence "In [year], I voted for…", and the authors recorded the probability that the completion was the Republican candidate. A probability above 0.5 counts as a predicted Republican vote. That prediction is compared with the vote the respondent reported.
+In Study 2, Argyle et al. use the American National Election Studies (ANES) of 2012, 2016 and 2020. For each respondent, Argyle et al. turned their answers on ten variables into a short first-person backstory. These variables are race and ethnicity, gender, age, ideology, party identification, political interest, church attendance, whether they discuss politics, how they feel about the American flag, and their state. The flag item and state were not available for 2020. GPT-3 then completed the sentence "In [year], I voted for…", and the authors recorded the probability that the completion was the Republican candidate. A probability above 0.5 counts as a predicted Republican vote. That prediction is compared with the vote the respondent reported.
 
 ## The missing baseline
 
@@ -332,21 +349,33 @@ by_group |>
 
 ```{r}
 #| label: fig-partisanship
-#| fig-cap: Agreement with reported vote by partisanship group
-ggplot(by_group, aes(x = agreement, y = fct_rev(group), color = model)) +
-  geom_point(size = 3) +
+#| fig-cap: "Agreement with reported vote by partisanship group"
+#| fig-alt: "Dot plot of the agreement of three models with the reported vote, per partisanship group, in 2016 and 2020. All models agree with 97 to 98% of the votes of strong partisans. For independents, the regression with all variables agrees most often (67% and 58%), followed by GPT-3 (62% and 53%) and the regression with party ID only (43% and 36%)."
+ggplot(
+  by_group,
+  aes(x = agreement, y = fct_rev(group), color = model, shape = model)
+) +
+  geom_point(
+    size = 3, stroke = 1.25,
+    position = position_dodge(width = -0.5, orientation = "y")
+  ) +
   facet_wrap(~year) +
   scale_x_continuous(labels = scales::label_percent()) +
-  scale_color_manual(values = c("gray50", primary, "#86efac")) +
-  labs(x = "Agreement with reported vote", y = NULL, color = NULL) +
+  scale_color_manual(values = c(secondary, primary, primary)) +
+  scale_shape_manual(values = c(16, 16, 1)) +
+  labs(
+    x = "Agreement with reported vote", y = NULL,
+    color = NULL, shape = NULL
+  ) +
   theme(
     legend.position = "top",
-    legend.direction = "vertical",
-    panel.spacing = unit(2, "lines")
+    legend.location = "plot",
+    panel.spacing = unit(2, "lines"),
+    plot.margin = margin(5.5, 20, 5.5, 5.5)
   )
 ```
 
-All three models predict 97–98% of strong partisans correctly. For them, the vote follows almost directly from the party identification in the backstory. Agreement is lower for weak partisans and leaners, and lowest for independents, between 53% and 67%. For independents the full regression agrees more often than GPT-3: 67% against 62% in 2016, and 58% against 53% in 2020. With 192 and 300 independents, though, a McNemar test can't tell these differences apart from chance.
+All three models predict 97–98% of strong partisans correctly. For them, the vote follows almost directly from the party identification in the backstory. Agreement is lower for weak partisans and leaners, and lowest for independents, between 53% and 67% for GPT-3 and the full regression. For independents the full regression agrees more often than GPT-3: 67% against 62% in 2016, and 58% against 53% in 2020. With 192 and 300 independents, though, a McNemar test can't tell these differences apart from chance.
 
 ```{r}
 #| label: mcnemar-independents

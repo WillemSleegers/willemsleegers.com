@@ -64,7 +64,8 @@ into the page so they follow the site's font, size and light/dark theme.
   position means nothing get none.
 - **A second group is violet.** `secondary <- "#7c3aed"` beside
   `primary <- "#16a34a"`; it differs clearly from the green in light and dark
-  mode, also for colour-blind readers. Keep both definitions in a visible chunk
+  mode, also for colour-blind readers. A third line can be `"black"`; the normal
+  curve is black in Understanding Regression. Keep both definitions in a visible chunk
   if the visible plot code uses them.
 - **Captions don't mention black or white.** Those colours swap in dark mode;
   describe the shape instead ("solid points", "the dashed line").

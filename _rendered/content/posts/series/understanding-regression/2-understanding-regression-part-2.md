@@ -5,7 +5,7 @@ description: >-
   distributions to data. In this post, we explain why the normal distribution is
   often a good choice.
 date: 2026-04-25T00:00:00.000Z
-updated: 2026-11-01T00:00:00.000Z
+updated: 2026-12-28T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 2
@@ -145,6 +145,9 @@ To see why that matters, consider the following three distributions:
 <summary>Code</summary>
 
 ``` r
+primary <- "#16a34a"
+secondary <- "#7c3aed"
+
 x <- seq(120, 190, length.out = 500)
 
 distributions <- bind_rows(
@@ -175,16 +178,22 @@ ggplot(distributions, aes(x = x, y = density, color = distribution)) +
   geom_line(linewidth = 1) +
   labs(
     x = "Value",
-    y = "Density"
+    y = "Density",
+    color = "Distribution"
   ) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
+  scale_color_manual(values = c("black", secondary, primary)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  theme(legend.position = "top")
 ```
 
 </details>
 
 <div id="fig-distributions">
 
-![](2-understanding-regression-part-2_files/figure-commonmark/fig-distributions-1.svg)
+<img
+src="2-understanding-regression-part-2_files/figure-commonmark/fig-distributions-1.svg"
+data-fig-alt="Three density curves. The normal distribution is symmetric with one peak at 155. The skewed distribution starts at 139, peaks around 151, and has a longer tail on the right. The bimodal distribution has two peaks, at 148 and 162, with a dip at 155."
+alt="Three density curves. The normal distribution is symmetric with one peak at 155. The skewed distribution starts at 139, peaks around 151, and has a longer tail on the right. The bimodal distribution has two peaks, at 148 and 162, with a dip at 155." />
 
 Figure 2: Three distributions, all with mean = 155 and SD = 8
 
