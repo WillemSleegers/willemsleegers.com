@@ -42,7 +42,10 @@
 //   list, the tag box ends where the last post ends
 // - every date is written like "Jan 5, 2026" (use formatDate)
 // - every link to a tag looks the same, every contact link looks the same
-//   (use ContactLinks), and no link is only an icon
+//   (use ContactLinks), and no link is only an icon, except the link from a
+//   footnote back to the text
+// - every link from a footnote back to the text shows an icon, not a text arrow,
+//   which some phones show as an emoji
 // The hover rule: all cards (projects, apps and posts) get the same background
 // on hover, don't stick out past the list they are in, and their titles keep
 // their colour. Links in the navigation and a post's table of contents darken
@@ -466,8 +469,9 @@ const pageProbe = () => {
         return { ...describe(el), signature: `${style.fontSize} ${style.fontWeight}, ${style.color}, background ${style.backgroundColor}, border ${style.borderTopWidth}, padding ${style.padding}` }
       }),
     iconLinks: [...document.querySelectorAll("a[href]")]
-      .filter((el) => visible(el) && !el.innerText.trim() && el.querySelector("svg"))
+      .filter((el) => visible(el) && !el.matches("[data-footnote-backref]") && !el.innerText.trim() && el.querySelector("svg"))
       .map(describe),
+    textBackLinks: [...document.querySelectorAll("a[data-footnote-backref]")].filter((el) => !el.querySelector("svg") || /\p{S}/u.test(el.textContent)).map(describe),
   }
 }
 
@@ -621,6 +625,7 @@ function pageProblems(p, width, landing) {
   }
   for (const el of p.dates) if (!/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(el.text)) add(el, `date not written like "Jan 5, 2026"`)
   for (const el of p.iconLinks) add(el, "link shows only an icon")
+  for (const el of p.textBackLinks) add(el, "footnote's link back to the text is not an icon")
   return found
 }
 

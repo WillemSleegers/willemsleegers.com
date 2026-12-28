@@ -42,7 +42,7 @@ export async function renderPostMarkdown(markdown: string): Promise<{ html: stri
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkMath)
-    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(remarkRehype, { allowDangerousHtml: true, footnoteBackContent })
     .use(rehypeRaw)
     .use(rehypeHeadingIds)
     .use(rehypeKatex)
@@ -66,6 +66,17 @@ const el = (
 const classOf = (node: Element) => {
   const value = node.properties?.className
   return Array.isArray(value) ? value.map(String) : []
+}
+
+/**
+ * The link from a footnote back to the text. The default is the character ↩,
+ * which some phones show as an emoji. When the text refers to a footnote more
+ * than once, the links after the first are numbered.
+ */
+function footnoteBackContent(_: number, rereferenceIndex: number): ElementContent[] {
+  const arrow = raw(icon("undo", { class: "inline h-4 w-4" }))
+  if (rereferenceIndex === 1) return [arrow]
+  return [arrow, el("sup", {}, [{ type: "text", value: String(rereferenceIndex) }])]
 }
 
 /** Adds the post's sections (h2) and subsections (h3) to `toc`. */

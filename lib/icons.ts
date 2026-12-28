@@ -13,6 +13,7 @@ import {
   Search,
   Sun,
   Triangle,
+  Undo2,
   X,
 } from "lucide-static"
 
@@ -31,6 +32,7 @@ const icons = {
   search: Search,
   sun: Sun,
   triangle: Triangle,
+  undo: Undo2,
   x: X,
 }
 
