@@ -48,7 +48,7 @@ When we run a model like `lm(height ~ 1)`, we're saying that heights follow a no
 
 ## The ubiquity of the normal distribution
 
-Many things we measure follow an approximately normal distribution, such as heights (of adults), test scores, or measurement error. One reason is that outcomes influenced by many small, independent factors tend to look bell-shaped when those factors add up. Heights, for example, are shaped by many genes and environmental influences, each contributing a small amount.
+Many things we measure follow an approximately normal distribution, such as heights (of adults) or test scores. One reason is that outcomes influenced by many small, independent factors tend to look bell-shaped when those factors add up. Heights, for example, are shaped by many genes and environmental influences, each contributing a small amount.
 
 We can use a simple simulation to see this. Imagine a variable that is the sum of a number of small, independent effects. Each effect is a random number drawn uniformly between -1 and 1, so on its own, every value in that range is equally likely. The figure below shows what happens when we add up 1, 2, 5, or 20 of these effects, repeating each sum 1000 times.
 
@@ -100,15 +100,15 @@ ggplot(sums, aes(x = sum)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.05)))
 ```
 
-With a single effect, the histogram is flat. With two, it becomes a triangle, and by 20 it looks like a normal distribution. Why does adding effects produce this shape? To get an extreme sum, nearly all the effects have to push in the same direction. With two effects, a sum near 2 requires both to be near 1. A sum near 0, on the other hand, can come from 0.5 and -0.5, 0.9 and -0.9, -0.2 and 0.2, and so on. There are many more ways for positive and negative effects to partly cancel each other out than for them to all line up. The more effects we add, the stronger this imbalance becomes, so values pile up in the middle and thin out towards the edges.
+With a single effect, the histogram is flat. With two, it becomes a triangle, and by 20 it looks like a normal distribution. Why do the sums pile up in the middle? To get an extreme sum, nearly all the effects have to push in the same direction. With two effects, a sum near 2 requires both to be near 1. A sum near 0, on the other hand, can come from 0.5 and -0.5, 0.9 and -0.9, -0.2 and 0.2, and so on. There are many more ways for positive and negative effects to partly cancel each other out than for them to all line up. The more effects we add, the stronger this imbalance becomes, and the rarer extreme sums are.
 
-This is a general pattern: whenever an outcome is shaped by many small, additive influences, the result tends toward a normal distribution. Since many things we measure are plausibly the sum of many small factors, it's no surprise the normal distribution appears so often.
+This is a general pattern: whenever an outcome is shaped by many small, independent influences that add up, the result tends toward a normal distribution, even if the individual effects look nothing like one.^[This result is called the **central limit theorem**.] Since many things we measure are plausibly the sum of many small factors, it's no surprise the normal distribution appears so often.
 
 There's another attractive property of the normal distribution that makes it sensible to use: it's parsimonious.
 
 ## A parsimonious distribution
 
-The normal distribution is defined by just two parameters: a mean (μ) and a standard deviation (σ), describing a center and some spread. It doesn't claim the data is skewed, or that there are multiple groups, or that there are hard boundaries. It commits to a particular, minimal shape.
+The normal distribution is defined by just two parameters: a mean (μ) and a standard deviation (σ), describing a center and some spread. There is nothing else to specify: no amount of skew, no number of groups, and no hard boundaries.
 
 To see why that matters, consider the following three distributions:
 
@@ -157,15 +157,15 @@ ggplot(distributions, aes(x = x, y = density, color = distribution)) +
   theme(legend.position = "top")
 ```
 
-All three distributions agree on the same two facts: the mean is 155 and the standard deviation is 8. But look at how different they are. Each distribution makes different claims:
+All three distributions have the same mean (155) and the same standard deviation (8). But look at how different they are. Depending on which one we choose, we claim something different about the data:
 
-- The **skewed** distribution claims the data is asymmetric, with a longer tail on one side and a hard lower bound
-- The **bimodal** distribution claims there are two distinct clusters
-- The **normal** distribution claims the data is symmetric around a single most common value
+- With the **skewed** distribution, we claim the data is asymmetric, with a longer tail on one side and a hard lower bound
+- With the **bimodal** distribution, we claim there are two distinct clusters
+- With the **normal** distribution, we claim the data is symmetric around a single most common value
 
-This is the key observation. The skewed and bimodal distributions are both *adding* claims on top of the mean and SD. One claims the data is asymmetric, the other claims there are multiple groups. These are additional structural commitments that one would need evidence for to justify. The normal distribution makes commitments too: it's symmetric, it has one peak, and its tails thin out at a particular rate. So it isn't free of claims. The difference is in how far those claims go beyond the mean and SD. The skewed and bimodal distributions put extra probability in specific places, in one tail or around a second value, and each of those choices needs a reason. The normal spreads its probability as evenly as a fixed mean and SD allow. Its symmetry and single peak aren't separate choices; they follow from spreading probability out that way. In that sense, among all distributions with the same mean and variance, it's the one that makes the fewest additional claims.^[There's a formal way to express this. In information theory, the **maximum entropy distribution** for a given set of constraints is the distribution that is the most spread out while still satisfying those constraints. Entropy measures how much uncertainty a distribution contains: high entropy means the distribution is as noncommittal as possible. When the only constraints are a mean and a variance, the maximum entropy distribution is the normal distribution.]
+If we choose the skewed or bimodal distribution, we claim something on top of the mean and SD: that the data is asymmetric, or that there are multiple groups. We would need evidence to justify that. Choosing the normal distribution isn't free of claims either: it's symmetric, it has one peak, and its tails thin out at a particular rate. The difference is in how far those claims go beyond the mean and SD. The skewed and bimodal distributions have extra probability in specific places, in one tail or around a second value, and we need a reason to put it there. In the normal distribution, the probability is spread out as evenly as a fixed mean and SD allow. Its symmetry and single peak follow from that, so they don't need a reason of their own. In that sense, among all distributions with the same mean and SD, the normal distribution is the one that lets us claim the least.^[There's a formal way to express this. In information theory, the **maximum entropy distribution** for a given set of constraints is the distribution that is the most spread out while still satisfying those constraints. Entropy measures how evenly the probability is spread over the possible values: the more evenly, the higher the entropy. When the only constraints are a mean and a variance, the maximum entropy distribution is the normal distribution.]
 
-So the normal distribution has two things going for it: for outcomes shaped by many small additive effects there's good reason to expect it, and it makes the fewest claims beyond a mean and standard deviation. If we later find evidence that a different distribution would make more sense, we can update our model. But until then, the normal distribution is a strong starting point.
+So the normal distribution has two things going for it: for outcomes shaped by many small additive effects there's good reason to expect it, and choosing it means claiming little beyond a mean and standard deviation. If we later find evidence that a different distribution would make more sense, we can update our model. But until then, the normal distribution is a strong starting point.
 
 ## Applying this to our heights
 
@@ -207,13 +207,11 @@ This is also how you'd spot a problem. If the data were clearly skewed or had tw
 
 In fact, our data contains a hint of the bimodal distribution from earlier. The sample includes both women and men, and their average heights differ: `r round(mean_female, 1)` cm for women and `r round(mean_male, 1)` cm for men. The many-small-effects argument applies best within each group, while sex is one large effect on top of those small ones. So the heights are a mix of two roughly normal distributions. The two groups overlap enough that the mix doesn't show two clear peaks, which is why a single normal distribution still looks reasonable here. Later in the series we'll add sex as a predictor, which lets the model describe exactly this.
 
-Often, though, you don't need the data to spot a problem. Prior knowledge about the outcome can guide your distributional choice before you've looked at a single value.
-
 ## When the normal distribution doesn't apply
 
-Heights are a good example of where prior knowledge comes in. The normal distribution has tails that extend infinitely in both directions, but heights can't be negative, so technically the normal distribution gets that wrong. But for adult heights, the data is so far from zero that this doesn't matter. Zero cm lies about `r round(sample_mean / sample_sd)` standard deviations below the mean. For comparison, the probability of a value even 5 standard deviations below the mean is already less than one in a million. The boundary exists in reality, but it's so far from where the data lives that it doesn't affect the fit.
+Sometimes what we know about an outcome already tells us that the normal distribution can't be exactly right. Heights, for example, can't be negative, while the normal distribution has tails that extend infinitely in both directions. But for adult heights, the data is so far from zero that this doesn't matter. Zero cm lies about `r round(sample_mean / sample_sd)` standard deviations below the mean. For comparison, the probability of a value even 5 standard deviations below the mean is already less than one in a million. The boundary exists in reality, but it's so far from where the data lives that it doesn't affect the fit.
 
-That changes when the boundary is close to where the data actually falls. Reaction times are a clear example: they can't be negative, and most values sit near the lower end with a long tail of slow responses, producing a skewed distribution. Or in the case of proportions, values are bounded between 0 and 1. The normal distribution extends infinitely in both directions, so it doesn't respect these constraints. For bounded or strictly positive outcomes, other distributions like the log-normal or beta distribution are better choices.
+That changes when the boundary is close to where the data actually falls. Reaction times are a clear example: they can't be negative, and most values sit near the lower end with a long tail of slow responses, producing a skewed distribution. Or in the case of proportions, values are bounded between 0 and 1. A normal distribution would include values that can't occur. For bounded or strictly positive outcomes, other distributions like the log-normal or beta distribution are better choices.
 
 Similarly, if the outcome is a count (number of errors, number of children), it can only take whole numbers. A normal distribution is continuous and can take any value, including fractions and negatives. Count data typically calls for distributions like the Poisson or negative binomial.
 
@@ -225,6 +223,6 @@ We'll return to alternative distributions later in the series.
 
 ## Summary
 
-In Part 1, the core question was: what distribution might have generated this data? This post made the case for why the normal distribution is often a good answer. For many things we measure, the normal distribution describes the data well. It tends to arise whenever many small effects add up, which plausibly describes how many of those outcomes come about. It's also parsimonious: defined by just two parameters (μ and σ), it captures a center and some spread without adding claims about asymmetry, multiple groups, or hard boundaries. It's not always the right choice, though. When an outcome has a boundary close to the data, takes only whole numbers, or is clearly skewed, another distribution will describe it better.
+In Part 1, the core question was: what distribution might have generated this data? In this post, we explained why the normal distribution is often a good answer. For many things we measure, the normal distribution describes the data well. It tends to arise whenever many small effects add up, which plausibly describes how many of those outcomes come about. It's also parsimonious: defined by just two parameters (μ and σ), it describes a center and some spread, with nothing to specify about skew, multiple groups, or hard boundaries. It's not always the right choice, though. When an outcome has a boundary close to the data, takes only whole numbers, or is clearly skewed, another distribution will describe it better.
 
 But how do we estimate μ and σ from our sample? That's what we'll tackle in [Part 3](/blog/3-understanding-regression-part-3).
