@@ -1,0 +1,72 @@
+#!/bin/bash
+# Runs before every `git push`: builds the site from the commit being pushed and
+# runs the audit, the linter and the type check on it. The push stops if one of
+# them fails.
+#
+# It works in a temporary copy, so uncommitted changes don't influence the
+# outcome and a file that someone forgot to commit is noticed.
+#
+# Switched on by `pnpm install` (the "prepare" script in package.json).
+# To push without it: git push --no-verify
+
+set -u
+# Git points these at this repository, which confuses git in the copy
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+
+# One line per branch: <local ref> <local commit> <remote ref> <remote commit>.
+# Deleting a branch has only zeros as the local commit.
+commits=()
+while read -r _ commit _ _; do
+  [[ $commit =~ ^0+$ ]] || commits+=("$commit")
+done
+[ ${#commits[@]} -eq 0 ] && exit 0
+
+if ! command -v pnpm > /dev/null; then
+  echo "pre-push: pnpm was not found, so the site can't be checked. Push from a terminal, or use --no-verify." >&2
+  exit 1
+fi
+
+tmp=$(mktemp -d)
+site="$tmp/site"
+cleanup() {
+  git worktree remove --force "$site" 2> /dev/null
+  rm -rf "$tmp"
+  git worktree prune
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+
+# Runs a command in the copy and shows its output only when it fails. A Mac
+# doesn't go to sleep meanwhile, which would make the audit hang.
+awake=$(command -v caffeinate > /dev/null && echo "caffeinate -i")
+run() {
+  local name=$1 log="$tmp/$1.log"
+  shift
+  (cd "$site" && $awake "$@") > "$log" 2>&1 && return
+  { echo; echo "pre-push: $name failed"; tail -n 60 "$log"; } >&2
+  return 1
+}
+
+check() {
+  git worktree add --quiet --detach "$site" "$1" || return 1
+  run install pnpm install --offline --frozen-lockfile --ignore-scripts || return 1
+  run build pnpm -s build || return 1
+
+  local failed=0 job jobs=()
+  run audit pnpm -s audit:ui & jobs+=($!)
+  run lint pnpm -s lint & jobs+=($!)
+  run check pnpm -s check & jobs+=($!)
+  for job in "${jobs[@]}"; do wait "$job" || failed=1; done
+  git worktree remove --force "$site"
+  return $failed
+}
+
+for commit in $(printf '%s\n' "${commits[@]}" | sort -u); do
+  echo "pre-push: checking the site at $(git log -1 --format='%h "%s"' "$commit") (about a minute)" >&2
+  if ! check "$commit"; then
+    echo >&2
+    echo "pre-push: nothing was pushed. Fix the problems above and commit, or push anyway with --no-verify." >&2
+    exit 1
+  fi
+done
+echo "pre-push: all checks passed" >&2
