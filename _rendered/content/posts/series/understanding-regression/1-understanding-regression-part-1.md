@@ -100,7 +100,8 @@ ggplot(data, aes(x = height)) +
 
 </details>
 
-<img src="1-understanding-regression-part-1_files/figure-commonmark/histogram-1.svg"
+<img
+src="1-understanding-regression-part-1_files/figure-commonmark/histogram-1.svg"
 data-fig-alt="Histogram of adult heights. Most heights are between 140 and 170 cm, with a peak around 150 cm and only a few people shorter or taller than that." />
 
 Let’s run a regression right away. The simplest model we can run is one
@@ -170,8 +171,8 @@ In the social science literature I’m familiar with, testing is by far
 the most common goal. Researchers want to know whether an effect is
 “significant”. Estimation is also common, with researchers reporting
 coefficients, standard errors, and confidence intervals. Prediction is
-less popular in my field (authors rarely report prediction intervals),
-but I think it deserves more attention than it typically gets.
+the least common of the three. I think it deserves more attention, so
+we’ll cover it in this series as well.
 
 In order to understand regression, I think we need a way of thinking
 that makes it easier to understand how regression can be used for each
