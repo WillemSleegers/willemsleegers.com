@@ -41,9 +41,11 @@
 // - the blog and tag pages list at most POSTS_PER_PAGE posts; beside a full
 //   list, the tag box ends where the last post ends
 // - every date is written like "Jan 5, 2026" (use formatDate)
-// - every link to a tag looks the same, every contact link looks the same
-//   (use ContactLinks), and no link is only an icon, except the link from a
-//   footnote back to the text
+// - every tag under a post's title looks the same and has a background, so it
+//   reads as a tag (use badgeClass); every link in a list of tags looks the
+//   same (use TagList)
+// - every contact link looks the same (use ContactLinks), and no link is only
+//   an icon, except the link from a footnote back to the text
 // - every link from a footnote back to the text shows an icon, not a text arrow,
 //   which some phones show as an emoji
 // The hover rule: all cards (projects, apps and posts) get the same background
@@ -460,7 +462,13 @@ const pageProbe = () => {
     dates: [...document.querySelectorAll("time")].filter(visible).map(describe),
     tags: [...document.querySelectorAll('a[href^="/tags/"]:not([aria-current])')].filter((el) => visible(el) && !el.closest('nav[aria-label="pagination"]')).map((el) => {
       const style = getComputedStyle(el)
-      return { ...describe(el), signature: `${style.fontSize} ${style.fontWeight}, ${style.color}, background ${style.backgroundColor}` }
+      return {
+        ...describe(el),
+        // Under a post's title, rather than in a list of all tags
+        badge: Boolean(el.closest('ul[aria-label="Tags"]')),
+        background: style.backgroundColor,
+        signature: `${style.fontSize} ${style.fontWeight}, ${style.color}, background ${style.backgroundColor}, padding ${style.padding}, corners ${style.borderRadius}`,
+      }
     }),
     contactLinks: [...document.querySelectorAll("main a[href]")]
       .filter((el) => visible(el) && !el.closest(".prose") && el.matches('[href^="mailto:"], [href*="linkedin.com/in/"], [href*="bsky.app/profile/"], [href="https://github.com/willemsleegers"]'))
@@ -881,7 +889,13 @@ try {
   oneLook("page title", measured.filter((m) => m.title && m.page !== LANDING).map((m) => ({ page: m.page, ...m.title })))
   oneLook("hovered card", hovers)
   oneLook("contact link", measured.flatMap((m) => m.contactLinks.map((l) => ({ page: m.page, ...l }))))
-  oneLook("tag link", measured.flatMap((m) => m.tags.map((t) => ({ page: m.page, ...t }))))
+  const [badges, listedTags] = [true, false].map((badge) =>
+    measured.flatMap((m) => m.tags.filter((t) => t.badge === badge).map((t) => ({ page: m.page, ...t })))
+  )
+  oneLook("post tag", badges)
+  oneLook("tag in a list", listedTags)
+  for (const b of badges)
+    if (b.background === "rgba(0, 0, 0, 0)") failures.push({ ...b, found: ["post tag has no background, so it doesn't look like a tag"] })
 
   if (failures.length === 0) {
     console.log(`UI consistent: ${checked} focusable elements, ${allPanels.length} panels and ${plots} plots on ${files.length} pages.`)

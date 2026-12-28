@@ -33,7 +33,7 @@ export const buttonVariants = cva(
   }
 )
 
-// A standalone text link ("All posts", "Source code", tags); links in
+// A standalone text link ("All posts", "Source code", a list of tags); links in
 // post text are styled by globals.css instead. inline-block makes the focus
 // outline as tall as the line whatever the parent's layout (an inline link's
 // outline is shorter), and focus-pad gives the outline room at the sides.
@@ -47,6 +47,11 @@ export const linkVariants = cva("focus-pad inline-block underline-offset-4 hover
   },
   defaultVariants: { tone: "primary" },
 })
+
+// A tag under a post's title. The background shows that it's a tag, since
+// nothing beside it says so; the tag box has a heading and counts instead.
+export const badgeClass =
+  "inline-flex items-center rounded-md border border-transparent bg-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground transition-colors hover:border-foreground/30"
 
 // A bordered panel: the landing page's cards, the blog's tag box, a post's
 // table of contents. No background or shadow, so in light and dark mode it

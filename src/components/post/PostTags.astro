@@ -1,7 +1,7 @@
 ---
-// A post's tags, as the same text links as in the tag lists
+// A post's tags, as badges under its title
 import { slug } from "github-slugger"
-import { linkVariants } from "../../lib/variants"
+import { badgeClass } from "../../lib/variants"
 
 interface Props {
   tags: string[]
@@ -10,11 +10,11 @@ interface Props {
 const { tags } = Astro.props
 ---
 
-<ul aria-label="Tags" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+<ul aria-label="Tags" class="flex flex-wrap gap-2">
   {
     tags.map((tag) => (
       <li>
-        <a href={`/tags/${slug(tag)}`} class={linkVariants({ tone: "muted" })}>
+        <a href={`/tags/${slug(tag)}`} class={badgeClass}>
           {tag}
         </a>
       </li>
