@@ -33,7 +33,7 @@ const listId = "toc-list"
             aria-expanded="false"
             aria-controls={listId}
             data-toc-toggle
-            class="flex w-full items-center justify-between p-6 font-semibold text-base"
+            class="flex w-full items-center justify-between px-4 py-3 font-semibold text-sm"
           >
             On this page
             <Fragment
@@ -48,7 +48,7 @@ const listId = "toc-list"
             class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none group-data-open/toc:grid-rows-[1fr]"
           >
             <div class="overflow-hidden">
-              <div class="px-6 pb-6">
+              <div class="px-4 pb-4">
                 <ul class="space-y-2 text-sm">
                   {items.map((item) => (
                     <li class:list={[item.level === 3 && "ml-4"]}>
