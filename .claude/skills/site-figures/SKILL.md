@@ -17,6 +17,8 @@ into the page so they follow the site's font, size and light/dark theme.
   variables via `COLOR_MAP`, and sets the SVG's pixel size equal to its viewBox.
 - `transformImg` in `lib/markdown/render.ts` puts the inlined SVG in a
   horizontally scrollable wrapper when the post is rendered at build time.
+  It also adds the button that enlarges the plot (`src/scripts/figure-enlarge.ts`,
+  `src/components/FigureDialog.astro`); only inlined plots have it.
   Non-svglite images (older Cairo SVGs, PNGs) fall back to `<img>`.
 
 ## Things that aren't obvious

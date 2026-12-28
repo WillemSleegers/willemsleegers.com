@@ -30,9 +30,10 @@ export function quartoPosts(options: { root: string }): Loader {
 }
 
 /**
- * The source of the markdown pipeline (lib/markdown/ and its settings in
- * constants.ts) and of the content schema, so a change to how posts are rendered or to their frontmatter fields
- * reloads them instead of reusing the cached version.
+ * The source of the markdown pipeline (lib/markdown/ and the settings, icons
+ * and classes it uses) and of the content schema, so a change to how posts are
+ * rendered or to their frontmatter fields reloads them instead of reusing the
+ * cached version.
  */
 function rendererSource() {
   const dir = path.join(process.cwd(), "lib", "markdown")
@@ -41,7 +42,7 @@ function rendererSource() {
     .filter((file) => file.endsWith(".ts"))
     .sort()
     .map((file) => path.join(dir, file))
-  const others = ["lib/constants.ts", "src/content.config.ts"].map((file) => path.join(process.cwd(), file))
+  const others = ["lib/constants.ts", "lib/icons.ts", "src/lib/variants.ts", "src/content.config.ts"].map((file) => path.join(process.cwd(), file))
   return [...files, ...others]
     .map((file) => fs.readFileSync(file, "utf-8"))
     .join()

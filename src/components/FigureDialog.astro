@@ -1,0 +1,40 @@
+---
+import { icon } from "../../lib/icons"
+import { cn } from "../../lib/utils"
+import { buttonVariants, dialogClass } from "../lib/variants"
+
+// The plot is as large as fits on the screen with its caption, up to twice its
+// size in the post. On a phone held sideways, height is scarce: the close button
+// moves beside the plot, and the caption can be scrolled to.
+const imageClass =
+  "w-[min(100vw-2.5rem,2*var(--figure-width),(100dvh-10rem)*var(--figure-ratio))] short:w-[min(100vw-8rem,2*var(--figure-width),(100dvh-2.5rem)*var(--figure-ratio))]"
+---
+
+<!-- Filled and opened by scripts/figure-enlarge.ts. White in a plot is the page's
+     background, which here is the dialog's. -->
+<dialog
+  id="figure-dialog"
+  aria-label="Enlarged figure"
+  class={cn(dialogClass, "m-auto max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto [--background:var(--popover)]")}
+>
+  <div data-figure-frame class="relative px-2 pt-12 pb-4 sm:px-6 sm:pb-6 short:px-14 short:pt-2 short:pb-2">
+    <button
+      type="button"
+      aria-label="Close"
+      data-figure-close
+      class={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-1.5 right-1.5")}
+    >
+      <Fragment set:html={icon("x")} />
+    </button>
+    <div
+      data-figure-image
+      class={cn(imageClass, "mx-auto [&_svg]:h-auto [&_svg]:w-full [&_text]:fill-foreground")}
+    >
+    </div>
+    <p data-figure-caption class="mx-auto mt-2 max-w-prose text-center text-balance text-sm text-muted-foreground"></p>
+  </div>
+</dialog>
+
+<script>
+  import "../scripts/figure-enlarge"
+</script>

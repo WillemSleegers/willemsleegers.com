@@ -20,6 +20,8 @@ import type { Element, ElementContent, Root, RootContent } from "hast"
 
 import { IMAGE_DEFAULTS, SHIKI_CONFIG } from "../constants"
 import { icon } from "../icons"
+import { cn } from "../utils"
+import { buttonVariants } from "../../src/lib/variants"
 import { rehypeHeadingIds } from "./heading-ids"
 import { loadInlineSvg } from "./inline-svg"
 
@@ -165,7 +167,7 @@ async function transformImg(node: Element) {
   // svglite plots are inlined so their colours and font follow the site theme
   const svg = await loadInlineSvg(src, alt)
   if (svg) {
-    return el(
+    const box = el(
       "span",
       {
         className: [
@@ -174,12 +176,19 @@ async function transformImg(node: Element) {
           "[&_svg]:mx-auto",
           "[&_svg]:max-w-none",
           "[&_svg]:h-auto",
+          "[&_svg]:cursor-zoom-in",
           "[&_text]:fill-foreground",
         ],
         dataScrollBox: "Figure",
       },
       [raw(svg)]
     )
+    // Like the copy button, it shows on hover and focus. On a phone, a tap on
+    // the plot does the same (figure-enlarge.ts).
+    const button = `<button type="button" data-figure-enlarge aria-label="Enlarge figure" class="${cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-0 right-0 bg-background opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}">${icon("maximize")}</button>`
+    // tabIndex: a click focuses the figure, so the browser knows the mouse was
+    // used and doesn't show a focus outline in the dialog
+    return el("span", { className: ["group", "relative", "block"], dataFigure: "", tabIndex: -1 }, [box, raw(button)])
   }
 
   return el("img", {

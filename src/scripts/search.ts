@@ -11,6 +11,7 @@ import {
   type Result,
   type SearchItem,
 } from "../../lib/search"
+import { openModal, setUpModal } from "./modal"
 
 const GROUPS = [
   { type: "post", label: "Posts" },
@@ -174,8 +175,7 @@ function go(result: Result) {
 
 export function open() {
   if (dialog.open) return
-  dialog.showModal()
-  document.documentElement.style.overflow = "hidden"
+  openModal(dialog)
   input.focus()
   if (!items) void load()
 }
@@ -190,15 +190,11 @@ export function toggle() {
 }
 
 dialog.addEventListener("close", () => {
-  document.documentElement.style.overflow = ""
   input.value = ""
   render()
 })
 
-// A click on the dialog element itself is a click on the backdrop
-dialog.addEventListener("click", (event) => {
-  if (event.target === dialog) close()
-})
+setUpModal(dialog)
 
 input.addEventListener("input", () => render())
 

@@ -53,6 +53,11 @@ export const linkVariants = cva("focus-pad inline-block underline-offset-4 hover
 // has the page's own background, like every other panel.
 export const panelClass = "rounded-2xl border p-6"
 
+// A dialog over the page (search, an enlarged figure); size and position are
+// left to the caller
+export const dialogClass =
+  "rounded-lg border bg-popover p-0 text-popover-foreground shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-[2px]"
+
 // A panel that is one link: a project, an app or a post
 export const cardClass = cn(panelClass, "transition-colors hover:border-foreground/30 hover:bg-accent/50")
 

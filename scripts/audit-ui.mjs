@@ -65,6 +65,10 @@
 // alt text (see .claude/skills/site-figures/SKILL.md). Plots made another way
 // are shown as an image with a fixed white background or font; a colour that
 // isn't in COLOR_MAP in lib/markdown/inline-svg.ts stays the same in dark mode.
+// The enlarge rule: every plot in a post has a button that opens it in a dialog,
+// as does a click on the plot. The dialog fits on the screen and shows the whole
+// plot, larger than in the post at desktop width (unless it already fills the
+// screen's height), and it has a close button.
 // The table of contents rule: a post with at least TOC_SECTIONS sections and
 // TOC_WORDS words has a table of contents (toc: true in the .qmd, then render
 // it). If one part of a series needs one, all its parts do. It lists all
@@ -161,6 +165,45 @@ const plotProbe = () => {
     for (const color of fixed) failures.push(describe(plot, [`plot colour ${color} doesn't adapt to dark mode (add it to COLOR_MAP)`]))
   }
   return { count: plots.length, failures }
+}
+
+// Runs in the page: enlarges each plot in the post, with its button and with a
+// click on the plot itself, and measures it in the dialog
+const enlargeProbe = ({ larger }) => {
+  const failures = []
+  for (const plot of document.querySelectorAll("article svg:has(.svglite)")) {
+    const text = (plot.getAttribute("aria-label") || plot.closest("figure")?.querySelector("figcaption")?.textContent || "").trim().slice(0, 60)
+    const fail = (problem) => failures.push({ tag: "svg", cls: "", text, found: [problem] })
+    const button = plot.closest("[data-figure]")?.querySelector("button[data-figure-enlarge]")
+    if (!button) {
+      fail("plot has no button to enlarge it")
+      continue
+    }
+    for (const [target, how] of [[button, "its button"], [plot, "a click on it"]]) {
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+      const dialog = document.querySelector("dialog[open]")
+      if (!dialog) {
+        fail(`plot is not enlarged by ${how}`)
+        continue
+      }
+      const shown = dialog.querySelector("svg:has(.svglite)")?.getBoundingClientRect()
+      const box = dialog.getBoundingClientRect()
+      if (!shown?.width) fail("the dialog doesn't show the plot")
+      else {
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) fail("the dialog doesn't fit on the screen")
+        if (shown.left < box.left || shown.top < box.top || shown.right > box.right || shown.bottom > box.bottom) fail("the dialog doesn't show the whole plot")
+        // A tall plot can already be as high as the screen in the post
+        const fillsScreen = shown.height > 0.8 * innerHeight
+        if (larger && !fillsScreen && shown.width <= plot.getBoundingClientRect().width) fail("the plot is not larger in the dialog")
+      }
+      dialog.querySelector('button[aria-label="Close"]')?.click()
+      if (dialog.open) {
+        fail("the dialog has no working close button")
+        dialog.close()
+      }
+    }
+  }
+  return failures
 }
 
 // Runs in the page: focuses each element and records what its outline looks like
@@ -742,6 +785,7 @@ try {
         const found = await tab.run(plotProbe)
         plots += found.count
         for (const f of found.failures) failures.push({ page, ...f })
+        for (const f of await tab.run(enlargeProbe, { larger: true })) failures.push({ page, ...f })
 
         const before = await tab.run(headingLinkProbe, HEADING_LINK)
         if (before) {
@@ -780,6 +824,8 @@ try {
           failures.push({ page, text: "", tag: "nav", cls: "", found: [`phone navigation: ${problem}`] })
         for (const problem of await skipLinkProblems(tab))
           failures.push({ page, text: "", tag: "a", cls: "", found: [`skip link: ${problem}`] })
+        // Last, because it moves the focus
+        for (const f of await tab.run(enlargeProbe, { larger: false })) failures.push({ page, ...f, found: f.found.map((problem) => `${problem} (at ${PHONE_WIDTH}px)`) })
       } catch (error) {
         failures.push({ page, text: "", tag: "page", cls: "", found: [`could not be audited: ${error.message}`] })
       }

@@ -8,10 +8,12 @@ import {
   FolderOpen,
   LoaderCircle,
   Mail,
+  Maximize2,
   Moon,
   Search,
   Sun,
   Triangle,
+  X,
 } from "lucide-static"
 
 const icons = {
@@ -24,10 +26,12 @@ const icons = {
   folderOpen: FolderOpen,
   loaderCircle: LoaderCircle,
   mail: Mail,
+  maximize: Maximize2,
   moon: Moon,
   search: Search,
   sun: Sun,
   triangle: Triangle,
+  x: X,
 }
 
 export type IconName = keyof typeof icons

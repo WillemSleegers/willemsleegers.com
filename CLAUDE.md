@@ -18,7 +18,7 @@ Quarto runs locally only — Vercel can't render `.qmd` files. Always commit the
 
 **Design**: follow the rules in `DESIGN.md` when changing how the site looks.
 
-**Focus outlines and panels**: Focus styles live only in `src/styles/globals.css`; components never set their own outline or focus classes. Standalone text links use `linkVariants`, buttons and links in a row of buttons use `buttonVariants`, and bordered boxes (cards, the tag box, the table of contents) use `panelClass` (all in `src/lib/variants.ts`). Every page's `<main>` uses `pageClass` and starts with `PageHeader`, dates use `formatDate`, and contact links use `ContactLinks`. After UI changes, run `pnpm build` and then `pnpm audit:ui`; it fails on anything that breaks the rules listed at the top of `scripts/audit-ui.mjs`.
+**Focus outlines and panels**: Focus styles live only in `src/styles/globals.css`; components never set their own outline or focus classes. Standalone text links use `linkVariants`, buttons and links in a row of buttons use `buttonVariants`, and bordered boxes (cards, the tag box, the table of contents) use `panelClass` (all in `src/lib/variants.ts`). Every page's `<main>` uses `pageClass` and starts with `PageHeader`, dates use `formatDate`, and contact links use `ContactLinks`, and dialogs use `dialogClass` and `src/scripts/modal.ts`. After UI changes, run `pnpm build` and then `pnpm audit:ui`; it fails on anything that breaks the rules listed at the top of `scripts/audit-ui.mjs`.
 
 **Table of contents**: a post with at least five sections and 1,000 words gets `toc: true`, and so do all other parts of its series. Render the post with Quarto afterwards. The site builds the list from the post's headings (`lib/markdown/render.ts`), not from Quarto's own list.
 
