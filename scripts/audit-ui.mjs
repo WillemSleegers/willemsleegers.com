@@ -1,5 +1,6 @@
 // Checks that the built site looks the same everywhere: focus outlines,
-// panels, page widths, titles, text, dates, tags and the phone navigation.
+// panels, page widths, titles, text, dates, tags, plots and the phone
+// navigation.
 //
 // Opens each page in dist/ in headless Chrome, focuses every visible link,
 // button, input and summary, measures the page, and fails when something
@@ -59,6 +60,11 @@
 // dark mode, and on a phone, where tables and plots scroll sideways. Axe can't
 // judge everything, such as the contrast of text inside a plot; what it is
 // unsure about is not reported.
+// The plot rule: every plot in a post is an svglite SVG inside the page, all its
+// colours are theme variables, so it follows dark mode, and it has a caption or
+// alt text (see .claude/skills/site-figures/SKILL.md). Plots made another way
+// are shown as an image with a fixed white background or font; a colour that
+// isn't in COLOR_MAP in lib/markdown/inline-svg.ts stays the same in dark mode.
 // Focus outlines, panels and hover are checked in a 1280px-wide window.
 // Elements that opt out with outline-none / outline-hidden (menu items,
 // search results, the search input) are skipped: they show a background
@@ -90,6 +96,35 @@ const PHONE_WIDTH = 320
 const NARROWER_WIDTHS = [1024, 768, PHONE_WIDTH]
 // Outline heights and paddings may differ by this much (sub-pixel rounding)
 const TOLERANCE = 1
+
+// Runs in the page: finds a post's plots and what is wrong with them. Colours are
+// read from the markup, since computed styles no longer show the variables.
+const plotProbe = () => {
+  const describe = (el, found) => ({ tag: el.localName, cls: "", text: name(el).slice(0, 60), found })
+  const name = (el) =>
+    (el.getAttribute("aria-label") || el.getAttribute("alt") || el.closest("figure")?.querySelector("figcaption")?.textContent || "").trim()
+  const plots = [...document.querySelectorAll('svg:has(.svglite), img[src*="/figures/"]')]
+  const failures = []
+  for (const plot of plots) {
+    if (!name(plot)) failures.push(describe(plot, ["plot has no caption or alt text (set fig-cap or fig-alt)"]))
+    if (plot.localName === "img") {
+      const file = decodeURI(plot.getAttribute("src")).split("/").slice(-2).join("/")
+      failures.push(describe(plot, [`plot is not an svglite SVG, so it doesn't follow the site's font and dark mode: ${file}`]))
+      continue
+    }
+    const css = [
+      ...[...plot.querySelectorAll("style")].map((el) => el.textContent),
+      ...[...plot.querySelectorAll("[style]")].map((el) => el.getAttribute("style")),
+      ...["fill", "stroke", "stop-color"].flatMap((attribute) =>
+        [...plot.querySelectorAll(`[${attribute}]`)].map((el) => `${attribute}: ${el.getAttribute(attribute)}`)
+      ),
+    ].join(";")
+    const colors = [...css.matchAll(/(?:^|[\s;{])(?:fill|stroke|stop-color|color)\s*:\s*([^;}]+)/g)].map((match) => match[1].trim())
+    const fixed = new Set(colors.filter((color) => !/var\(--|^(none|inherit|currentcolor|transparent)$|^url\(/i.test(color)))
+    for (const color of fixed) failures.push(describe(plot, [`plot colour ${color} doesn't adapt to dark mode (add it to COLOR_MAP)`]))
+  }
+  return { count: plots.length, failures }
+}
 
 // Runs in the page: focuses each element and records what its outline looks like
 const probe = () => {
@@ -637,6 +672,7 @@ try {
   const measured = []
   const hovers = []
   let checked = 0
+  let plots = 0
   const queue = [...files]
   const worker = async () => {
     const tab = await browser.openTab()
@@ -654,6 +690,10 @@ try {
         }
         for (const f of lineProblems(results)) failures.push({ page, ...f })
         measured.push({ page, width: DESKTOP_WIDTH, ...(await tab.run(pageProbe)) })
+
+        const found = await tab.run(plotProbe)
+        plots += found.count
+        for (const f of found.failures) failures.push({ page, ...f })
 
         const before = await tab.run(headingLinkProbe, HEADING_LINK)
         if (before) {
@@ -728,7 +768,7 @@ try {
   oneLook("tag link", measured.flatMap((m) => m.tags.map((t) => ({ page: m.page, ...t }))))
 
   if (failures.length === 0) {
-    console.log(`UI consistent: ${checked} focusable elements and ${allPanels.length} panels on ${files.length} pages.`)
+    console.log(`UI consistent: ${checked} focusable elements, ${allPanels.length} panels and ${plots} plots on ${files.length} pages.`)
   } else {
     // Group identical problems on the same kind of element across pages
     const groups = new Map()
@@ -738,7 +778,7 @@ try {
       groups.get(key).count++
       groups.get(key).pages.add(f.page)
     }
-    console.log(`${failures.length} problems (${groups.size} kinds) among ${checked} focusable elements and ${allPanels.length} panels:\n`)
+    console.log(`${failures.length} problems (${groups.size} kinds) among ${checked} focusable elements, ${allPanels.length} panels and ${plots} plots:\n`)
     for (const g of groups.values()) {
       const pages = [...g.pages]
       console.log(`- ${g.found.join("; ")}`)

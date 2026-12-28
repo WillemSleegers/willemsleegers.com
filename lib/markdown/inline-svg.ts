@@ -12,6 +12,7 @@ const COLOR_MAP: Record<string, string> = {
   "#16A34A": "hsl(var(--primary))",
   "#7C3AED": "hsl(var(--plot-secondary))", // a second group beside the green
   "#BEBEBE": "hsl(var(--muted-foreground) / 0.5)", // "gray": background points
+  "#999999": "hsl(var(--muted-foreground) / 0.7)", // geom_smooth's band (grey60)
 }
 
 /**
