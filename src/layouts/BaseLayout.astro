@@ -117,5 +117,16 @@ const imageUrl = new URL(image, siteConfig.url).href
     <div id="main-content">
       <slot />
     </div>
+
+    <!-- Counts page views in Vercel Web Analytics (no cookies). Not the package's
+         Astro component: it reports the build's paths, such as /blog/x.html,
+         instead of the address in the browser. -->
+    <script>
+      import { inject } from "@vercel/analytics"
+
+      // Vercel sets the second argument when it builds the site
+      if (import.meta.env.PROD)
+        inject({ mode: "production", framework: "astro" }, import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG)
+    </script>
   </body>
 </html>
