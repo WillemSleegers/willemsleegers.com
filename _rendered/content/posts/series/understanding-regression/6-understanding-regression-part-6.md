@@ -6,7 +6,7 @@ description: >-
   of μ by checking whether our estimate fits with them, which leads to the
   t-value and the p-value.
 date: 2026-12-26T00:00:00.000Z
-updated: 2026-12-28T00:00:00.000Z
+updated: 2026-12-29T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 6
@@ -106,13 +106,12 @@ be nothing unusual.
 ## Measuring in standard errors
 
 Whether a difference of 0.4 cm is a lot depends on how much estimates
-vary. With 10 people, the standard error would be 2.4 cm, and an
-estimate 0.4 cm from μ would be closer than most. With 10,000 people, it
-would be 0.08 cm, and we’d hardly ever see an estimate that far off. The
-difference in cm is the same each time, but our estimate would be in a
-very different place in the distribution of estimates. To get a number
-for that place, we divide the difference by the standard error, because
-the standard error tells us how far estimates typically land from μ:
+vary. With 10 people, the standard error would be 2.4 cm, and most
+estimates would land more than 0.4 cm from μ. With 10,000 people, it
+would be 0.08 cm, and hardly any estimates would land that far from μ.
+The difference in cm is the same each time, but our estimate would be in
+a very different place in the distribution of estimates. To get a number
+for that place, we divide the difference by the standard error:
 
 t = (estimate − null value) / SE
 
@@ -242,69 +241,113 @@ distribution.
 
 </div>
 
-In the top panel, every difference is divided by the same number. That
-only changes the unit, so the result is still a normal distribution. In
-the bottom panel, more samples end up far from the center: 3.8% land
-more than 3 standard errors from 155 cm, compared to 0.2% in the top
-panel. The samples are the same in both panels, so these heavier tails
-come from the estimated standard errors.
+In the top panel, we still have a normal distribution. The sample means
+already follow one, and we divide each mean’s difference from 155 cm by
+the same number. A mean that was twice as far from 155 cm as another is
+still twice as far after dividing. Because all differences change by the
+same factor, the distribution keeps its shape, and only the unit
+changes, from cm to standard errors.
 
-The reason is that SDs that are too small have a larger effect than SDs
-that are too large. When a sample’s SD is half of σ, its mean ends up
-twice as many standard errors from 155 cm as it would with σ known. When
-the SD is one and a half times σ, the mean ends up at two thirds of the
-distance. This happens equally on both sides, because a sample with a
-small SD is just as likely to have a mean above 155 cm as below it. Both
-tails get heavier, and the distribution stays symmetric. We can see this
-by plotting each sample’s SD against how many of its own standard errors
-its mean is from 155 cm:
+In the bottom panel, each difference is divided by a different number,
+the standard error estimated from that sample. Two means that are
+equally far from 155 cm can now end up at different distances, so the
+shape of the distribution can change. It does: more samples end up far
+from the center. 3.8% land more than 3 standard errors from 155 cm,
+compared to 0.2% in the top panel. The samples are the same in both
+panels, so these heavier tails come from the estimated standard errors.
+
+To see why estimated standard errors do this, we can follow a single
+sample of 5 people. Say its mean is 162 cm, which is 7 cm above 155 cm.
+If we knew σ, the standard error would be 3.46 cm, and the mean would be
+7 / 3.46 = 2.0 standard errors from 155 cm.
+
+But we calculate the standard error from the sample’s SD, and that SD
+can be too small or too large. Here is what happens to the same 7 cm
+when the SD is too small by half of σ, and when it’s too large by half
+of σ:
 
 <details class="code-fold">
 <summary>Code</summary>
 
 ``` r
-below_sigma <- samples |>
-  filter(abs(estimated) > 3) |>
-  summarize(proportion = mean(sd < sample_sd)) |>
-  pull(proportion)
-
-samples |>
-  slice_head(n = 1000) |>
-  ggplot(aes(x = sd, y = estimated, alpha = abs(estimated) > 3)) +
-  geom_point(size = 2, color = primary) +
-  geom_vline(xintercept = sample_sd, linetype = "dashed", linewidth = 0.75) +
-  scale_alpha_manual(values = c(0.3, 1), guide = "none") +
-  labs(x = "Sample SD (cm)", y = "Standard errors from 155 cm")
+tibble(
+  sd = c("Too small (0.5 × σ)", "Equal to σ", "Too large (1.5 × σ)"),
+  se = c(0.5, 1, 1.5) * sample_sd / sqrt(n_small),
+  ses = 7 / se
+) |>
+  mutate(
+    se = sprintf("%.2f cm", se),
+    ses = sprintf("%.1f", ses)
+  ) |>
+  knitr::kable(
+    col.names = c("Sample SD", "Standard error", "Standard errors from 155 cm"),
+    align = "lrr"
+  )
 ```
 
 </details>
 
-<div id="fig-sd-and-tails">
+<div id="tbl-one-sample">
 
-![](6-understanding-regression-part-6_files/figure-commonmark/fig-sd-and-tails-1.svg)
+Table 1: The same difference of 7 cm, divided by three different
+standard errors
 
-Figure 4: The SD of 1,000 of the simulated samples and how far their
-means are from 155 cm, in their own standard errors. The dashed line
-marks σ. The samples in full color are more than 3 standard errors from
-155 cm.
+<div class="cell-output-display">
+
+| Sample SD           | Standard error | Standard errors from 155 cm |
+|:--------------------|---------------:|----------------------------:|
+| Too small (0.5 × σ) |        1.73 cm |                         4.0 |
+| Equal to σ          |        3.46 cm |                         2.0 |
+| Too large (1.5 × σ) |        5.19 cm |                         1.3 |
 
 </div>
 
-The smaller the SD, the further the samples fan out, both up and down.
-To the right of the dashed line, where the SD is too large, they stay
-closer to 0. Nearly all samples that ended up more than 3 standard
-errors from 155 cm (99.7%) have an SD that’s too small.
+</div>
+
+When the SD is too small, the standard error is too small as well, so
+the same 7 cm counts for more: 4.0 standard errors instead of 2.0. When
+the SD is too large, the 7 cm counts for less: 1.3 standard errors.
+
+The SD is off by the same amount in both cases, but the result isn’t. It
+goes up by 2.0 when the SD is too small, and down by only 0.7 when the
+SD is too large. This is because dividing by half as much doubles the
+result, but dividing by one and a half times as much only reduces it by
+a third.
+
+Now we can go back to all 10,000 samples. In some of them the SD is too
+small, and in others it’s too large. An SD that’s too small moves the
+mean out by more than one that’s too large moves it in, and the further
+off the SDs are, the bigger that difference is. With only 5 people, many
+SDs are far off, so on balance more means end up far from 155 cm. That’s
+what we see in the heavier tails. Of the samples that ended up more than
+3 standard errors from 155 cm, 99.7% have an SD that’s too small.
+
+This happens equally on both sides, because a sample with a small SD is
+just as likely to have a mean above 155 cm as below it. Both tails get
+heavier, and the distribution stays symmetric.
 
 The distribution we get when we divide by each sample’s own standard
-error is the **t-distribution**.[^1] It tells us which t-values we’d
-expect if μ were equal to the null value.
+error is the **t-distribution**.[^1] We simulated the samples with μ at
+155 cm, our null value, so the distribution shows which t-values we’d
+expect if μ were equal to the null value. That makes it the distribution
+to compare a t-value to: the further out in the tails it lies, the worse
+the estimate fits with the null value.
 
 ## Do we need to know σ?
 
 To simulate the t-values above, we had to choose a value for σ, and we
-used our estimate of 7.7 cm. We don’t know σ, so if another σ led to a
-different distribution, we wouldn’t know which one to use. We can check
-this by repeating the simulation with a σ of 4, 8, and 16 cm:
+used our estimate of 7.7 cm. But that’s only an estimate, and σ could be
+somewhat smaller or larger.
+
+That would be a problem if the t-distribution looked different for
+different values of σ. We use the distribution to judge whether a
+t-value is unusual, and the same t-value could then be unusual for one
+value of σ but not for another. Since we don’t know σ, we couldn’t tell
+which of the two applies to our t-value, and so we couldn’t tell how
+well our estimate fits with the null value.
+
+We can check whether the distribution depends on σ by repeating the
+simulation with a σ of 4, 8, and 16 cm:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -350,7 +393,7 @@ tibble(sigma = c(4, 8, 16)) |>
 
 ![](6-understanding-regression-part-6_files/figure-commonmark/fig-sigma-cancels-1.svg)
 
-Figure 5: 10,000 simulated samples of 5 at three values of σ: the sample
+Figure 4: 10,000 simulated samples of 5 at three values of σ: the sample
 means in cm (left) and the t-values of the same samples (right).
 t-values beyond −6 and 6 are not shown.
 
@@ -364,15 +407,29 @@ errors we calculate from them. Dividing one by the other cancels out the
 difference. The t-distribution is therefore the same whatever σ is, and
 we can use it without knowing σ.
 
+I think that’s really cool. We don’t know how much heights vary, only
+what our one sample suggests, and we can still say how unlikely a
+t-value would be if μ were equal to the null value. All it takes is that
+heights follow a normal distribution, which is what we proposed in the
+first place.
+
 ## Degrees of freedom
 
 The shape of the t-distribution does depend on the sample size, because
 the sample size determines how precisely we can estimate σ. In Part 5,
 we saw that this precision depends on the degrees of freedom, here n −
-1, and those are the only parameter the t-distribution has. With more
-degrees of freedom, the standard error varies less from sample to sample
-and the tails get lighter, until the t-distribution is practically the
-same as the normal distribution:
+1.
+
+The degrees of freedom are the only parameter the t-distribution has.
+Unlike the normal distribution, it doesn’t have a μ and a σ, because we
+already took care of both when we calculated the t-value. We subtract
+the null value, so if μ is equal to it, the t-values are centered on 0.
+And we divide by the standard error, which cancels out σ, as we just
+saw.
+
+With more degrees of freedom, the standard error varies less from sample
+to sample and the tails get lighter, until the t-distribution is
+practically the same as the normal distribution:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -409,7 +466,7 @@ bind_rows(
 
 ![](6-understanding-regression-part-6_files/figure-commonmark/fig-t-convergence-1.svg)
 
-Figure 6: The t-distribution at three sample sizes, compared to a normal
+Figure 5: The t-distribution at three sample sizes, compared to a normal
 distribution
 
 </div>
@@ -421,6 +478,14 @@ estimates that far out are rarer than they are. The difference is
 already small with 15 people, and with our 352 people we wouldn’t be
 able to tell the two curves apart. That’s why we could use a normal
 distribution for our own estimate at the start of this post.
+
+The funny thing is that if we only ever worked with samples as large as
+ours, we could have skipped this whole explanation of why the
+t-distribution is different. We could simply use the normal distribution
+and reach the same conclusions. The t-distribution is there for small
+samples, where our estimate of σ can be far off. `lm()` uses it for
+every sample size, because it’s right for small samples and makes
+practically no difference for large ones.
 
 ## The p-value
 
@@ -456,7 +521,7 @@ ggplot(t_curve, aes(x = t, y = density)) +
 
 ![](6-understanding-regression-part-6_files/figure-commonmark/fig-p-value-1.svg)
 
-Figure 7: The t-values to expect if μ were 155 cm. The dashed line marks
+Figure 6: The t-values to expect if μ were 155 cm. The dashed line marks
 our t-value. The shaded areas are the t-values at least as far from 0 as
 ours.
 
@@ -516,7 +581,7 @@ tibble(null_value = c(154, 155, 156)) |>
 
 <div id="tbl-null-values">
 
-Table 1: Tests of three null values for μ
+Table 2: Tests of three null values for μ
 
 <div class="cell-output-display">
 

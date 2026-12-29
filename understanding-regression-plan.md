@@ -229,7 +229,7 @@ Restructured 2026-11-04 (supersedes the 2026-11-02 structure):
 - **Recap**: the SE says how far estimates tend to land from μ, not where μ is
 - **Could μ be 155 cm?**: assume it is; null value, null hypothesis, and the estimates to expect (figure)
 - **Measuring in standard errors**: whether 0.4 cm is a lot depends on how far estimates typically land from μ, which is the SE. The t-value, with our estimate's place under 155 and 156 cm (figure)
-- **The t-distribution**: we estimate σ instead of proposing it; dividing by an estimated SE gives heavier tails (figure), because SDs that are too small push means out further than SDs that are too large pull them in (figure: sample SD against t-value)
+- **The t-distribution**: we estimate σ instead of proposing it; dividing by an estimated SE gives heavier tails (figure), because SDs that are too small push means out further than SDs that are too large pull them in (table: one sample with an SD of 0.5, 1 and 1.5 × σ)
 - **Do we need to know σ?**: no; σ = 4 / 8 / 16 give the same t-values (figure)
 - **Degrees of freedom**: from Part 5; they set the tails (figure: n = 3 / 5 / 15 / normal)
 - **The p-value**: proportion of the t-distribution at least as far from 0 as our t-value (figure); the .05 cutoff as a convention; table for 154, 155 and 156 cm; elimination
@@ -250,8 +250,8 @@ Restructured 2026-11-04 (supersedes the 2026-11-02 structure):
 
 **Content**:
 
-- **Recap**: Part 6 tested a single value (155 cm)
-- **Elimination**: test every candidate μ; the ones with p ≥ .05 form the 95% CI
+- **Recap**: Part 6 tested 154, 155 and 156 cm; only 156 cm could be ruled out
+- **Elimination**: test every candidate μ; the ones with p ≥ .05 form the 95% CI. Report every value that remains; Part 6 warns against trying values until one is rejected
 - **Figure**: p-value as a function of candidate μ, with the CI marked
 - **Back to lm()**: `confint(model)`
 - **No long-run coverage justification** (NOTES.md)

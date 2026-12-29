@@ -1,8 +1,8 @@
 ---
 title: "Understanding Regression (Part 5): Uncertainty in σ"
-description: "In Part 4, we looked at how much our estimate of μ would vary from sample to sample. In this post, we do the same for our estimate of σ, which leads to degrees of freedom."
+description: "In Part 4, we looked at how much our estimate of μ would vary from sample to sample. In this post, we do the same for our estimate of σ and see what that means for the standard error of μ."
 date: 2026-12-25
-updated: 2026-12-28
+updated: 2026-12-29
 series:
   name: Understanding Regression
   part: 5
@@ -44,7 +44,7 @@ update_geom_defaults(
 
 In Part 4, we simulated how much our estimate of μ would vary from sample to sample. The spread of those estimates is the standard error, and it's what `lm()` reports in the "Std. Error" column.
 
-The standard error of μ depends on σ. We don't know σ, so we used our estimate of it. That estimate comes from the same sample of 352 people. With different people it would have been different, and so would the standard error. In this post, we look at how far off our estimate of σ can be, and what that means for the standard error we report.
+The standard error of μ depends on σ. We don't know σ, so we used our estimate of it. That estimate comes from the same sample of 352 people. With different people it would have been different, and so would the standard error. In this post, we look at how far off our estimate of σ can be, and what that means for the standard error of μ.
 
 ```{r}
 #| label: data
@@ -103,13 +103,13 @@ ggplot(sd_distributions, aes(x = sample_sd_sim)) +
 
 The dashed line marks the σ we used in the simulation (`r round(sample_sd, 1)` cm). With `r n` people, the sample SDs stay close to it: the middle 95% runs from `r round(range_n[1], 1)` to `r round(range_n[2], 1)` cm. With 5 people, it runs from `r round(range_5[1], 1)` to `r round(range_5[2], 1)` cm. One sample of 5 could suggest that heights hardly vary, and another that they vary much more than they do.
 
-The distribution for 5 people is also lopsided, because an SD can't go below zero, while there's no limit to how large it can get. In larger samples, the SDs stay far enough from zero for this not to matter.
+The distribution for 5 people is also lopsided, with a longer tail on the right than on the left. An SD can't go below zero, but there's no limit to how large it can get, so our estimate can end up further above σ than below it. In larger samples, the SDs stay far enough from zero for this not to matter.
 
 ## A sample looks less spread out around its own mean
 
 Varying from sample to sample isn't the only problem with estimating σ. σ describes how far heights tend to be from μ, so to estimate it, we'd want to know how far each person in our sample is from μ. We don't know μ, so we measure from the sample mean instead.
 
-In a simulation we can do both, because we choose μ ourselves. Here is one simulated sample of 5 people, measured from μ and from its own mean:
+In a simulation we can do both, because we choose μ ourselves. As before, we set it to `r round(sample_mean, 1)` cm, our estimate from the `r n` people. Here is one simulated sample of 5 people, measured from that μ and from the mean of the 5 people themselves:
 
 ```{r}
 #| label: fig-two-centers
@@ -121,12 +121,14 @@ heights_5 <- sort(rnorm(5, mean = sample_mean, sd = sample_sd))
 total_mu <- sum((heights_5 - sample_mean)^2)
 total_mean <- sum((heights_5 - mean(heights_5))^2)
 
+center_labels <- c(
+  sprintf("Measured from μ (%.1f cm)", sample_mean),
+  sprintf("Measured from the mean of these 5 people (%.1f cm)", mean(heights_5))
+)
+
 two_centers <- tibble(
   center = c(sample_mean, mean(heights_5)),
-  label = factor(
-    c("Measured from μ", "Measured from the sample mean"),
-    levels = c("Measured from μ", "Measured from the sample mean")
-  )
+  label = factor(center_labels, levels = center_labels)
 ) |>
   crossing(tibble(person = 1:5, height = heights_5))
 
@@ -145,15 +147,15 @@ ggplot(two_centers, aes(x = height, y = person)) +
 
 On average, the people in this sample are taller than μ, so the sample mean lies above it. If we square the differences and add them up, as we do to calculate the SD, we get `r round(total_mu)` when we measure from μ and only `r round(total_mean)` when we measure from the sample mean.
 
-This happens in every sample, though usually less strongly. The sample mean is calculated from the same people whose differences we're measuring, which puts it at their center, and no other point gives a smaller total of squared differences. What we miss by measuring from there is the distance between the sample mean and μ. If we simply averaged the squared differences, we'd systematically underestimate how much heights vary.
+The total is always smaller when we measure from the sample mean, although the difference is usually not as large as in this sample. The sample mean is calculated from the same people whose differences we're measuring, which puts it at their center, and no other point gives a smaller total of squared differences. If we simply averaged the squared differences, we'd therefore systematically underestimate how much heights vary. What we miss by measuring from the sample mean is the distance between it and μ.
 
-Fortunately, we know how large that error is. In Part 4 we saw how much the sample mean varies around μ: its standard error is σ / √n, which squared is one nth of σ². So on average, the squared differences fall short by one nth. With 5 people that's a fifth, and dividing the total by 4 instead of 5 makes up for it. With our `r n` people, the shortfall is only one `r n`nd, so dividing by `r n - 1` instead of `r n` hardly changes anything.^[Strictly speaking, this makes the variance (the squared SD) come out right on average. The SD itself is still slightly too small, mostly in very small samples. I go into the correction in more detail in [a separate post on why we divide by n − 1](/blog/4-why-divide-by-n-1).]
+Fortunately, we know how large that distance tends to be. In Part 4 we saw how much the sample mean varies around μ: its standard error is σ / √n, which squared is one nth of σ². So on average, the squared differences fall short by one nth. With 5 people that's a fifth, and dividing the total by 4 instead of 5 makes up for it. With our `r n` people, the shortfall is only one `r n`nd, so dividing by `r n - 1` instead of `r n` hardly changes anything.^[Strictly speaking, this makes the variance (the squared SD) come out right on average. The SD itself is still slightly too small, mostly in very small samples. I go into the correction in more detail in [a separate post on why we divide by n − 1](/blog/4-why-divide-by-n-1).]
 
 That's why `sd()` and `lm()` divide by n − 1. The number they divide by is called the **degrees of freedom**: the number of observations minus the number of parameters we had to estimate before we could measure the differences.^[You'll often see n − 1 explained as the number of differences that are "free to vary", because the differences from the sample mean always add up to zero. That's where the name comes from, but it doesn't explain why dividing by n would give an estimate that's too low. Measuring from the sample mean instead of μ does.] Here we only had to estimate μ, so we subtract one.
 
 ## How uncertain is our estimate of σ?
 
-The correction raises our estimate of σ, but it doesn't stop it from varying from sample to sample. We can put a number on that variation the same way we did for μ, by taking the standard deviation of the estimates from all the simulated samples. That's the standard error of our estimate of σ. Here it is at a range of sample sizes:
+Dividing by n − 1 instead of n raises our estimate of σ, but the estimate still varies from sample to sample. We can put a number on that variation the same way we did for μ, by taking the standard deviation of the estimates from all the simulated samples. That's the standard error of our estimate of σ. Here it is at a range of sample sizes:
 
 ```{r}
 #| label: gridlines-se
@@ -212,7 +214,7 @@ The dots are the standard errors measured from the simulations. The dashed line 
 
 SE(σ) ≈ σ / √(2(n − 1))
 
-This resembles the formula for the standard error of μ, σ / √n. The more heights vary, the more uncertain the estimate, and larger samples help, but with diminishing returns. The n − 1 is there because the correction scales up the estimate, and with it how much the estimate varies.
+This resembles the formula for the standard error of μ, σ / √n. The more heights vary, the more uncertain the estimate, and larger samples help, but with diminishing returns. The n − 1 is there because dividing by it, instead of by n, scales up the estimate, and with it how much the estimate varies.
 
 The 2 makes the standard error of σ smaller than that of μ. Our estimate of μ is an average of heights, while our estimate of σ is based on how far those heights are from the center. These distances vary less than the heights themselves: someone 8 cm above the center and someone 8 cm below it differ by 16 cm in height, but they are equally far from the center. An estimate based on something that varies less also varies less itself. For a normal distribution, that makes the standard error of σ smaller by a factor of about √2, which is the 2 in the formula.^[Why √2 exactly? To estimate σ, we first calculate the variance, the square of the SD. The sample variance has a standard error of σ² × √(2/(n − 1)), which follows from its sampling distribution (a scaled chi-squared distribution). As a proportion of σ², that's √(2/(n − 1)). The variance is the SD multiplied by itself, so an error in the SD counts twice: an SD that's 5% too large gives a variance that's 1.05 × 1.05 = 1.1025 times σ², or about 10% too large. The proportional error in the SD is therefore about half the proportional error in the variance, and half of √(2/(n − 1)) is 1/√(2(n − 1)). The halving is less accurate for larger errors, which is why the formula is an approximation that gets better as n grows.]
 
@@ -224,7 +226,7 @@ For our heights, the standard error of our estimate of σ is `r round(se_sigma(s
 
 The standard error of μ is our estimate of σ divided by √n, so when our estimate of σ is off, the standard error is off with it. If the people in our sample happen to be similar in height, the SD comes out too small, and the sample mean looks more precise than it is.
 
-To see how much this matters, we can go back to the simulated samples and calculate each one's standard error from its own SD. In a simulation we also know σ, because we chose it, so we can compare these standard errors to the one we'd get with σ itself:
+To see how much this matters, we can go back to the simulated samples and use the SD of each sample to calculate the standard error of μ. In a simulation we also know σ, because we chose it, so we can compare these standard errors to the one we'd get with σ itself:
 
 ```{r}
 #| label: tbl-se-ranges
@@ -269,6 +271,6 @@ Our estimate of σ comes from one sample, so it would have been different with d
 
 A sample is also less spread out around its own mean than around μ, so averaging the squared differences from the sample mean would underestimate σ. Dividing by the **degrees of freedom**, here n − 1, corrects for that.
 
-The standard error of μ is calculated from our estimate of σ, which makes it an estimate as well.
+When our estimate of σ is off, the standard error of μ is off with it. With our `r n` people this makes little difference, but with only 5 people the standard error can come out far too small or far too large.
 
 We now know how much our estimates of μ and σ would vary from sample to sample, but not which values of μ are plausible given the one estimate we have. In [Part 6](/blog/6-understanding-regression-part-6), we propose a value for μ and check whether our estimate fits with it.

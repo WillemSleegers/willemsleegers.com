@@ -2,10 +2,10 @@
 title: 'Understanding Regression (Part 5): Uncertainty in σ'
 description: >-
   In Part 4, we looked at how much our estimate of μ would vary from sample to
-  sample. In this post, we do the same for our estimate of σ, which leads to
-  degrees of freedom.
+  sample. In this post, we do the same for our estimate of σ and see what that
+  means for the standard error of μ.
 date: 2026-12-25T00:00:00.000Z
-updated: 2026-12-28T00:00:00.000Z
+updated: 2026-12-29T00:00:00.000Z
 series:
   name: Understanding Regression
   part: 5
@@ -39,7 +39,7 @@ The standard error of μ depends on σ. We don’t know σ, so we used our
 estimate of it. That estimate comes from the same sample of 352 people.
 With different people it would have been different, and so would the
 standard error. In this post, we look at how far off our estimate of σ
-can be, and what that means for the standard error we report.
+can be, and what that means for the standard error of μ.
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -121,9 +121,11 @@ people, the sample SDs stay close to it: the middle 95% runs from 7.2 to
 suggest that heights hardly vary, and another that they vary much more
 than they do.
 
-The distribution for 5 people is also lopsided, because an SD can’t go
-below zero, while there’s no limit to how large it can get. In larger
-samples, the SDs stay far enough from zero for this not to matter.
+The distribution for 5 people is also lopsided, with a longer tail on
+the right than on the left. An SD can’t go below zero, but there’s no
+limit to how large it can get, so our estimate can end up further above
+σ than below it. In larger samples, the SDs stay far enough from zero
+for this not to matter.
 
 ## A sample looks less spread out around its own mean
 
@@ -132,8 +134,10 @@ Varying from sample to sample isn’t the only problem with estimating σ.
 want to know how far each person in our sample is from μ. We don’t know
 μ, so we measure from the sample mean instead.
 
-In a simulation we can do both, because we choose μ ourselves. Here is
-one simulated sample of 5 people, measured from μ and from its own mean:
+In a simulation we can do both, because we choose μ ourselves. As
+before, we set it to 154.6 cm, our estimate from the 352 people. Here is
+one simulated sample of 5 people, measured from that μ and from the mean
+of the 5 people themselves:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -145,12 +149,14 @@ heights_5 <- sort(rnorm(5, mean = sample_mean, sd = sample_sd))
 total_mu <- sum((heights_5 - sample_mean)^2)
 total_mean <- sum((heights_5 - mean(heights_5))^2)
 
+center_labels <- c(
+  sprintf("Measured from μ (%.1f cm)", sample_mean),
+  sprintf("Measured from the mean of these 5 people (%.1f cm)", mean(heights_5))
+)
+
 two_centers <- tibble(
   center = c(sample_mean, mean(heights_5)),
-  label = factor(
-    c("Measured from μ", "Measured from the sample mean"),
-    levels = c("Measured from μ", "Measured from the sample mean")
-  )
+  label = factor(center_labels, levels = center_labels)
 ) |>
   crossing(tibble(person = 1:5, height = heights_5))
 
@@ -183,21 +189,22 @@ mean lies above it. If we square the differences and add them up, as we
 do to calculate the SD, we get 250 when we measure from μ and only 156
 when we measure from the sample mean.
 
-This happens in every sample, though usually less strongly. The sample
-mean is calculated from the same people whose differences we’re
+The total is always smaller when we measure from the sample mean,
+although the difference is usually not as large as in this sample. The
+sample mean is calculated from the same people whose differences we’re
 measuring, which puts it at their center, and no other point gives a
-smaller total of squared differences. What we miss by measuring from
-there is the distance between the sample mean and μ. If we simply
-averaged the squared differences, we’d systematically underestimate how
-much heights vary.
+smaller total of squared differences. If we simply averaged the squared
+differences, we’d therefore systematically underestimate how much
+heights vary. What we miss by measuring from the sample mean is the
+distance between it and μ.
 
-Fortunately, we know how large that error is. In Part 4 we saw how much
-the sample mean varies around μ: its standard error is σ / √n, which
-squared is one nth of σ². So on average, the squared differences fall
-short by one nth. With 5 people that’s a fifth, and dividing the total
-by 4 instead of 5 makes up for it. With our 352 people, the shortfall is
-only one 352nd, so dividing by 351 instead of 352 hardly changes
-anything.[^1]
+Fortunately, we know how large that distance tends to be. In Part 4 we
+saw how much the sample mean varies around μ: its standard error is σ /
+√n, which squared is one nth of σ². So on average, the squared
+differences fall short by one nth. With 5 people that’s a fifth, and
+dividing the total by 4 instead of 5 makes up for it. With our 352
+people, the shortfall is only one 352nd, so dividing by 351 instead of
+352 hardly changes anything.[^1]
 
 That’s why `sd()` and `lm()` divide by n − 1. The number they divide by
 is called the **degrees of freedom**: the number of observations minus
@@ -206,11 +213,11 @@ differences.[^2] Here we only had to estimate μ, so we subtract one.
 
 ## How uncertain is our estimate of σ?
 
-The correction raises our estimate of σ, but it doesn’t stop it from
-varying from sample to sample. We can put a number on that variation the
-same way we did for μ, by taking the standard deviation of the estimates
-from all the simulated samples. That’s the standard error of our
-estimate of σ. Here it is at a range of sample sizes:
+Dividing by n − 1 instead of n raises our estimate of σ, but the
+estimate still varies from sample to sample. We can put a number on that
+variation the same way we did for μ, by taking the standard deviation of
+the estimates from all the simulated samples. That’s the standard error
+of our estimate of σ. Here it is at a range of sample sizes:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -268,8 +275,9 @@ SE(σ) ≈ σ / √(2(n − 1))
 
 This resembles the formula for the standard error of μ, σ / √n. The more
 heights vary, the more uncertain the estimate, and larger samples help,
-but with diminishing returns. The n − 1 is there because the correction
-scales up the estimate, and with it how much the estimate varies.
+but with diminishing returns. The n − 1 is there because dividing by it,
+instead of by n, scales up the estimate, and with it how much the
+estimate varies.
 
 The 2 makes the standard error of σ smaller than that of μ. Our estimate
 of μ is an average of heights, while our estimate of σ is based on how
@@ -298,9 +306,9 @@ in our sample happen to be similar in height, the SD comes out too
 small, and the sample mean looks more precise than it is.
 
 To see how much this matters, we can go back to the simulated samples
-and calculate each one’s standard error from its own SD. In a simulation
-we also know σ, because we chose it, so we can compare these standard
-errors to the one we’d get with σ itself:
+and use the SD of each sample to calculate the standard error of μ. In a
+simulation we also know σ, because we chose it, so we can compare these
+standard errors to the one we’d get with σ itself:
 
 <details class="code-fold">
 <summary>Code</summary>
@@ -400,8 +408,9 @@ averaging the squared differences from the sample mean would
 underestimate σ. Dividing by the **degrees of freedom**, here n − 1,
 corrects for that.
 
-The standard error of μ is calculated from our estimate of σ, which
-makes it an estimate as well.
+When our estimate of σ is off, the standard error of μ is off with it.
+With our 352 people this makes little difference, but with only 5 people
+the standard error can come out far too small or far too large.
 
 We now know how much our estimates of μ and σ would vary from sample to
 sample, but not which values of μ are plausible given the one estimate
