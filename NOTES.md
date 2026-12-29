@@ -9,7 +9,7 @@
 
 - **n − 1 is a bias correction, not "information".** Explain degrees of freedom as in the n − 1 post (`content/posts/individual/4-why-divide-by-n-1`): we measure spread from the sample mean as a stand-in for μ; the sample mean sits where squared differences are smallest (Part 3), so they miss its own variance around μ (σ²/n per observation) and sum, on average, to (n − 1)σ². μ's SE has n because the sample mean needs no stand-in. Keep the correction and the degrees of freedom apart: the degrees of freedom are a count (observations minus parameters estimated first) that equals the number we divide by. "Free to vary" appears only as the origin of the name, flagged as not an explanation. σ's SE has n − 1 because the correction scales up every estimate, and with it the spread between estimates from different samples.
 
-## Writing procedure (follow for every draft and every edit)
+## Writing procedure (follow for new posts, new sections and rewritten sections; for sentence-level edits, see CLAUDE.md)
 
 **The goal is to explain, and to write well.** After a post, a reader who has run regressions for years should understand something they had only been taking on trust, well enough to explain it to a colleague without the formula. The writing should carry them there: each paragraph raises or answers a question they actually have, and the whole reads as one person thinking something through with them.
 
@@ -18,14 +18,14 @@ Everything below serves that goal and can't replace it. A text can pass every ch
 - **Before writing,** say the idea in two or three plain sentences, as if to a colleague. If that isn't possible, the problem is the understanding, not the prose. Build the post around those sentences, not around a formula or the lm() output.
 - **After writing,** read it from start to finish as that reader. Do they now understand the idea? Would they want to keep reading? If not, rewrite; don't patch.
 
-The rules are in the vault's Writing Style note. These steps apply them. Do every step before Willem sees the text.
+The rules are in the vault's Writing Style note. These steps apply them. Do steps 1–5 before Willem sees the text. Steps 6 and 7 belong to the full check of a post, together with checking how it fits with the surrounding posts in the series. That is usually done when the writing is finished, or in a new session.
 
 1. **Requirements.** Collect them from the Writing Style note, this file, the post's items in `understanding-regression-revisions.md`, and the previous part (how it phrased and measured the same kind of thing). Readers are behavioral scientists who run regressions: explain without math, but don't simplify or spell out arithmetic.
 2. **Paragraph plan.** One line per paragraph: what it adds that no earlier paragraph has said. Two paragraphs that add the same thing become one. For a new post or section, Willem approves this plan before any prose.
 3. **Reasoning.** Per paragraph: what we calculate, where the problem enters, in which direction it goes wrong, what the fix does, what follows. Consequences come last. Keep a calculation and the argument that relies on it in one paragraph. Simulate any causal claim that isn't certain.
 4. **Draft** the section as a whole.
 5. **Cut.** Check every paragraph against its line in the plan, every number for what the reader does with it, and every "because", "so" and "that's why" for a reason that isn't the claim in other words. Derivations go in footnotes, but the body always gives the reason in words. Never tell the reader that something "takes some math": that asks them to take it on trust. Delete what fails.
-6. **Fresh reader** on the final text, as in the Writing Style note. Repeat this if the explanation changes afterwards.
+6. **Fresh reader** on the final text, as in the Writing Style note.
 7. **Phrasing check** on the final text, by a second fresh subagent. The reader check only finds what can't be understood; this one finds sentences that are clear but badly put. Give it only the post and these questions, and have it quote every hit:
    - Does the sentence say something the previous one didn't? ("Both are estimates, and both come with uncertainty.")
    - Does it get to its point directly? No wind-ups ("X has a name: Y") and no questions the text answers itself in the next sentence ("Why?").
